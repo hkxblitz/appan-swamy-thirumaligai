@@ -3,341 +3,253 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kovil Kandhadai Appan Thirumaligai | Shishya Archive</title>
+  <title>Kovil Kandhadai Appan Thirumaligai | Kanchipuram</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@500;600;700&family=Noto+Serif+Tamil:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans+Devanagari:wght@500;600&family=Noto+Serif+Tamil:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --kumkum: #691208;
-      --kumkum-deep: #3D0803;
-      --saffron: #B9380C;
-      --gold: #C6923A;
-      --parchment: #FAF5EC;
-      --paper: #FFFFFF;
-      --rule: #DCD0BE;
-    }
     body {
       font-family: 'Plus Jakarta Sans', 'Noto Serif Tamil', sans-serif;
-      background-color: var(--parchment);
-      color: #1F1916;
+      background-color: #FBF8F2;
+      color: #29211D;
     }
     .font-editorial { font-family: 'Newsreader', 'Noto Serif Tamil', serif; }
     .font-heritage { font-family: 'Cinzel', 'Noto Serif Tamil', serif; }
     .font-tamil { font-family: 'Noto Serif Tamil', serif; }
     .font-sanskrit { font-family: 'Noto Sans Devanagari', serif; }
-    .font-mono-meta { font-family: 'IBM Plex Mono', monospace; }
 
-    /* Smooth Staggered Entrance & Scroll Animations */
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(18px); }
+    @keyframes gentleFade {
+      from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    @keyframes softAura {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(198, 146, 58, 0.25); }
-      50% { box-shadow: 0 0 18px 2px rgba(198, 146, 58, 0.45); }
+    @keyframes flameFlicker {
+      0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.95; }
+      50% { transform: scaleY(1.08) scaleX(0.95); opacity: 1; }
     }
-    @keyframes chakraSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .animate-enter {
-      animation: fadeSlideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-    .delay-1 { animation-delay: 0.08s; }
-    .delay-2 { animation-delay: 0.16s; }
-    .delay-3 { animation-delay: 0.24s; }
+    .fade-in { animation: gentleFade 0.65s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .d-1 { animation-delay: 0.08s; }
+    .d-2 { animation-delay: 0.16s; }
+    .d-3 { animation-delay: 0.24s; }
+    .flame-glow { transform-origin: 50px 26px; animation: flameFlicker 3s ease-in-out infinite; }
 
-    .seal-aura { animation: softAura 4.5s ease-in-out infinite; }
-    .chakra-slow { animation: chakraSpin 48s linear infinite; }
-
-    .reveal {
-      opacity: 0;
-      transform: translateY(16px);
-      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    .soft-card {
+      background: #FFFFFF;
+      border: 1px solid #E6DAC8;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(105, 45, 20, 0.04);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
     }
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .inst-panel {
-      background: var(--paper);
-      border: 1px solid var(--rule);
-      box-shadow: 0 2px 6px rgba(61, 8, 3, 0.04);
-      transition: box-shadow 0.3s ease, border-color 0.3s ease;
-    }
-    .inst-panel:hover {
-      border-color: #C7B293;
-      box-shadow: 0 6px 18px rgba(61, 8, 3, 0.07);
-    }
-    .inst-header-bar {
-      background: linear-gradient(90deg, #F4ECE0 0%, #FAF4EA 100%);
-      border-bottom: 1px solid var(--rule);
+    .soft-card:hover {
+      border-color: #D4B996;
+      box-shadow: 0 8px 24px rgba(105, 45, 20, 0.08);
     }
   </style>
 </head>
-<body class="antialiased selection:bg-amber-200 selection:text-red-950">
+<body class="antialiased selection:bg-amber-200 selection:text-amber-950">
 
-  <!-- 1. Top Sacred Invocation & Unofficial Portal Notice Bar -->
-  <div class="bg-[#330602] text-amber-200/95 border-b border-amber-500/30 text-[11px] py-1.5 px-4">
+  <!-- Top Gentle Invocation & Unofficial Archive Note -->
+  <div class="bg-[#F3E9D8] text-[#6B2414] border-b border-[#E4D5BE] text-[11px] py-2 px-4">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3 font-medium">
-        <span class="font-sanskrit text-amber-300">श्रीमते रामानुजाय नमः</span>
-        <span class="text-amber-500/50">|</span>
-        <span class="font-tamil text-amber-200">ஸ்ரீமதே வரவரமுநயே நம:</span>
-        <span class="hidden md:inline text-amber-500/50">|</span>
-        <span class="hidden md:inline font-sanskrit text-amber-300">श्री वाधूल कुलतिलकाय नमः</span>
+        <span class="font-sanskrit">श्रीमते रामानुजाय नमः</span>
+        <span class="text-amber-600/50">•</span>
+        <span class="font-tamil">ஸ்ரீமதே வரவரமுநயே நம:</span>
       </div>
-      <div class="font-mono-meta text-[10px] uppercase tracking-wider bg-amber-400/10 text-amber-200 border border-amber-400/30 px-2.5 py-0.5 rounded-sm" id="top-disclaimer">
-        UNOFFICIAL SHISHYA ARCHIVE • NOT AN OFFICIAL THIRUMALIGAI PORTAL
-      </div>
+      <span class="text-[11px] font-medium text-[#7C4A2D]" id="top-disclaimer">
+        Shishya Community Archive • Not an Official Thirumaligai Website
+      </span>
     </div>
   </div>
 
-  <!-- 2. Institutional Masthead -->
-  <header class="bg-gradient-to-b from-[#5A1007] to-[#430A04] text-amber-50 border-b-2 border-[#C6923A] sticky top-0 z-40 shadow-md">
+  <!-- Warm Sandalwood & Terracotta Header -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-[#E6DAC8] sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
       
-      <!-- Left: Sculpted Traditional Thenkalai Thiruman Seal + Title -->
+      <!-- Left: Sacred Lotus & Vilakku Emblem + Title -->
       <div class="flex items-center gap-3.5">
-        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-[#2A0501] border border-[#C6923A]/80 p-1 flex items-center justify-center shrink-0 seal-aura">
-          <!-- Hand-crafted Calligraphic Thenkalai Urdhva Pundra SVG -->
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#FFF7E8] to-[#F5E4C8] border border-[#DFC7A2] p-1.5 flex items-center justify-center shrink-0 shadow-sm">
+          <!-- Custom Sacred Padmam (Lotus) & Kuthuvilakku (Temple Lamp) Crest -->
           <svg viewBox="0 0 100 100" class="w-full h-full" fill="none">
-            <!-- Outer Temple Arch / Halo -->
-            <circle cx="50" cy="50" r="45" stroke="#C6923A" stroke-width="1.2" stroke-opacity="0.65"/>
-            <circle cx="50" cy="50" r="41" stroke="#C6923A" stroke-width="0.6" stroke-dasharray="2 3" stroke-opacity="0.5"/>
-
-            <!-- Left Shankha (Conch) -->
-            <path d="M18 41 C13 41 11 46 12.5 52 C14 57 17.5 60 20 61 C22.5 60 26 57 27.5 52 C29 46 27 41 22 41 Z" stroke="#FDE68A" stroke-width="1.3"/>
-            <path d="M14.5 48 H25.5 M14.5 53 H25.5" stroke="#FDE68A" stroke-width="1"/>
-
-            <!-- Right Sudarshana Chakra -->
-            <g class="chakra-slow" style="transform-origin: 80px 51px;">
-              <circle cx="80" cy="51" r="7" stroke="#FDE68A" stroke-width="1.3"/>
-              <circle cx="80" cy="51" r="2.2" fill="#FDE68A"/>
-              <path d="M80 41 V44 M80 58 V61 M70 51 H73 M87 51 H90 M73 44 L75 46 M85 56 L87 58 M87 44 L85 46 M75 56 L73 58" stroke="#FDE68A" stroke-width="1.2"/>
-            </g>
-
-            <!-- Traditional Sculpted Thenkalai Thiruman (Tapered Twin Flames + Curved Bowl + Lotus Padmam Base) -->
-            <path d="M35.5 14
-                     C35.2 26, 34.5 40, 34.5 50
-                     C34.5 62, 41.5 67.5, 50 67.5
-                     C58.5 67.5, 65.5 62, 65.5 50
-                     C65.5 40, 64.8 26, 64.5 14
-                     C62.5 24, 60.8 38, 60.5 49
-                     C60.2 57.5, 55.8 61.5, 50 61.5
-                     C44.2 61.5, 39.8 57.5, 39.5 49
-                     C39.2 38, 37.5 24, 35.5 14 Z"
-                  fill="#FFFFFF"/>
-
-            <!-- Padmam (Lotus Stem & Nose-Bridge Pedestal characteristic of Thenkalai) -->
-            <path d="M47.2 66.8
-                     L46.5 79.5
-                     C43 79.5, 39.5 81.2, 37.5 83.5
-                     C42 82.2, 46.5 82.8, 50 85.5
-                     C53.5 82.8, 58 82.2, 62.5 83.5
-                     C60.5 81.2, 57 79.5, 53.5 79.5
-                     L52.8 66.8 Z"
-                  fill="#FFFFFF"/>
-
-            <!-- Slender Tapered Vermilion Srichurnam -->
-            <path d="M50 16
-                     C51.4 28, 51.8 44, 51.4 61.5
-                     L48.6 61.5
-                     C48.2 44, 48.6 28, 50 16 Z"
-                  fill="#DC2626"/>
+            <!-- Soft Aura Ring -->
+            <circle cx="50" cy="50" r="44" stroke="#D99B4E" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.6"/>
+            <!-- Sacred Lamp Flame -->
+            <path class="flame-glow" d="M50 14 C55 22, 56 27, 50 31 C44 27, 45 22, 50 14 Z" fill="#F59E0B"/>
+            <path d="M50 19 C52.5 23, 53 26, 50 28.5 C47 26, 47.5 23, 50 19 Z" fill="#FEF3C7"/>
+            <!-- Brass Lamp Bowl & Stem -->
+            <path d="M35 34 Q50 40 65 34 L60 41 Q50 44 40 41 Z" fill="#B45309"/>
+            <rect x="47.5" y="42" width="5" height="16" rx="2" fill="#92400E"/>
+            <!-- Blooming Sacred Lotus (Padmam) Base -->
+            <path d="M50 54 C44 62, 43 70, 50 76 C57 70, 56 62, 50 54 Z" fill="#E11D48" fill-opacity="0.85"/>
+            <path d="M46 58 C34 62, 30 70, 38 77 C43 74, 46 68, 46 58 Z" fill="#F43F5E" fill-opacity="0.75"/>
+            <path d="M54 58 C66 62, 70 70, 62 77 C57 74, 54 68, 54 58 Z" fill="#F43F5E" fill-opacity="0.75"/>
+            <path d="M26 78 Q50 72 74 78 Q62 84 50 84 Q38 84 26 78 Z" fill="#D97706"/>
           </svg>
         </div>
 
         <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="font-mono-meta text-[10px] uppercase tracking-widest bg-amber-400/15 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-sm">
-              Ashtadiggaja Parampara
-            </span>
-            <span class="hidden sm:inline font-mono-meta text-[10px] text-amber-200/80">
-              KANCHIPURAM • VADHULA GOTHRAM
-            </span>
-          </div>
-          <h1 class="font-heritage text-base sm:text-xl md:text-2xl font-extrabold tracking-wide text-white mt-0.5 leading-tight" id="nav-title">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#A3421E] block">
+            Kanchipuram • Vadhula Gothram
+          </span>
+          <h1 class="font-heritage text-base sm:text-xl font-bold text-[#4A180D] leading-tight" id="nav-title">
             Kovil Kandhadai Appan Thirumaligai
           </h1>
-          <p class="text-[11px] sm:text-xs text-amber-200/90 font-medium" id="nav-sub">
-            Community Shishya Information &amp; Archival Compendium (Non-Official)
+          <p class="text-xs text-stone-500 hidden sm:block" id="nav-sub">
+            Mudaliandan &amp; Sri Manavala Mamunigal Acharya Parampara
           </p>
         </div>
       </div>
 
       <!-- Right: Language Toggle -->
-      <div class="flex items-center bg-[#2A0501] p-0.5 rounded border border-[#C6923A]/60 text-xs font-bold shrink-0">
-        <button onclick="setLang('en')" id="btn-en" class="px-3 py-1.5 rounded-sm bg-[#C6923A] text-[#2A0501] transition">
-          ENG
+      <div class="flex items-center bg-[#F5EDE0] p-1 rounded-lg border border-[#E4D5BE] text-xs font-semibold shrink-0">
+        <button onclick="setLang('en')" id="btn-en" class="px-3 py-1.5 rounded-md bg-[#8C2D19] text-white shadow-sm transition">
+          English
         </button>
-        <button onclick="setLang('ta')" id="btn-ta" class="px-3 py-1.5 rounded-sm text-amber-100 hover:text-white transition font-tamil">
+        <button onclick="setLang('ta')" id="btn-ta" class="px-3 py-1.5 rounded-md text-[#5C2A1D] hover:text-[#29211D] transition font-tamil">
           தமிழ்
         </button>
       </div>
     </div>
 
-    <!-- Institutional Index Bar -->
-    <nav class="bg-[#310602] border-t border-amber-500/20">
-      <div class="max-w-6xl mx-auto px-4 flex items-center justify-between overflow-x-auto text-xs">
-        <div class="flex divide-x divide-amber-500/20">
-          <a href="#circulars-sec" id="link-events" class="px-4 py-2 font-semibold text-amber-100 hover:bg-amber-400/15 hover:text-amber-300 whitespace-nowrap transition">01. Sancharam &amp; Notices</a>
-          <a href="#thaniyan-sec" id="link-thaniyan" class="px-4 py-2 font-semibold text-amber-100 hover:bg-amber-400/15 hover:text-amber-300 whitespace-nowrap transition">02. Thaniyan Compendium</a>
-          <a href="#lineage-sec" id="link-lineage" class="px-4 py-2 font-semibold text-amber-100 hover:bg-amber-400/15 hover:text-amber-300 whitespace-nowrap transition">03. Guru Parampara</a>
-          <a href="#history-sec" id="link-history" class="hidden px-4 py-2 font-semibold text-amber-100 hover:bg-amber-400/15 hover:text-amber-300 whitespace-nowrap transition">04. Sthala Vaibhavam</a>
-        </div>
-        <span class="hidden lg:inline font-mono-meta text-[11px] text-amber-300/80 pl-4">
-          THIRUNAKSHATRAM: PURATTASI MAGAM
-        </span>
+    <!-- Clean Section Navigation -->
+    <nav class="bg-[#FAF5EC] border-t border-[#ECE2D2]">
+      <div class="max-w-6xl mx-auto px-4 flex items-center gap-1 overflow-x-auto text-xs py-1.5">
+        <a href="#circulars-sec" id="link-events" class="px-3.5 py-1.5 rounded-md font-semibold text-[#5C2A1D] hover:bg-[#EFE4D2] whitespace-nowrap transition">Sancharam &amp; Notices</a>
+        <a href="#thaniyan-sec" id="link-thaniyan" class="px-3.5 py-1.5 rounded-md font-semibold text-[#5C2A1D] hover:bg-[#EFE4D2] whitespace-nowrap transition">Thaniyans</a>
+        <a href="#lineage-sec" id="link-lineage" class="px-3.5 py-1.5 rounded-md font-semibold text-[#5C2A1D] hover:bg-[#EFE4D2] whitespace-nowrap transition">Guru Parampara</a>
+        <a href="#vaibhavam-sec" id="link-vaibhavam" class="px-3.5 py-1.5 rounded-md font-semibold text-[#5C2A1D] hover:bg-[#EFE4D2] whitespace-nowrap transition">Thirumaligai Vaibhavam</a>
       </div>
     </nav>
   </header>
 
-  <!-- 3. Live Daily Panchangam & Nakshatra Strip -->
-  <section class="bg-[#F2E7D5] border-b border-[#DCD0BE] animate-enter">
+  <!-- Daily Panchangam & Nakshatra Strip -->
+  <section class="bg-gradient-to-r from-[#F7EFE2] via-[#FBF6EE] to-[#F7EFE2] border-b border-[#E6DAC8] fade-in">
     <div class="max-w-6xl mx-auto px-4 py-3">
-      <div class="flex items-center justify-between mb-2">
-        <span class="font-mono-meta text-[10px] uppercase tracking-widest font-bold text-[#691208]" id="panchang-heading">
-          ✦ TODAY'S PANCHANGAM &amp; NAKSHATRA (KANCHIPURAM / IST)
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span class="text-[11px] uppercase tracking-wider font-bold text-[#8C2D19]" id="panchang-heading">
+          Today's Panchangam • Kanchipuram
         </span>
-        <span class="font-mono-meta text-[10px] text-stone-600" id="panchang-gregorian"></span>
+        <span class="text-xs font-medium text-stone-500" id="panchang-gregorian"></span>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
-        <div class="bg-white/80 border border-[#DCD0BE] px-3 py-2 rounded-sm">
-          <span class="font-mono-meta text-[10px] uppercase text-stone-500 block" id="lbl-masa">Tamil Masa</span>
-          <span class="font-bold text-[#430A04]" id="val-masa">—</span>
+        <div class="bg-white/90 border border-[#E6DAC8] px-3 py-2 rounded-lg">
+          <span class="text-[10px] uppercase text-stone-400 font-semibold block" id="lbl-masa">Tamil Month</span>
+          <span class="font-bold text-[#4A180D]" id="val-masa">—</span>
         </div>
-        <div class="bg-white/80 border border-[#DCD0BE] px-3 py-2 rounded-sm">
-          <span class="font-mono-meta text-[10px] uppercase text-stone-500 block" id="lbl-paksha">Paksham</span>
-          <span class="font-bold text-[#430A04]" id="val-paksha">—</span>
+        <div class="bg-white/90 border border-[#E6DAC8] px-3 py-2 rounded-lg">
+          <span class="text-[10px] uppercase text-stone-400 font-semibold block" id="lbl-paksha">Paksham</span>
+          <span class="font-bold text-[#4A180D]" id="val-paksha">—</span>
         </div>
-        <div class="bg-white/80 border border-[#DCD0BE] px-3 py-2 rounded-sm">
-          <span class="font-mono-meta text-[10px] uppercase text-stone-500 block" id="lbl-tithi">Tithi</span>
-          <span class="font-bold text-[#B9380C]" id="val-tithi">—</span>
+        <div class="bg-white/90 border border-[#E6DAC8] px-3 py-2 rounded-lg">
+          <span class="text-[10px] uppercase text-stone-400 font-semibold block" id="lbl-tithi">Tithi</span>
+          <span class="font-bold text-[#A3421E]" id="val-tithi">—</span>
         </div>
-        <div class="bg-white/80 border border-[#DCD0BE] px-3 py-2 rounded-sm">
-          <span class="font-mono-meta text-[10px] uppercase text-stone-500 block" id="lbl-nakshatra">Nakshatram</span>
-          <span class="font-bold text-[#691208]" id="val-nakshatra">—</span>
+        <div class="bg-white/90 border border-[#E6DAC8] px-3 py-2 rounded-lg">
+          <span class="text-[10px] uppercase text-stone-400 font-semibold block" id="lbl-nakshatra">Nakshatram</span>
+          <span class="font-bold text-[#8C2D19]" id="val-nakshatra">—</span>
         </div>
-        <div class="bg-white/80 border border-[#DCD0BE] px-3 py-2 rounded-sm col-span-2 sm:col-span-1">
-          <span class="font-mono-meta text-[10px] uppercase text-stone-500 block" id="lbl-rahu">Rahu Kalam</span>
-          <span class="font-bold text-stone-800" id="val-rahu">—</span>
+        <div class="bg-white/90 border border-[#E6DAC8] px-3 py-2 rounded-lg col-span-2 sm:col-span-1">
+          <span class="text-[10px] uppercase text-stone-400 font-semibold block" id="lbl-rahu">Rahu Kalam</span>
+          <span class="font-semibold text-stone-700" id="val-rahu">—</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 4. Main High-Density Two-Column Archival Grid -->
-  <main class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <!-- Main Two-Column Content -->
+  <main class="max-w-6xl mx-auto px-4 py-7 grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
 
-    <!-- LEFT PRIMARY COLUMN (8 cols) -->
-    <div class="lg:col-span-8 space-y-6">
+    <!-- LEFT COLUMN (8 cols): Notices, Thaniyans & Vaibhavam -->
+    <div class="lg:col-span-8 space-y-7">
 
-      <!-- Panel A: Sancharam & Notices -->
-      <section id="circulars-sec" class="inst-panel rounded-sm overflow-hidden scroll-mt-28 animate-enter delay-1">
-        <div class="inst-header-bar px-4 py-3 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <span class="font-mono-meta text-xs font-bold bg-[#691208] text-amber-100 px-2 py-0.5 rounded-sm">01</span>
-            <h2 class="font-heritage text-sm sm:text-base font-extrabold text-[#3D0803] tracking-wide" id="sec-events-title">
-              Sancharam, Utsavams &amp; Notices
-            </h2>
-          </div>
-          <span class="font-mono-meta text-[11px] font-semibold text-stone-600" id="event-count">0 RECORDS</span>
+      <!-- 1. Sancharam & Notices -->
+      <section id="circulars-sec" class="soft-card overflow-hidden scroll-mt-32 fade-in d-1">
+        <div class="bg-[#FAF4EA] px-5 py-3.5 border-b border-[#E6DAC8] flex items-center justify-between">
+          <h2 class="font-heritage text-base font-bold text-[#4A180D]" id="sec-events-title">
+            Sancharam &amp; Announcements
+          </h2>
+          <span class="text-xs font-semibold text-[#8C2D19] bg-[#F3E5D0] px-2.5 py-0.5 rounded-full" id="event-count"></span>
         </div>
-
-        <div id="events-list" class="divide-y divide-[#E8DEC9]"></div>
+        <div id="events-list" class="divide-y divide-[#EFE6D8]"></div>
       </section>
 
-      <!-- Panel B: Thaniyan & Stotra Compendium -->
-      <section id="thaniyan-sec" class="inst-panel rounded-sm overflow-hidden scroll-mt-28 animate-enter delay-2">
-        <div class="inst-header-bar px-4 py-3 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <span class="font-mono-meta text-xs font-bold bg-[#691208] text-amber-100 px-2 py-0.5 rounded-sm">02</span>
-            <h2 class="font-heritage text-sm sm:text-base font-extrabold text-[#3D0803] tracking-wide" id="sec-thaniyan-title">
-              Anusandhanam &amp; Acharya Thaniyans
-            </h2>
-          </div>
-          <span class="font-mono-meta text-[10px] uppercase text-stone-500">Sanskrit • Tamil • IAST</span>
-        </div>
-
-        <div id="thaniyans-list" class="divide-y divide-[#E8DEC9]"></div>
-      </section>
-
-      <!-- Panel C: History (Auto-reveals once added in Admin) -->
-      <section id="history-sec" class="hidden inst-panel rounded-sm overflow-hidden scroll-mt-28 reveal">
-        <div class="inst-header-bar px-4 py-3 flex items-center gap-2.5">
-          <span class="font-mono-meta text-xs font-bold bg-[#691208] text-amber-100 px-2 py-0.5 rounded-sm">04</span>
-          <h2 class="font-heritage text-sm sm:text-base font-extrabold text-[#3D0803] tracking-wide" id="sec-history-title">
-            Thirumaligai Vaibhavam &amp; Archival Notes
+      <!-- 2. Thaniyans -->
+      <section id="thaniyan-sec" class="soft-card overflow-hidden scroll-mt-32 fade-in d-2">
+        <div class="bg-[#FAF4EA] px-5 py-3.5 border-b border-[#E6DAC8]">
+          <h2 class="font-heritage text-base font-bold text-[#4A180D]" id="sec-thaniyan-title">
+            Acharya Thaniyans &amp; Stotras
           </h2>
         </div>
-        <div id="history-body" class="p-5 font-editorial text-base leading-relaxed text-stone-800 whitespace-pre-line"></div>
+        <div id="thaniyans-list" class="divide-y divide-[#EFE6D8]"></div>
+      </section>
+
+      <!-- 3. Thirumaligai Vaibhavam (Enriched from Guru Parampara Archives + Admin History) -->
+      <section id="vaibhavam-sec" class="soft-card overflow-hidden scroll-mt-32 fade-in d-3">
+        <div class="bg-[#FAF4EA] px-5 py-3.5 border-b border-[#E6DAC8]">
+          <h2 class="font-heritage text-base font-bold text-[#4A180D]" id="sec-vaibhavam-title">
+            Kovil Kandhadai Appan &amp; Thirumaligai Vaibhavam
+          </h2>
+        </div>
+        <div class="p-5 sm:p-6 space-y-4 text-sm text-stone-700 leading-relaxed" id="vaibhavam-body"></div>
       </section>
 
     </div>
 
-    <!-- RIGHT SIDEBAR COLUMN (4 cols) -->
-    <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-28 animate-enter delay-3">
+    <!-- RIGHT SIDEBAR (4 cols): Sacred Sloka Reader + Guru Parampara -->
+    <aside class="lg:col-span-4 space-y-7 lg:sticky lg:top-32 fade-in d-2">
 
-      <!-- Sidebar Widget 1: Sanskrit & Tamil Sloka Reader -->
-      <div class="bg-[#430A04] text-amber-50 rounded-sm border border-[#C6923A]/70 shadow-sm overflow-hidden">
-        <div class="bg-[#2A0501] px-4 py-2.5 border-b border-[#C6923A]/30 flex items-center justify-between">
-          <span class="font-mono-meta text-[11px] uppercase tracking-wider text-amber-300 font-semibold" id="verse-tag">
-            Nithya Anusandhanam Sloka
+      <!-- Sloka Card -->
+      <div class="rounded-xl bg-gradient-to-br from-[#7A2312] to-[#58160A] text-amber-50 border border-[#C48B3F]/50 shadow-md overflow-hidden">
+        <div class="bg-black/20 px-4 py-2.5 border-b border-amber-300/20 flex items-center justify-between">
+          <span class="text-xs font-semibold text-amber-200" id="verse-tag">
+            Nithya Anusandhanam
           </span>
-          <button onclick="nextVerse()" class="font-mono-meta text-[11px] bg-amber-400/20 hover:bg-amber-400 hover:text-[#2A0501] text-amber-200 px-2.5 py-0.5 rounded-sm border border-amber-400/40 transition active:scale-95" id="next-verse-btn">
-            NEXT ↻
+          <button onclick="nextVerse()" class="text-xs bg-amber-400/20 hover:bg-amber-400 hover:text-[#3D0D04] text-amber-100 font-semibold px-2.5 py-1 rounded-md transition" id="next-verse-btn">
+            Next ↻
           </button>
         </div>
-        <div class="p-4 space-y-2.5 transition-opacity duration-300" id="verse-box">
-          <p class="font-sanskrit text-sm sm:text-base text-amber-200 font-semibold leading-relaxed" id="daily-sanskrit"></p>
-          <p class="font-tamil text-xs sm:text-sm text-white/95 leading-relaxed border-t border-amber-500/20 pt-2" id="daily-tamil"></p>
-          <p class="text-xs text-amber-200/80 italic leading-snug pt-1" id="daily-meaning"></p>
+        <div class="p-5 space-y-2.5 transition-opacity duration-300" id="verse-box">
+          <p class="font-sanskrit text-sm sm:text-base text-amber-200 font-medium leading-relaxed" id="daily-sanskrit"></p>
+          <p class="font-tamil text-xs sm:text-sm text-white/95 leading-relaxed border-t border-amber-300/20 pt-2.5" id="daily-tamil"></p>
+          <p class="text-xs text-amber-100/80 italic leading-relaxed pt-1" id="daily-meaning"></p>
         </div>
       </div>
 
-      <!-- Sidebar Widget 2: Guru Parampara Register -->
-      <section id="lineage-sec" class="inst-panel rounded-sm overflow-hidden scroll-mt-28">
-        <div class="inst-header-bar px-4 py-3 flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="font-mono-meta text-xs font-bold bg-[#691208] text-amber-100 px-2 py-0.5 rounded-sm">03</span>
-            <h2 class="font-heritage text-sm font-extrabold text-[#3D0803] tracking-wide" id="sec-lineage-title">
-              Guru Parampara Register
-            </h2>
-          </div>
-          <span class="font-mono-meta text-[10px] text-stone-500" id="lineage-count"></span>
+      <!-- Guru Parampara Register -->
+      <section id="lineage-sec" class="soft-card overflow-hidden scroll-mt-32">
+        <div class="bg-[#FAF4EA] px-5 py-3.5 border-b border-[#E6DAC8] flex items-center justify-between">
+          <h2 class="font-heritage text-sm sm:text-base font-bold text-[#4A180D]" id="sec-lineage-title">
+            Guru Parampara
+          </h2>
+          <span class="text-xs font-semibold text-stone-500" id="lineage-count"></span>
         </div>
-
-        <div id="lineage-list" class="divide-y divide-[#E8DEC9]"></div>
+        <div id="lineage-list" class="divide-y divide-[#EFE6D8]"></div>
       </section>
 
     </aside>
 
   </main>
 
-  <!-- 5. Institutional Footer with Clear Unofficial Disclaimer -->
-  <footer class="bg-[#2A0501] text-amber-100/90 border-t-2 border-[#C6923A] mt-12">
-    <div class="max-w-6xl mx-auto px-4 py-7 space-y-4">
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs border-b border-amber-500/20 pb-4">
+  <!-- Gentle Warm Footer -->
+  <footer class="bg-[#F3E9D8] text-[#5C2A1D] border-t border-[#E0D0B8] mt-12">
+    <div class="max-w-6xl mx-auto px-4 py-8 space-y-4">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs border-b border-[#E0D0B8] pb-5">
         <div class="space-y-1 text-center sm:text-left">
-          <p class="font-sanskrit text-sm text-amber-300 font-semibold">
+          <p class="font-sanskrit text-sm text-[#7A2312] font-semibold">
             वरदगुरु चरणं वरवरमुनिवर्य घनकृपा पात्रम् । प्रवरगुण रत्न जलधिं प्रणमामि श्रीनिवास गुरुवर्यम् ॥
           </p>
-          <p class="font-tamil text-amber-200">
+          <p class="font-tamil text-[#5C2A1D] font-medium">
             ஆழ்வார் எம்பெருமானார் ஜீயர் திருவடிகளே சரணம்
           </p>
         </div>
-        <div class="font-mono-meta text-[11px] text-amber-200/80 text-center sm:text-right shrink-0">
-          <p>KOVIL KANDHADAI APPAN THIRUMALIGAI</p>
-          <p>KANCHIPURAM • VADHULA GOTHRAM</p>
+        <div class="text-xs font-semibold text-[#7C4A2D] text-center sm:text-right shrink-0">
+          <p>Kovil Kandhadai Appan Thirumaligai</p>
+          <p>Kanchipuram • Tamil Nadu</p>
         </div>
       </div>
 
-      <p class="text-[11px] text-amber-200/75 text-center leading-relaxed" id="footer-disclaimer">
-        Disclaimer: This is an independent, community-maintained shishya archive &amp; information portal created to organize publicly shared announcements and Thaniyans. This is NOT an official website of the Thirumaligai.
+      <p class="text-[11px] text-[#7C4A2D] text-center leading-relaxed" id="footer-disclaimer">
+        Disclaimer: This is a community-maintained shishya archive and information portal created to organize publicly shared announcements and Thaniyans. It is not an official website of the Thirumaligai.
       </p>
     </div>
   </footer>
@@ -347,12 +259,10 @@
     let lang = 'en';
     let verseIdx = 0;
 
-    // --- Astronomical Panchangam Calculator (Solar & Lunar Longitudes) ---
     function computePanchangam(dateObj) {
       const jd = (dateObj.getTime() / 86400000) + 2440587.5;
       const d = jd - 2451545.0;
 
-      // Mean Sun & Moon positions + Lahiri Ayanamsa (~24.22 deg in 2026)
       const g = (357.529 + 0.98560028 * d) * Math.PI / 180;
       const q = 280.459 + 0.98564736 * d;
       const sunTrop = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) % 360;
@@ -367,9 +277,9 @@
       const moonSid = (moonTrop - ayanamsa + 720) % 360;
 
       const diff = (moonSid - sunSid + 360) % 360;
-      const tithiNum = Math.floor(diff / 12) + 1; // 1..30
-      const nakNum = Math.floor(moonSid / (360 / 27)); // 0..26
-      const masaNum = Math.floor(sunSid / 30); // 0=Chithirai..11=Panguni
+      const tithiNum = Math.floor(diff / 12) + 1;
+      const nakNum = Math.floor(moonSid / (360 / 27));
+      const masaNum = Math.floor(sunSid / 30);
 
       const MASAS_EN = ['Chithirai', 'Vaikasi', 'Aani', 'Aadi', 'Avani', 'Purattasi', 'Aippasi', 'Karthigai', 'Margazhi', 'Thai', 'Maasi', 'Panguni'];
       const MASAS_TA = ['சித்திரை', 'வைகாசி', 'ஆனி', 'ஆடி', 'ஆவணி', 'புரட்டாசி', 'ஐப்பசி', 'கார்த்திகை', 'மார்கழி', 'தை', 'மாசி', 'பங்குனி'];
@@ -383,13 +293,8 @@
       const NAKS_TA = ['அஸ்வினி', 'பரணி', 'கார்த்திகை', 'ரோகிணி', 'மிருகசீரிஷம்', 'திருவாதிரை', 'புனர்பூசம்', 'பூசம்', 'ஆயில்யம்', 'மகம்', 'பூரம்', 'உத்திரம்', 'ஹஸ்தம்', 'சித்திரை', 'சுவாதி', 'விசாகம்', 'அனுஷம்', 'கேட்டை', 'மூலம்', 'பூராடம்', 'உத்திராடம்', 'திருவோணம்', 'அவிட்டம்', 'சதயம்', 'பூரட்டாதி', 'உத்திரட்டாதி', 'ரேவதி'];
 
       const RAHU_TIMES = [
-        '4:30 PM – 6:00 PM', // Sun
-        '7:30 AM – 9:00 AM', // Mon
-        '3:00 PM – 4:30 PM', // Tue
-        '12:00 PM – 1:30 PM',// Wed
-        '1:30 PM – 3:00 PM', // Thu
-        '10:30 AM – 12:00 PM',// Fri
-        '9:00 AM – 10:30 AM' // Sat
+        '4:30 PM – 6:00 PM', '7:30 AM – 9:00 AM', '3:00 PM – 4:30 PM',
+        '12:00 PM – 1:30 PM', '1:30 PM – 3:00 PM', '10:30 AM – 12:00 PM', '9:00 AM – 10:30 AM'
       ];
 
       const isShukla = tithiNum <= 15;
@@ -441,89 +346,89 @@
 
     const DEFAULT_LINEAGE = [
       { id: '1', name_en: 'Sri Bhagavad Ramanuja', name_ta: 'ஸ்ரீ பகவத் ராமாநுஜர்', era_or_star: '1017–1137 CE • Chithirai Thiruvadirai', bio_en: 'Foundational Acharya of Vishishtadvaita Sri Vaishnavism.' },
-      { id: '2', name_en: 'Mudaliandan (Dasarathi)', name_ta: 'முதலியாண்டான் (தாசரதி)', era_or_star: 'Chithirai Punarpoosam • Vadhula Gothram', bio_en: 'Nephew and primary disciple of Sri Ramanuja, revered as Yatiraja Paduka; ancestral progenitor of the Kandhadai lineage.' },
-      { id: '3', name_en: 'Kovil Kandhadai Andan', name_ta: 'கோவில் கந்தாடை ஆண்டான்', era_or_star: '12th Century CE • Srirangam', bio_en: 'Son of Mudaliandan, entrusted by Ramanuja with Srirangam temple administration ("Kovil").' },
+      { id: '2', name_en: 'Mudaliandan (Dasarathi)', name_ta: 'முதலியாண்டான் (தாசரதி)', era_or_star: 'Chithirai Punarpoosam • Vadhula Gothram', bio_en: 'Nephew and foremost disciple of Sri Ramanuja, revered as Yatiraja Paduka; ancestral progenitor of the Kandhadai lineage.' },
+      { id: '3', name_en: 'Kovil Kandhadai Andan', name_ta: 'கோவில் கந்தாடை ஆண்டான்', era_or_star: 'Srirangam', bio_en: 'Son of Mudaliandan, entrusted by Ramanuja with Srirangam temple administration ("Kovil").' },
       { id: '4', name_en: 'Kovil Kandhadai Annan', name_ta: 'கோவில் கந்தாடை அண்ணன்', era_or_star: 'Purattasi Pooradam', bio_en: 'Elder brother of Appan Swamy and foremost among the Ashtadiggajas of Sri Manavala Mamunigal.' },
-      { id: '5', name_en: 'Kovil Kandhadai Appan', name_ta: 'கோவில் கந்தாடை அப்பன்', era_or_star: 'Purattasi Magam • Kanchipuram', bio_en: 'Cherished disciple of Sri Manavala Mamunigal, author of Varavaramuni Vaibhava Vijayam, and founder of the Kanchipuram Appan Swamy Thirumaligai.' }
+      { id: '5', name_en: 'Kovil Kandhadai Appan (Srinivasa Guru)', name_ta: 'கோவில் கந்தாடை அப்பன்', era_or_star: 'Purattasi Magam • Avatharam: Srirangam', bio_en: 'Cherished disciple of Sri Manavala Mamunigal, established in charama parva nishthai, author of Varavaramuni Vaibhava Vijayam, and founder of the Kanchipuram Appan Swamy Thirumaligai.' }
     ];
 
     let cache = { events: [], thaniyans: DEFAULT_THANIYANS, lineage: DEFAULT_LINEAGE, content: [] };
 
     const SACRED_VERSES = [
       {
+        sanskrit: 'पार्श्वतः पाणिपद्माभ्यां परिगृह्य भवत्प्रियौ । विन्यस्यन्तं शनैरङ्घ्री मृदुलौ मेदिनीतले ॥',
+        tamil: 'பார்ச்வத: பாணிபத்மாப்யாம் பரிக்ருஹ்ய பவத்ப்ரியௌ | விந்யஸ்யந்தம் சநைர் அங்க்ரீ ம்ருதுலௌ மேதிநீதலே ||',
+        meaning_en: 'From Varavaramuni Dinacharyai — describing Kovil Kandhadai Appan gently holding and guiding Sri Manavala Mamunigal’s tender lotus feet.',
+        meaning_ta: 'வரவரமுனி தினசர்யை — ஸ்ரீ மணவாள மாமுனிகளின் திருவடிகளை கோவில் கந்தாடை அப்பன் தன் திருக்கரங்களால் தாங்கி நடத்திச் செல்லும் வைபவம்.'
+      },
+      {
         sanskrit: 'वरदगुरु चरणं वरवरमुनिवर्य घनकृपा पात्रम् । प्रवरगुण रत्न जलधिं प्रणमामि श्रीनिवास गुरुवर्यम् ॥',
         tamil: 'வரதகுரு சரணம் வரவரமுநிவர்ய கநக்ருபா பாத்ரம் | ப்ரவரகுண ரத்ந ஜலதிம் ப்ரணமாமி ஸ்ரீநிவாஸ குருவர்யம் ||',
-        meaning_en: 'Invocation to Sri Kovil Kandhadai Appan (Srinivasa Guru), recipient of Sri Manavala Mamunigal’s grace.',
+        meaning_en: 'Thaniyan of Sri Kovil Kandhadai Appan (Srinivasa Guru), recipient of Sri Manavala Mamunigal’s abundant grace.',
         meaning_ta: 'ஸ்ரீ மணவாள மாமுனிகளின் கிருபைக்குப் பாத்திரமான கோவில் கந்தாடை அப்பன் தனியன்.'
       },
       {
         sanskrit: 'श्रीशैलॆश दयापात्रं धीभक्त्यादि गुणार्णवम् । यतीन्द्र प्रवणं वन्दे रम्यजामातरं मुनिम् ॥',
         tamil: 'ஸ்ரீசைலேச தயாபாத்ரம் தீபக்த்யாதி குணார்ணவம் | யதீந்த்ர ப்ரவணம் வந்தே ரம்யஜாமாதரம் முநிம் ||',
-        meaning_en: 'Invocation to Sri Manavala Mamunigal, Acharya of the Ashtadiggajas.',
+        meaning_en: 'Thaniyan of Sri Manavala Mamunigal, Acharya of the Ashtadiggajas.',
         meaning_ta: 'அஷ்டதிக்கஜங்களின் ஆசார்யரான ஸ்ரீ மணவாள மாமுனிகள் தனியன்.'
-      },
-      {
-        sanskrit: 'पादुके यतिराजस्य कथयन्ति यदाख्यया । तस्य दाशरथेः पादौ शिरसा धारयाम्यहम् ॥',
-        tamil: 'பாதுகே யதிராஜஸ்ய கதயந்தி யதாக்யயா | தஸ்ய தாசரதே: பாதௌ சிரஸா தாரயாம்யஹம் ||',
-        meaning_en: 'Invocation to Mudaliandan (Yatiraja Paduka), Vadhula Gothra progenitor.',
-        meaning_ta: 'வாதூல கோத்ர முதல்வரான முதலியாண்டான் தனியன்.'
       }
     ];
 
     const UI_TEXT = {
       en: {
-        topDisclaimer: 'UNOFFICIAL SHISHYA ARCHIVE • NOT AN OFFICIAL THIRUMALIGAI PORTAL',
+        topDisclaimer: 'Shishya Community Archive • Not an Official Thirumaligai Website',
         navTitle: 'Kovil Kandhadai Appan Thirumaligai',
-        navSub: 'Community Shishya Information & Archival Compendium (Non-Official)',
-        panchangHeading: "✦ TODAY'S PANCHANGAM & NAKSHATRA (KANCHIPURAM / IST)",
-        lblMasa: 'Tamil Masa',
+        navSub: 'Mudaliandan & Sri Manavala Mamunigal Acharya Parampara',
+        panchangHeading: "Today's Panchangam • Kanchipuram",
+        lblMasa: 'Tamil Month',
         lblPaksha: 'Paksham',
         lblTithi: 'Tithi',
         lblNakshatra: 'Nakshatram',
         lblRahu: 'Rahu Kalam',
-        linkEvents: '01. Sancharam & Notices',
-        linkThaniyan: '02. Thaniyan Compendium',
-        linkLineage: '03. Guru Parampara',
-        linkHistory: '04. Sthala Vaibhavam',
-        secEvents: 'Sancharam, Utsavams & Notices',
-        secThaniyan: 'Anusandhanam & Acharya Thaniyans',
-        secLineage: 'Guru Parampara Register',
-        secHistory: 'Thirumaligai Vaibhavam & Archival Notes',
-        noEvents: 'No active sancharam notices posted in the register yet.',
-        copy: 'COPY',
-        copied: 'COPIED',
-        share: 'SHARE ↗',
-        footerDisclaimer: 'Disclaimer: This is an independent, community-maintained shishya archive & information portal created to organize publicly shared announcements and Thaniyans. This is NOT an official website of the Thirumaligai.'
+        linkEvents: 'Sancharam & Notices',
+        linkThaniyan: 'Thaniyans',
+        linkLineage: 'Guru Parampara',
+        linkHistory: 'Thirumaligai Vaibhavam',
+        secEvents: 'Sancharam & Announcements',
+        secThaniyan: 'Acharya Thaniyans & Stotras',
+        secLineage: 'Guru Parampara',
+        secHistory: 'Kovil Kandhadai Appan & Thirumaligai Vaibhavam',
+        noEvents: 'No upcoming sancharam announcements posted yet.',
+        copy: 'Copy',
+        copied: 'Copied',
+        share: 'Share ↗',
+        footerDisclaimer: 'Disclaimer: This is a community-maintained shishya archive and information portal created to organize publicly shared announcements and Thaniyans. It is not an official website of the Thirumaligai.'
       },
       ta: {
-        topDisclaimer: 'அதிகாரப்பூர்வமற்ற சிஷ்யர் தகவல் தளம் • NOT AN OFFICIAL PORTAL',
+        topDisclaimer: 'சிஷ்யர்களின் தகவல் தளம் • அதிகாரப்பூர்வ இணையதளம் அல்ல',
         navTitle: 'கோவில் கந்தாடை அப்பன் திருமாளிகை',
-        navSub: 'சிஷ்யர்களின் தகவல் & தனியன் தொகுப்பு (அதிகாரப்பூர்வமற்ற தளம்)',
-        panchangHeading: '✦ இன்றைய பஞ்சாங்கம் & நட்சத்திரம் (காஞ்சிபுரம்)',
+        navSub: 'முதலியாண்டான் & ஸ்ரீ மணவாள மாமுனிகள் ஆசார்ய பரம்பரை',
+        panchangHeading: 'இன்றைய பஞ்சாங்கம் • காஞ்சிபுரம்',
         lblMasa: 'தமிழ் மாதம்',
         lblPaksha: 'பக்ஷம்',
         lblTithi: 'திதி',
         lblNakshatra: 'நட்சத்திரம்',
         lblRahu: 'ராகு காலம்',
-        linkEvents: '01. சஞ்சாரம் & அறிவிப்புகள்',
-        linkThaniyan: '02. தனியன் தொகுப்பு',
-        linkLineage: '03. குரு பரம்பரை',
-        linkHistory: '04. ஸ்தல வைபவம்',
-        secEvents: 'சஞ்சாரம், உற்சவங்கள் & அறிவிப்புகள்',
-        secThaniyan: 'நித்ய அனுசந்தானம் & ஆசார்ய தனியன்கள்',
-        secLineage: 'குரு பரம்பரை அட்டவணை',
-        secHistory: 'திருமாளிகை வைபவம் & வரலாற்றுக் குறிப்புகள்',
+        linkEvents: 'சஞ்சாரம் & அறிவிப்புகள்',
+        linkThaniyan: 'தனியன்கள்',
+        linkLineage: 'குரு பரம்பரை',
+        linkHistory: 'திருமாளிகை வைபவம்',
+        secEvents: 'சஞ்சாரம் & முக்கிய அறிவிப்புகள்',
+        secThaniyan: 'ஆசார்ய தனியன்கள் & ஸ்தோத்திரங்கள்',
+        secLineage: 'குரு பரம்பரை',
+        secHistory: 'கோவில் கந்தாடை அப்பன் & திருமாளிகை வைபவம்',
         noEvents: 'தற்போது புதிய சஞ்சார அறிவிப்புகள் எதுவும் பதிவிடப்படவில்லை.',
         copy: 'நகலெடு',
         copied: 'நகலெடுக்கப்பட்டது',
         share: 'பகிர் ↗',
-        footerDisclaimer: 'குறிப்பு: இது சிஷ்யர்களின் பயன்பாட்டிற்காக உருவாக்கப்பட்ட அதிகாரப்பூர்வமற்ற தகவல் மற்றும் தனியன் தொகுப்புத் தளமாகும். திருமாளிகையின் அதிகாரப்பூர்வ இணையதளம் அல்ல.'
+        footerDisclaimer: 'குறிப்பு: இது சிஷ்யர்களின் பயன்பாட்டிற்காக உருவாக்கப்பட்ட தகவல் மற்றும் தனியன் தொகுப்புத் தளமாகும். திருமாளிகையின் அதிகாரப்பூர்வ இணையதளம் அல்ல.'
       }
     };
 
     function renderVerse() {
       const box = document.getElementById('verse-box');
-      box.style.opacity = '0.2';
+      box.style.opacity = '0.25';
       setTimeout(() => {
         const v = SACRED_VERSES[verseIdx];
         document.getElementById('daily-sanskrit').textContent = v.sanskrit;
@@ -541,11 +446,11 @@
     function setLang(newLang) {
       lang = newLang;
       document.getElementById('btn-en').className = lang === 'en'
-        ? 'px-3 py-1.5 rounded-sm bg-[#C6923A] text-[#2A0501] transition'
-        : 'px-3 py-1.5 rounded-sm text-amber-100 hover:text-white transition';
+        ? 'px-3 py-1.5 rounded-md bg-[#8C2D19] text-white shadow-sm transition'
+        : 'px-3 py-1.5 rounded-md text-[#5C2A1D] hover:text-[#29211D] transition';
       document.getElementById('btn-ta').className = lang === 'ta'
-        ? 'px-3 py-1.5 rounded-sm bg-[#C6923A] text-[#2A0501] transition font-tamil'
-        : 'px-3 py-1.5 rounded-sm text-amber-100 hover:text-white transition font-tamil';
+        ? 'px-3 py-1.5 rounded-md bg-[#8C2D19] text-white shadow-sm transition font-tamil'
+        : 'px-3 py-1.5 rounded-md text-[#5C2A1D] hover:text-[#29211D] transition font-tamil';
 
       const t = UI_TEXT[lang];
       document.getElementById('top-disclaimer').textContent = t.topDisclaimer;
@@ -560,11 +465,11 @@
       document.getElementById('link-events').textContent = t.linkEvents;
       document.getElementById('link-thaniyan').textContent = t.linkThaniyan;
       document.getElementById('link-lineage').textContent = t.linkLineage;
-      document.getElementById('link-history').textContent = t.linkHistory;
+      document.getElementById('link-vaibhavam').textContent = t.linkHistory;
       document.getElementById('sec-events-title').textContent = t.secEvents;
       document.getElementById('sec-thaniyan-title').textContent = t.secThaniyan;
       document.getElementById('sec-lineage-title').textContent = t.secLineage;
-      document.getElementById('sec-history-title').textContent = t.secHistory;
+      document.getElementById('sec-vaibhavam-title').textContent = t.secHistory;
       document.getElementById('footer-disclaimer').textContent = t.footerDisclaimer;
 
       renderPanchangam();
@@ -594,98 +499,84 @@
 
       // 1. Events
       const evBox = document.getElementById('events-list');
-      document.getElementById('event-count').textContent = `${cache.events.length} RECORDS`;
+      document.getElementById('event-count').textContent = cache.events.length ? `${cache.events.length} updates` : '';
       if (!cache.events.length) {
-        evBox.innerHTML = `<div class="p-6 text-center text-xs font-medium text-stone-500">${t.noEvents}</div>`;
+        evBox.innerHTML = `<div class="p-7 text-center text-xs font-medium text-stone-500">${t.noEvents}</div>`;
       } else {
-        evBox.innerHTML = cache.events.map((e, i) => {
+        evBox.innerHTML = cache.events.map(e => {
           const title = (lang === 'ta' && e.title_ta) ? e.title_ta : e.title_en;
           const desc = (lang === 'ta' && e.description_ta) ? e.description_ta : (e.description_en || '');
           return `
-          <article class="p-4 sm:p-5 hover:bg-[#FCF9F2] transition ${e.is_pinned ? 'bg-amber-50/60 border-l-4 border-l-[#B9380C]' : ''}">
+          <article class="p-5 hover:bg-[#FCF9F3] transition ${e.is_pinned ? 'bg-amber-50/50 border-l-4 border-l-[#8C2D19]' : ''}">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-              <div class="flex items-center gap-2 font-mono-meta text-[11px]">
-                <span class="text-stone-400">#${String(i + 1).padStart(2, '0')}</span>
-                ${e.event_date ? `<span class="bg-[#F3E9D8] text-[#430A04] font-semibold px-2 py-0.5 rounded-sm border border-[#DDD0BE]">${e.event_date}</span>` : ''}
-                ${e.location ? `<span class="text-[#B9380C] font-semibold uppercase">• ${e.location}</span>` : ''}
-                ${e.is_pinned ? `<span class="bg-[#691208] text-amber-200 px-2 py-0.5 rounded-sm font-bold">PINNED</span>` : ''}
+              <div class="flex items-center gap-2 text-xs">
+                ${e.event_date ? `<span class="bg-[#F5EDE0] text-[#5C2A1D] font-semibold px-2.5 py-0.5 rounded-md">${e.event_date}</span>` : ''}
+                ${e.location ? `<span class="text-[#8C2D19] font-semibold">• ${e.location}</span>` : ''}
+                ${e.is_pinned ? `<span class="bg-[#8C2D19] text-amber-100 text-[10px] px-2 py-0.5 rounded font-semibold">Featured</span>` : ''}
               </div>
               <button onclick="shareWhatsApp(\`${title.replace(/`/g, '')}\`, \`${(e.event_date || '') + ' ' + (e.location || '')}\`)"
-                class="font-mono-meta text-[11px] font-semibold text-emerald-800 hover:underline">
+                class="text-xs font-semibold text-emerald-700 hover:underline">
                 ${t.share}
               </button>
             </div>
-            <h3 class="font-editorial text-lg font-bold text-[#2E0602] leading-snug">${title}</h3>
-            ${e.poster_url ? `<img src="${e.poster_url}" alt="Patrika" loading="lazy" class="mt-3 border border-[#DDD0BE] max-h-80 object-contain bg-stone-50" />` : ''}
+            <h3 class="font-editorial text-lg font-semibold text-[#3A120A] leading-snug">${title}</h3>
+            ${e.poster_url ? `<img src="${e.poster_url}" alt="Patrika" loading="lazy" class="mt-3 rounded-lg border border-[#E6DAC8] max-h-80 object-contain bg-stone-50" />` : ''}
             ${desc ? `<p class="text-xs sm:text-sm text-stone-700 mt-2 whitespace-pre-line leading-relaxed">${desc}</p>` : ''}
           </article>`;
         }).join('');
       }
 
       // 2. Thaniyans
-      document.getElementById('thaniyans-list').innerHTML = cache.thaniyans.map((item, idx) => {
+      document.getElementById('thaniyans-list').innerHTML = cache.thaniyans.map(item => {
         const skt = item.sanskrit_text || item.devanagari_text || '';
         return `
-        <div class="p-4 sm:p-5 hover:bg-[#FCF9F2] transition space-y-2">
+        <div class="p-5 hover:bg-[#FCF9F3] transition space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="font-mono-meta text-xs text-[#B9380C] font-bold">${String(idx + 1).padStart(2, '0')}.</span>
-              <h3 class="font-heritage text-sm font-bold text-[#3D0803]">${item.title}</h3>
-            </div>
+            <h3 class="font-heritage text-sm font-bold text-[#4A180D]">${item.title}</h3>
             <button onclick="copyText(\`${(item.tamil_text + (item.english_iast ? '\n' + item.english_iast : '')).replace(/`/g, '')}\`, this)"
-              class="font-mono-meta text-[10px] font-bold bg-[#F3E9D8] hover:bg-[#C6923A] hover:text-[#2A0501] text-stone-800 border border-[#DDD0BE] px-2.5 py-1 rounded-sm transition active:scale-95">
+              class="text-xs font-semibold bg-[#F5EDE0] hover:bg-[#8C2D19] hover:text-white text-[#5C2A1D] px-3 py-1 rounded-md transition">
               ${t.copy}
             </button>
           </div>
-          ${skt ? `<p class="font-sanskrit text-xs sm:text-sm text-[#691208] font-semibold whitespace-pre-line leading-relaxed bg-[#FAF4EA] px-3 py-2 border-l-2 border-[#C6923A]">${skt}</p>` : ''}
+          ${skt ? `<p class="font-sanskrit text-xs sm:text-sm text-[#7A2312] font-medium whitespace-pre-line leading-relaxed bg-[#FAF4EA] px-3.5 py-2.5 rounded-lg border-l-2 border-[#C48B3F]">${skt}</p>` : ''}
           <p class="font-tamil text-sm font-semibold text-stone-900 whitespace-pre-line leading-loose">${item.tamil_text}</p>
           ${lang === 'en' && item.english_iast ? `<p class="text-xs italic text-stone-600 whitespace-pre-line">${item.english_iast}</p>` : ''}
-          ${item.meaning ? `<p class="text-xs text-stone-600 border-t border-dashed border-[#DDD0BE] pt-2">${item.meaning}</p>` : ''}
+          ${item.meaning ? `<p class="text-xs text-stone-600 pt-1">${item.meaning}</p>` : ''}
         </div>`;
       }).join('');
 
       // 3. Guru Parampara
-      document.getElementById('lineage-count').textContent = `${cache.lineage.length} ACHARYAS`;
+      document.getElementById('lineage-count').textContent = `${cache.lineage.length} Acharyas`;
       document.getElementById('lineage-list').innerHTML = cache.lineage.map((n, idx) => `
-        <div onclick="toggleNode(${idx})" class="cursor-pointer p-3.5 hover:bg-[#FAF4EA] transition">
+        <div onclick="toggleNode(${idx})" class="cursor-pointer p-4 hover:bg-[#FAF4EA] transition">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <div class="flex items-center gap-2">
-                <span class="font-mono-meta text-[11px] font-bold text-[#B9380C]">${String(idx + 1).padStart(2, '0')}</span>
-                <h3 class="font-bold text-xs sm:text-sm text-[#2A0501]">
-                  ${(lang === 'ta' && n.name_ta) ? n.name_ta : n.name_en}
-                </h3>
-              </div>
-              ${n.era_or_star ? `<p class="font-mono-meta text-[10px] text-stone-500 mt-0.5 pl-6">${n.era_or_star}</p>` : ''}
+              <h3 class="font-bold text-xs sm:text-sm text-[#3A120A]">
+                <span class="text-[#A3421E] mr-1">${idx + 1}.</span>
+                ${(lang === 'ta' && n.name_ta) ? n.name_ta : n.name_en}
+              </h3>
+              ${n.era_or_star ? `<p class="text-[11px] text-stone-500 mt-0.5">${n.era_or_star}</p>` : ''}
             </div>
-            <span class="font-mono-meta text-xs text-stone-400">▾</span>
+            <span class="text-xs text-stone-400">▾</span>
           </div>
-          <p id="bio-${idx}" class="text-xs text-stone-700 mt-2 pl-6 leading-relaxed border-t border-[#EFE7D8] pt-2">
+          <p id="bio-${idx}" class="text-xs text-stone-600 mt-2 leading-relaxed border-t border-[#EFE6D8] pt-2">
             ${(lang === 'ta' && n.bio_ta) ? n.bio_ta : (n.bio_en || '')}
           </p>
         </div>
       `).join('');
 
-      // 4. History
+      // 4. Thirumaligai Vaibhavam (Default Heritage Summary + Any Custom Admin History)
       const hist = cache.content.find(c => c.section_key === 'history');
-      const histSec = document.getElementById('history-sec');
-      const linkHist = document.getElementById('link-history');
-      if (hist && (hist.body_en || hist.body_ta)) {
-        histSec.classList.remove('hidden');
-        linkHist.classList.remove('hidden');
-        document.getElementById('history-body').textContent = (lang === 'ta' && hist.body_ta) ? hist.body_ta : hist.body_en;
-      } else {
-        histSec.classList.add('hidden');
-        linkHist.classList.add('hidden');
-      }
-    }
+      const customText = hist ? ((lang === 'ta' && hist.body_ta) ? hist.body_ta : hist.body_en) : '';
+      const defaultVaibhavam = lang === 'ta'
+        ? `• அவதார ஸ்தலம்: ஸ்ரீரங்கம் | திருநட்சத்திரம்: புரட்டாசி (கன்னி) மகம் | ஆசார்யன்: ஸ்ரீ மணவாள மாமுனிகள்.\n• முதலியாண்டான் திருவংশத்தில் (வாதூல கோத்ரம்) அவதரித்த கோவில் கந்தாடை அப்பன், ஸ்ரீ மணவாள மாமுனிகளின் அஷ்டதிக்கஜங்களில் முக்கியமானவராகவும், சரம பர்வ நிஷ்டையில் நிலைபெற்றவராகவும் போற்றப்படுகிறார்.\n• காஞ்சிபுரம் அப்பன் ஸ்வாமி திருமாளிகையில் எறும்பியப்பா ஆராதித்த ஸ்ரீ கல்யாண ராமர், சீதா பிராட்டி, லக்ஷ்மணன் மற்றும் திருவடி ஆகிய திருவாராதன மூர்த்திகள் எழுந்தருளியுள்ளனர். ஒவ்வொரு புரட்டாசி மகத்திலும் ஸ்ரீ சக்ரவர்த்தி திருமகனுக்கு திருக்கல்யாண உற்சவம் சிறப்பாக நடைபெறுகிறது.`
+        : `• Avathara Sthalam: Srirangam | Thirunakshatram: Purattasi (Kanni) Magam | Acharyan: Sri Manavala Mamunigal.\n• Born in the sacred Vadhula Gothra lineage of Mudaliandan, Sri Kovil Kandhadai Appan (Srinivasa Guru) was deeply cherished by Sri Manavala Mamunigal for his steadfast charama parva nishthai and authored Varavaramuni Vaibhava Vijayam.\n• At the Kanchipuram Appan Swamy Thirumaligai, the presiding Thiruvaradhana deities originally worshipped by Swami Erumbiyappa—Sri Kalyana Ramar with Thayar, Sri Lakshmanan, and Sri Thiruvadi—are worshipped daily, with Sri Chakravarthi Thirumagan’s Thirukalyanam celebrated every Purattasi Magam.`;
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) entry.target.classList.add('visible');
-      });
-    }, { threshold: 0.05 });
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+      document.getElementById('vaibhavam-body').innerHTML = `
+        <p class="whitespace-pre-line">${defaultVaibhavam}</p>
+        ${customText ? `<div class="pt-3 border-t border-[#EFE6D8] whitespace-pre-line font-editorial text-base text-stone-800">${customText}</div>` : ''}
+      `;
+    }
 
     async function loadData() {
       renderPanchangam();
@@ -707,7 +598,7 @@
 
         renderAll();
       } catch (err) {
-        console.warn('Running with baseline archival data until config.js keys are configured.');
+        console.warn('Using baseline archival data until config.js keys are configured.');
       }
     }
 
