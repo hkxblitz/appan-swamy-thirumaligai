@@ -66,14 +66,14 @@ function switchView(viewName) {
   });
 
   document.querySelectorAll('.nav-pill').forEach(btn => {
-    btn.classList.remove('bg-[#9A3412]', 'text-white', 'shadow-md');
-    btn.classList.add('bg-white/85', 'text-stone-800');
+    btn.classList.remove('bg-[#9A3412]', 'text-white', 'shadow-md', 'border-transparent');
+    btn.classList.add('bg-white/85', 'hover:bg-white', 'text-stone-800', 'border-[#E5D5BC]', 'shadow-sm');
   });
 
   const activePill = document.getElementById('nav-' + viewName);
   if (activePill) {
-    activePill.classList.remove('bg-white/85', 'text-stone-800');
-    activePill.classList.add('bg-[#9A3412]', 'text-white', 'shadow-md');
+    activePill.classList.remove('bg-white/85', 'hover:bg-white', 'text-stone-800', 'border-[#E5D5BC]', 'shadow-sm');
+    activePill.classList.add('bg-[#9A3412]', 'text-white', 'border-transparent', 'shadow-md');
   }
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -82,14 +82,16 @@ function switchView(viewName) {
 function setThaniyanCat(cat) {
   currentThaniyanCat = cat;
   document.querySelectorAll('.th-pill').forEach(btn => {
-    btn.classList.remove('bg-[#9F1239]', 'text-white', 'shadow-sm');
-    btn.classList.add('bg-white', 'text-[#9F1239]');
+    btn.classList.remove('bg-[#9F1239]', 'text-white', 'shadow-sm', 'border-[#9F1239]');
+    btn.classList.add('bg-white', 'hover:bg-[#FFF1F2]', 'text-[#9F1239]', 'border-[#FECDD3]');
   });
+
   const active = document.getElementById('th-pill-' + cat);
   if (active) {
-    active.classList.remove('bg-white', 'text-[#9F1239]');
-    active.classList.add('bg-[#9F1239]', 'text-white', 'shadow-sm');
+    active.classList.remove('bg-white', 'hover:bg-[#FFF1F2]', 'text-[#9F1239]', 'border-[#FECDD3]');
+    active.classList.add('bg-[#9F1239]', 'text-white', 'shadow-sm', 'border-[#9F1239]');
   }
+
   renderFullThaniyans();
 }
 
@@ -520,12 +522,16 @@ function nextVerse() {
 
 function setLang(newLang) {
   lang = I18N[newLang] ? newLang : 'en';
+  document.documentElement.lang = lang;
+
+  const fontClasses = { en: '', ta: 'font-tamil', hi: 'font-sanskrit' };
   ['en', 'ta', 'hi'].forEach(code => {
     const btn = document.getElementById('btn-' + code);
     if (!btn) return;
-    btn.className = code === lang
+    const base = code === lang
       ? 'px-3 py-1.5 rounded-lg bg-[#9A3412] text-white shadow-sm transition cursor-pointer'
       : 'px-3 py-1.5 rounded-lg text-[#6E2614] hover:text-[#261E1B] transition cursor-pointer';
+    btn.className = fontClasses[code] ? `${base} ${fontClasses[code]}` : base;
   });
 
   const t = I18N[lang];
