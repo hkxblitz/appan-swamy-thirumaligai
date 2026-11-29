@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kovil Kandhadai Appan Thirumaligai | Kanchipuram</title>
-  <!-- Golden Om Browser Tab Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23F59E0B'/%3E%3Cstop offset='100%25' stop-color='%239A3412'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36' fill='%23FFFBEB' font-family='serif'%3E%E0%A5%90%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -25,7 +24,6 @@
     .font-tamil { font-family: 'Noto Serif Tamil', serif; }
     .font-sanskrit { font-family: 'Noto Sans Devanagari', serif; }
 
-    /* Glossy Glassmorphic Om Medallion */
     .glossy-om {
       background: linear-gradient(135deg, #FBBF24 0%, #D97706 48%, #9A3412 100%);
       box-shadow:
@@ -47,9 +45,8 @@
       pointer-events: none;
     }
 
-    /* Warm Cream Glassmorphic Cards */
     .glass-panel {
-      background: rgba(255, 253, 249, 0.82);
+      background: rgba(255, 253, 249, 0.85);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-radius: 18px;
@@ -60,12 +57,6 @@
       transform: translateY(-2px);
       box-shadow: 0 12px 28px -6px rgba(120, 53, 15, 0.12);
     }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .anim-in { animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-200 selection:text-amber-950">
@@ -86,16 +77,12 @@
 
   <!-- Glossy Glass Header with Sacred Temple Backdrop Behind Tabs -->
   <header class="sticky top-0 z-40 border-b border-[#E5D5BC] shadow-sm">
-    <!-- Top Masthead Row -->
-    <div class="bg-[#FFFDF9]/92 backdrop-blur-md">
+    <div class="bg-[#FFFDF9]/95 backdrop-blur-md">
       <div class="max-w-7xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
-        
-        <!-- Left: Glossy Om Medallion + Title -->
         <div class="flex items-center gap-3.5">
           <div class="w-12 h-12 rounded-2xl glossy-om flex items-center justify-center shrink-0 border border-amber-200/70">
             <span class="font-sanskrit text-2xl sm:text-3xl font-bold text-amber-50 drop-shadow select-none leading-none">ॐ</span>
           </div>
-
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider text-[#B45309] block">
               Kanchipuram • Vadhula Gothram
@@ -106,7 +93,6 @@
           </div>
         </div>
 
-        <!-- Right: Language Toggle -->
         <div class="flex items-center bg-[#F4E8D4] p-1 rounded-xl border border-[#E5D5BC] text-xs font-bold shrink-0">
           <button type="button" onclick="setLang('en')" id="btn-en" class="px-3 py-1.5 rounded-lg bg-[#9A3412] text-white shadow-sm transition cursor-pointer">
             English
@@ -120,7 +106,6 @@
 
     <!-- Temple Heritage Image Banner Behind Glassmorphic Tabs -->
     <div class="relative overflow-hidden border-t border-[#E5D5BC]">
-      <!-- Kanchipuram Temple Gopuram Background Image + Warm Cream/Saffron Glass Overlay -->
       <img
         src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Varadharaja_Perumal_Temple_Kanchipuram_%2822%29.jpg/1280px-Varadharaja_Perumal_Temple_Kanchipuram_%2822%29.jpg"
         alt="Kanchipuram Temple Heritage"
@@ -128,7 +113,6 @@
       />
       <div class="absolute inset-0 bg-gradient-to-r from-[#FDF8F0]/90 via-[#FAF0DF]/82 to-[#FDF8F0]/90 backdrop-blur-[3px]"></div>
 
-      <!-- Interactive Dashboard Filter Tabs -->
       <div class="relative max-w-7xl mx-auto px-4 py-2.5 flex items-center gap-2 overflow-x-auto text-xs font-bold">
         <button type="button" onclick="filterDashboard('all')" id="tab-all" class="dash-tab cursor-pointer px-4 py-2 rounded-xl bg-[#9A3412] text-white shadow-md whitespace-nowrap transition">
           Dashboard Overview
@@ -153,32 +137,32 @@
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
 
     <!-- Row 1: Colorful Glassmorphic Panchangam & KPI Cards -->
-    <section class="grid grid-cols-2 sm:grid-cols-5 gap-3.5 anim-in">
-      <div class="bg-gradient-to-br from-[#FFFBEB]/95 to-[#FEF3C7]/90 backdrop-blur-md border border-[#FDE68A] p-4 rounded-2xl shadow-sm">
+    <section class="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
+      <div class="bg-gradient-to-br from-[#FFFBEB]/95 to-[#FEF3C7]/90 border border-[#FDE68A] p-4 rounded-2xl shadow-sm">
         <span class="text-[10px] uppercase tracking-wider font-bold text-[#B45309] block" id="lbl-masa">Tamil Month</span>
         <span class="text-sm sm:text-base font-extrabold text-[#78350F] mt-1 block" id="val-masa">—</span>
         <span class="text-[11px] text-[#92400E]" id="val-paksha">—</span>
       </div>
 
-      <div class="bg-gradient-to-br from-[#FFF7ED]/95 to-[#FFEDD5]/90 backdrop-blur-md border border-[#FED7AA] p-4 rounded-2xl shadow-sm">
+      <div class="bg-gradient-to-br from-[#FFF7ED]/95 to-[#FFEDD5]/90 border border-[#FED7AA] p-4 rounded-2xl shadow-sm">
         <span class="text-[10px] uppercase tracking-wider font-bold text-[#C2410C] block" id="lbl-tithi">Today's Tithi</span>
         <span class="text-sm sm:text-base font-extrabold text-[#7C2D12] mt-1 block" id="val-tithi">—</span>
         <span class="text-[11px] text-[#9A3412]" id="panchang-gregorian">—</span>
       </div>
 
-      <div class="bg-gradient-to-br from-[#FFF1F2]/95 to-[#FFE4E6]/90 backdrop-blur-md border border-[#FECDD3] p-4 rounded-2xl shadow-sm">
+      <div class="bg-gradient-to-br from-[#FFF1F2]/95 to-[#FFE4E6]/90 border border-[#FECDD3] p-4 rounded-2xl shadow-sm">
         <span class="text-[10px] uppercase tracking-wider font-bold text-[#BE123C] block" id="lbl-nakshatra">Nakshatram</span>
         <span class="text-sm sm:text-base font-extrabold text-[#881337] mt-1 block" id="val-nakshatra">—</span>
         <span class="text-[11px] text-[#9F1239]">Kanchipuram IST</span>
       </div>
 
-      <div class="bg-gradient-to-br from-[#F0FDFA]/95 to-[#CCFBF1]/90 backdrop-blur-md border border-[#99F6E4] p-4 rounded-2xl shadow-sm">
+      <div class="bg-gradient-to-br from-[#F0FDFA]/95 to-[#CCFBF1]/90 border border-[#99F6E4] p-4 rounded-2xl shadow-sm">
         <span class="text-[10px] uppercase tracking-wider font-bold text-[#0F766E] block" id="lbl-lineage-kpi">Guru Parampara</span>
         <span class="text-sm sm:text-base font-extrabold text-[#115E59] mt-1 block" id="kpi-acharyas">5 Acharyas</span>
         <span class="text-[11px] text-[#0F766E]">Purattasi Magam</span>
       </div>
 
-      <div class="bg-gradient-to-br from-[#EEF2FF]/95 to-[#E0E7FF]/90 backdrop-blur-md border border-[#C7D2FE] p-4 rounded-2xl shadow-sm col-span-2 sm:col-span-1">
+      <div class="bg-gradient-to-br from-[#EEF2FF]/95 to-[#E0E7FF]/90 border border-[#C7D2FE] p-4 rounded-2xl shadow-sm col-span-2 sm:col-span-1">
         <span class="text-[10px] uppercase tracking-wider font-bold text-[#4338CA] block" id="lbl-rahu">Rahu Kalam</span>
         <span class="text-sm sm:text-base font-extrabold text-[#312E81] mt-1 block" id="val-rahu">—</span>
         <span class="text-[11px] text-[#4338CA]">Daily Window</span>
@@ -190,9 +174,7 @@
 
       <!-- Left / Main 8 Columns -->
       <div class="lg:col-span-8 space-y-6">
-
-        <!-- Section 1: Sancharam & Announcements -->
-        <section id="sec-events" class="glass-panel border border-[#FED7AA] overflow-hidden anim-in">
+        <section id="sec-events" class="glass-panel border border-[#FED7AA] overflow-hidden">
           <div class="bg-gradient-to-r from-[#FFF7ED] to-[#FFEDD5] px-5 py-3.5 border-b border-[#FED7AA] flex items-center justify-between">
             <div class="flex items-center gap-2.5">
               <span class="w-2.5 h-2.5 rounded-full bg-[#EA580C]"></span>
@@ -207,8 +189,7 @@
           <div id="events-list" class="divide-y divide-[#FFEDD5]"></div>
         </section>
 
-        <!-- Section 2: Thaniyans & Stotras -->
-        <section id="sec-thaniyans" class="glass-panel border border-[#FECDD3] overflow-hidden anim-in">
+        <section id="sec-thaniyans" class="glass-panel border border-[#FECDD3] overflow-hidden">
           <div class="bg-gradient-to-r from-[#FFF1F2] to-[#FFE4E6] px-5 py-3.5 border-b border-[#FECDD3] flex items-center justify-between">
             <div class="flex items-center gap-2.5">
               <span class="w-2.5 h-2.5 rounded-full bg-[#E11D48]"></span>
@@ -223,8 +204,7 @@
           <div id="thaniyans-list" class="divide-y divide-[#FFE4E6]"></div>
         </section>
 
-        <!-- Section 3: Thirumaligai Vaibhavam -->
-        <section id="sec-vaibhavam" class="glass-panel border border-[#C7D2FE] overflow-hidden anim-in">
+        <section id="sec-vaibhavam" class="glass-panel border border-[#C7D2FE] overflow-hidden">
           <div class="bg-gradient-to-r from-[#EEF2FF] to-[#E0E7FF] px-5 py-3.5 border-b border-[#C7D2FE] flex items-center justify-between">
             <div class="flex items-center gap-2.5">
               <span class="w-2.5 h-2.5 rounded-full bg-[#4F46E5]"></span>
@@ -238,13 +218,10 @@
           </div>
           <div class="p-5 sm:p-6 space-y-4 text-sm text-stone-700 leading-relaxed" id="vaibhavam-body"></div>
         </section>
-
       </div>
 
-      <!-- Right 4 Columns: Sloka Reader + Guru Parampara Register -->
-      <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-32 anim-in">
-
-        <!-- Widget 1: Nithya Anusandhanam Sloka Reader -->
+      <!-- Right 4 Columns -->
+      <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-32">
         <div class="glass-panel bg-gradient-to-br from-[#9A3412] via-[#B45309] to-[#92400E] text-amber-50 border border-[#F59E0B]/50 overflow-hidden shadow-md">
           <div class="bg-black/20 px-4 py-3 border-b border-amber-200/20 flex items-center justify-between">
             <span class="text-xs font-bold tracking-wide text-amber-100" id="verse-tag">
@@ -261,7 +238,6 @@
           </div>
         </div>
 
-        <!-- Widget 2: Guru Parampara Register -->
         <section id="sec-lineage" class="glass-panel border border-[#99F6E4] overflow-hidden">
           <div class="bg-gradient-to-r from-[#F0FDFA] to-[#CCFBF1] px-5 py-3.5 border-b border-[#99F6E4] flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -274,14 +250,13 @@
           </div>
           <div id="lineage-list" class="divide-y divide-[#CCFBF1]"></div>
         </section>
-
       </aside>
 
     </div>
 
   </main>
 
-  <!-- Cream & Sandalwood Footer -->
+  <!-- Footer -->
   <footer class="bg-[#F4E8D4] text-[#5C2A1D] border-t border-[#E5D5BC] mt-10">
     <div class="max-w-7xl mx-auto px-4 py-8 space-y-4">
       <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs border-b border-[#E5D5BC] pb-5">
@@ -305,35 +280,7 @@
     </div>
   </footer>
 
-  <!-- Load config.js optionally; never crash if keys are still placeholders -->
   <script src="config.js" onerror="console.log('config.js skipped')"></script>
-  <script>
-    let lang = 'en';
-    let verseIdx = 0;
-
-    function filterDashboard(section) {
-      const sections = ['events', 'thaniyans', 'lineage', 'vaibhavam'];
-      sections.forEach(s => {
-        const el = document.getElementById('sec-' + s);
-        if (el) el.classList.toggle('hidden', section !== 'all' && section !== s);
-      });
-
-      document.querySelectorAll('.dash-tab').forEach(btn => {
-        btn.classList.remove('ring-2', 'ring-offset-1', 'ring-[#9A3412]', 'scale-105');
-      });
-      const activeBtn = document.getElementById('tab-' + section);
-      if (activeBtn) activeBtn.classList.add('ring-2', 'ring-offset-1', 'ring-[#9A3412]');
-    }
-
-    function computePanchangam(dateObj) {
-      const jd = (dateObj.getTime() / 86400000) + 2440587.5;
-      const d = jd - 2451545.0;
-
-      const g = (357.529 + 0.98560028 * d) * Math.PI / 180;
-      const q = 280.459 + 0.98564736 * d;
-      const sunTrop = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) % 360;
-
-      const lM = 218.316 + 13.176396 * d;
-      const mM = (134.963 + 13.064993 * d) * Math.PI / 180;
-      const fM = (93.272 + 13.229350 * d) * Math.PI / 180;
-      const moonTrop = (lM + 6.289 * Math.sin(mM) - 1.274 * Math.sin(mM - 2 * ((lM - q) * Math.PI / 180)) +
+  <script src="app.js"></script>
+</body>
+</html>
