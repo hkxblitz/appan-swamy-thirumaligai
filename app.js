@@ -2,16 +2,35 @@ let lang = 'en';
 let verseIdx = 0;
 let currentView = 'home';
 let currentThaniyanCat = 'all';
+let verseTimer = null;
+let panchangTimer = null;
 
 const setText = (id, val) => {
   const el = document.getElementById(id);
-  if (el) el.textContent = val;
+  if (el) el.textContent = val ?? '';
 };
 
 const setHTML = (id, val) => {
   const el = document.getElementById(id);
-  if (el) el.innerHTML = val;
+  if (el) el.innerHTML = val ?? '';
 };
+
+const escapeHTML = (str) => String(str ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
+const sanitizeUrl = (url) => {
+  const trimmed = String(url ?? '').trim();
+  if (!trimmed) return '';
+  if (/^(https?:\/\/|\/|\.{1,2}\/)/i.test(trimmed)) return escapeHTML(trimmed);
+  if (!/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(trimmed)) return escapeHTML(trimmed);
+  return '';
+};
+
+const mod = (n, m) => ((n % m) + m) % m;
 
 function resolveTimeZone(raw) {
   const map = {
@@ -93,28 +112,29 @@ function renderPanchangam() {
   const d = jd - 2451545.0;
   const g = (357.529 + 0.98560028 * d) * Math.PI / 180;
   const q = 280.459 + 0.98564736 * d;
-  const sunTrop = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) % 360;
+  const sunTrop = mod(q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g), 360);
 
   const lM = 218.316 + 13.176396 * d;
   const mM = (134.963 + 13.064993 * d) * Math.PI / 180;
   const fM = (93.272 + 13.229350 * d) * Math.PI / 180;
   const a1 = (lM - q) * Math.PI / 180;
-  const moonTrop = (
+  const moonTrop = mod(
     lM +
     6.289 * Math.sin(mM) -
     1.274 * Math.sin(mM - 2 * a1) +
     0.658 * Math.sin(2 * a1) -
     0.186 * Math.sin(g) -
-    0.114 * Math.sin(2 * fM)
-  ) % 360;
+    0.114 * Math.sin(2 * fM),
+    360
+  );
 
   const ayanamsa = 24.22;
-  const sunSid = (sunTrop - ayanamsa + 720) % 360;
-  const moonSid = (moonTrop - ayanamsa + 720) % 360;
+  const sunSid = mod(sunTrop - ayanamsa, 360);
+  const moonSid = mod(moonTrop - ayanamsa, 360);
 
-  const tithiNum = Math.floor(((moonSid - sunSid + 360) % 360) / 12) + 1;
-  const nakNum = Math.floor(moonSid / (360 / 27));
-  const masaNum = Math.floor(sunSid / 30);
+  const tithiNum = Math.min(30, Math.floor(mod(moonSid - sunSid, 360) / 12) + 1);
+  const nakNum = Math.floor(moonSid / (360 / 27)) % 27;
+  const masaNum = Math.floor(sunSid / 30) % 12;
 
   const MASAS = {
     en: ['Chithirai', 'Vaikasi', 'Aani', 'Aadi', 'Avani', 'Purattasi', 'Aippasi', 'Karthigai', 'Margazhi', 'Thai', 'Maasi', 'Panguni'],
@@ -147,21 +167,22 @@ function renderPanchangam() {
   const YAMA = ['12:00 PM – 1:30 PM', '10:30 AM – 12:00 PM', '9:00 AM – 10:30 AM', '7:30 AM – 9:00 AM', '6:00 AM – 7:30 AM', '3:00 PM – 4:30 PM', '1:30 PM – 3:00 PM'];
   const KULI = ['3:00 PM – 4:30 PM', '1:30 PM – 3:00 PM', '12:00 PM – 1:30 PM', '10:30 AM – 12:00 PM', '9:00 AM – 10:30 AM', '7:30 AM – 9:00 AM', '6:00 AM – 7:30 AM'];
 
+  const L = MASAS[lang] ? lang : 'en';
   const isShukla = tithiNum <= 15;
-  const paksha = lang === 'ta'
+  const paksha = L === 'ta'
     ? (isShukla ? 'சுக்ல பக்ஷம்' : 'கிருஷ்ண பக்ஷம்')
-    : lang === 'hi'
+    : L === 'hi'
       ? (isShukla ? 'शुक्ल पक्ष' : 'कृष्ण पक्ष')
       : (isShukla ? 'Shukla Paksham' : 'Krishna Paksham');
 
   setText('panchang-gregorian', dateStr);
   setText('panchang-date', dateStr);
-  setText('val-masa', MASAS[lang][masaNum]);
+  setText('val-masa', MASAS[L][masaNum]);
   setText('val-paksha', paksha);
-  setText('val-tithi', TITHIS[lang][tithiNum - 1]);
+  setText('val-tithi', TITHIS[L][tithiNum - 1]);
   setText('val-local-time', localStr);
-  setText('val-nakshatra', NAKS[lang][nakNum]);
-  setText('val-weekday', DAYS[lang][dayIndex]);
+  setText('val-nakshatra', NAKS[L][nakNum]);
+  setText('val-weekday', DAYS[L][dayIndex]);
   setText('val-rahu', RAHU[dayIndex]);
   setText('val-yama', YAMA[dayIndex]);
   setText('val-kuligai', KULI[dayIndex]);
@@ -199,7 +220,7 @@ const DEFAULT_THANIYANS = [
     title_hi: 'श्री अप्पन रामानुजाचार्य स्वामी तनियन एवं अवतार श्लोक',
     sanskrit_text: 'श्रीमद्वाधूलवरदार्यगुरोस्तनूजं श्रीवाससूरि पदपङ्कज राजहंसम् ।\nश्रीमन्नतार्तिहरदेशिक पौत्ररत्नं रामानुजं गुरुवरं शरणं प्रपद्ये ॥',
     tamil_text: 'ஸ்ரீமத் வதூலவர தார்யகுரோஸ் தனூஜம் ஸ்ரீவாஸஸூரி பதபங்கஜ ராஜ ஹம்ஸம் |\nஸ்ரீமந் நதார்த்தி ஹரதேசிக பௌத்ர ரத்னம் ராமானுஜம் குருவரம் சரணம் ப்ரபத்யே ||',
-    english_iast: 'Śrīmadvādhūlavaradāryagurostanūjaṁ śrīvāsasūri padapaṅkaja rājahaṁsam | Śrīmannatārtiharadeśika pautraratnaṁ rāmānujam guruvaraṁ śaraṇaṁ prapadye ||',
+    english_iast: 'Śrīmadvādhūlavaradāryagurostanūjaṁ śrīvāsasūri padapaṅkaja rājahaṁsam | Śrīmannatārtiharadeśika pautraratnaṁ rāmānujam guruvaraṁ śaraṇaṁ prapadye ||',
     meaning_en: 'Born at Thiruvallikeni (Kairavani) in Yuva Varusham, Margazhi Moolam; revered father of the present Swami.',
     meaning_ta: 'யுவ வருஷம் மார்கழி மாதம் மூல நட்சத்திரத்தில் திருவல்லிக்கேணியில் அவதரித்த ஆசார்யரின் தனியன்.',
     meaning_hi: 'युव संवत्सर मार्गशीर्ष मूल नक्षत्र में तिरुवल्लिकेणी में अवतरित आचार्य का तनियन।'
@@ -361,6 +382,8 @@ const I18N = {
     fullVaibhavamSub: 'Historical Chronicles, Sacred Deities & Sampradaya Traditions',
     backHome: '← Back to Home',
     noEvents: 'No upcoming sancharam announcements posted yet.',
+    noThaniyans: 'No verses available in this category yet.',
+    noLineageMatch: 'No matching Acharya or Nakshatram found.',
     copy: 'Copy',
     copied: 'Copied',
     share: 'Share ↗',
@@ -413,6 +436,8 @@ const I18N = {
     fullVaibhavamSub: 'வரலாற்றுச் சிறப்புகள், திருவாராதன மூர்த்திகள் & ஸம்ப்ரதாயம்',
     backHome: '← முகப்புக்குத் திரும்பு',
     noEvents: 'தற்போது புதிய சஞ்சார அறிவிப்புகள் எதுவும் பதிவிடப்படவில்லை.',
+    noThaniyans: 'இந்தப் பிரிவில் தற்போது பாடல்கள் எதுவும் இல்லை.',
+    noLineageMatch: 'பொருத்தமான ஆசார்யர் அல்லது நட்சத்திரம் எதுவும் கிடைக்கவில்லை.',
     copy: 'நகலெடு',
     copied: 'நகலெடுக்கப்பட்டது',
     share: 'பகிர் ↗',
@@ -465,6 +490,8 @@ const I18N = {
     fullVaibhavamSub: 'ऐतिहासिक विवरण, तिरुवाराधन पेरुमाळ एवं संप्रदाय परंपरा',
     backHome: '← मुख्य पृष्ठ',
     noEvents: 'अभी कोई नई संचारम सूचना उपलब्ध नहीं है।',
+    noThaniyans: 'इस श्रेणी में अभी कोई श्लोक उपलब्ध नहीं है।',
+    noLineageMatch: 'कोई मिलान करने वाले आचार्य या नक्षत्र नहीं मिले।',
     copy: 'कॉपी करें',
     copied: 'कॉपी हो गया',
     share: 'साझा करें ↗',
@@ -475,9 +502,10 @@ const I18N = {
 function renderVerse() {
   const box = document.getElementById('verse-box');
   if (!box) return;
+  clearTimeout(verseTimer);
   box.style.opacity = '0.25';
-  setTimeout(() => {
-    const v = SACRED_VERSES[verseIdx];
+  verseTimer = setTimeout(() => {
+    const v = SACRED_VERSES[verseIdx] || SACRED_VERSES[0];
     setText('daily-sanskrit', v.sanskrit);
     setText('daily-tamil', v.tamil);
     setText('daily-meaning', v['meaning_' + lang] || v.meaning_en);
@@ -491,7 +519,7 @@ function nextVerse() {
 }
 
 function setLang(newLang) {
-  lang = newLang;
+  lang = I18N[newLang] ? newLang : 'en';
   ['en', 'ta', 'hi'].forEach(code => {
     const btn = document.getElementById('btn-' + code);
     if (!btn) return;
@@ -560,73 +588,124 @@ function setLang(newLang) {
   renderAll();
 }
 
-function copyThaniyan(index, btn) {
+async function copyThaniyan(index, btn) {
   const item = cache.thaniyans[index];
   if (!item) return;
-  const parts = [item.sanskrit_text || item.devanagari_text || '', item.tamil_text || '', item.english_iast || ''].filter(Boolean);
-  navigator.clipboard.writeText(parts.join('\n\n'));
-  const t = I18N[lang];
-  btn.textContent = t.copied;
-  setTimeout(() => { btn.textContent = t.copy; }, 1400);
+  const parts = [
+    item.sanskrit_text || item.devanagari_text || '',
+    item.tamil_text || '',
+    item.english_iast || ''
+  ].filter(Boolean);
+  const text = parts.join('\n\n');
+  if (!text) return;
+
+  let copied = false;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    }
+  } catch {
+    copied = false;
+  }
+
+  if (!copied) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      copied = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch {
+      copied = false;
+    }
+  }
+
+  if (copied && btn) {
+    const t = I18N[lang] || I18N.en;
+    btn.textContent = t.copied;
+    clearTimeout(btn._copyTimer);
+    btn._copyTimer = setTimeout(() => {
+      btn.textContent = (I18N[lang] || I18N.en).copy;
+    }, 1400);
+  }
 }
 
 function shareEvent(index) {
   const e = cache.events[index];
   if (!e) return;
-  const title = (lang === 'ta' && e.title_ta) ? e.title_ta : e.title_en;
+  const title = e['title_' + lang] || e.title_en || '';
   const meta = [e.event_date, e.location].filter(Boolean).join(' • ');
   const msg = `*${title}*\n${meta}\n\n${window.location.origin}`;
-  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
 }
 
 function renderEventCard(e, idx) {
-  const t = I18N[lang];
-  const title = (lang === 'ta' && e.title_ta) ? e.title_ta : e.title_en;
-  const desc = (lang === 'ta' && e.description_ta) ? e.description_ta : (e.description_en || '');
+  const t = I18N[lang] || I18N.en;
+  const title = escapeHTML(e['title_' + lang] || e.title_en || '');
+  const desc = escapeHTML(e['description_' + lang] || e.description_en || '');
+  const eventDate = escapeHTML(e.event_date);
+  const location = escapeHTML(e.location);
+  const posterUrl = sanitizeUrl(e.poster_url);
+
   return `
     <article class="p-5 hover:bg-[#FFFDF9] transition ${e.is_pinned ? 'bg-[#FFF7ED]/70 border-l-4 border-l-[#EA580C]' : ''}">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
         <div class="flex items-center gap-2 text-xs">
-          ${e.event_date ? `<span class="bg-[#FFEDD5] text-[#9A3412] font-bold px-2.5 py-0.5 rounded-md">${e.event_date}</span>` : ''}
-          ${e.location ? `<span class="text-[#C2410C] font-semibold">• ${e.location}</span>` : ''}
+          ${eventDate ? `<span class="bg-[#FFEDD5] text-[#9A3412] font-bold px-2.5 py-0.5 rounded-md">${eventDate}</span>` : ''}
+          ${location ? `<span class="text-[#C2410C] font-semibold">• ${location}</span>` : ''}
         </div>
-        <button type="button" onclick="shareEvent(${idx})" class="cursor-pointer text-xs font-bold text-emerald-700 hover:underline">${t.share}</button>
+        <button type="button" onclick="shareEvent(${idx})" class="cursor-pointer text-xs font-bold text-emerald-700 hover:underline">${escapeHTML(t.share)}</button>
       </div>
       <h3 class="font-editorial text-lg font-semibold text-[#431407] leading-snug">${title}</h3>
-      ${e.poster_url ? `<img src="${e.poster_url}" alt="Patrika" loading="lazy" class="mt-3 rounded-xl border border-[#FED7AA] max-h-80 object-contain bg-stone-50" />` : ''}
+      ${posterUrl ? `<img src="${posterUrl}" alt="Patrika" loading="lazy" class="mt-3 rounded-xl border border-[#FED7AA] max-h-80 object-contain bg-stone-50" />` : ''}
       ${desc ? `<p class="text-xs sm:text-sm text-stone-700 mt-2 whitespace-pre-line leading-relaxed">${desc}</p>` : ''}
     </article>`;
 }
 
 function renderThaniyanCard(item, idx) {
-  const t = I18N[lang];
-  const title = item['title_' + lang] || item.title_en || item.title || '';
-  const meaning = item['meaning_' + lang] || item.meaning_en || item.meaning || '';
-  const skt = item.sanskrit_text || item.devanagari_text || '';
+  const t = I18N[lang] || I18N.en;
+  const title = escapeHTML(item['title_' + lang] || item.title_en || item.title || '');
+  const meaning = escapeHTML(item['meaning_' + lang] || item.meaning_en || item.meaning || '');
+  const skt = escapeHTML(item.sanskrit_text || item.devanagari_text || '');
+  const tamil = escapeHTML(item.tamil_text || '');
+  const iast = escapeHTML(item.english_iast || '');
+
   return `
     <div class="p-5 sm:p-6 hover:bg-[#FFFDF9] transition space-y-2.5">
       <div class="flex items-center justify-between gap-2">
         <h3 class="font-heritage text-sm sm:text-base font-bold text-[#881337]">${title}</h3>
         <button type="button" onclick="copyThaniyan(${idx}, this)"
           class="cursor-pointer text-xs font-bold bg-[#FFE4E6] hover:bg-[#E11D48] hover:text-white text-[#9F1239] px-3 py-1 rounded-lg transition shrink-0">
-          ${t.copy}
+          ${escapeHTML(t.copy)}
         </button>
       </div>
       ${skt ? `<p class="font-sanskrit text-xs sm:text-sm text-[#9F1239] font-medium whitespace-pre-line leading-relaxed bg-[#FFF1F2] px-3.5 py-2.5 rounded-xl border-l-2 border-[#F43F5E]">${skt}</p>` : ''}
-      <p class="font-tamil text-sm sm:text-base font-semibold text-stone-900 whitespace-pre-line leading-loose">${item.tamil_text || ''}</p>
-      ${lang === 'en' && item.english_iast ? `<p class="text-xs italic text-stone-600 whitespace-pre-line">${item.english_iast}</p>` : ''}
+      ${tamil ? `<p class="font-tamil text-sm sm:text-base font-semibold text-stone-900 whitespace-pre-line leading-loose">${tamil}</p>` : ''}
+      ${lang === 'en' && iast ? `<p class="text-xs italic text-stone-600 whitespace-pre-line">${iast}</p>` : ''}
       ${meaning ? `<p class="text-xs text-stone-600 pt-1">${meaning}</p>` : ''}
     </div>`;
 }
 
 function renderFullThaniyans() {
+  const t = I18N[lang] || I18N.en;
   const items = cache.thaniyans
     .map((item, idx) => ({ item, idx }))
     .filter(({ item }) => currentThaniyanCat === 'all' || (item.category || 'thaniyan') === currentThaniyanCat);
-  setHTML('full-thaniyans-list', items.map(({ item, idx }) => renderThaniyanCard(item, idx)).join(''));
+
+  const html = items.length
+    ? items.map(({ item, idx }) => renderThaniyanCard(item, idx)).join('')
+    : `<div class="p-7 text-center text-xs font-medium text-stone-500">${escapeHTML(t.noThaniyans)}</div>`;
+
+  setHTML('full-thaniyans-list', html);
 }
 
 function renderFullLineageTree() {
+  const t = I18N[lang] || I18N.en;
   const query = (document.getElementById('lineage-search')?.value || '').toLowerCase().trim();
   const eras = [
     {
@@ -682,17 +761,20 @@ function renderFullLineageTree() {
     return `
       <section class="glass-panel border border-[#99F6E4] overflow-hidden">
         <div class="bg-gradient-to-r from-[#F0FDFA] to-[#CCFBF1] px-6 py-4 border-b border-[#99F6E4]">
-          <span class="inline-block text-[10px] uppercase tracking-wider font-extrabold bg-[#0F766E] text-white px-2.5 py-0.5 rounded-full">${era.badge}</span>
-          <h3 class="font-heritage text-base sm:text-lg font-extrabold text-[#115E59] mt-1.5">${era.title}</h3>
-          <p class="text-xs text-stone-600 mt-1">${era.desc}</p>
+          <span class="inline-block text-[10px] uppercase tracking-wider font-extrabold bg-[#0F766E] text-white px-2.5 py-0.5 rounded-full">${escapeHTML(era.badge)}</span>
+          <h3 class="font-heritage text-base sm:text-lg font-extrabold text-[#115E59] mt-1.5">${escapeHTML(era.title)}</h3>
+          <p class="text-xs text-stone-600 mt-1">${escapeHTML(era.desc)}</p>
         </div>
         <div class="p-5 sm:p-6">
           <div class="relative border-l-2 border-[#14B8A6] ml-3.5 pl-6 space-y-4">
             ${nodes.map((n, i) => {
-              const num = n.gen || (i + 1);
+              const num = Number(n.gen) || (i + 1);
               const isHl = [1, 2, 10, 31, 32].includes(num);
-              const name = n['name_' + lang] || n.name_en;
-              const bio = n['bio_' + lang] || n.bio_en || '';
+              const name = escapeHTML(n['name_' + lang] || n.name_en || '');
+              const nameTa = escapeHTML(n.name_ta || '');
+              const eraOrStar = escapeHTML(n.era_or_star || '');
+              const sthalam = escapeHTML(n.sthalam || '');
+              const bio = escapeHTML(n['bio_' + lang] || n.bio_en || '');
               return `
                 <div class="relative rounded-2xl p-4 sm:p-5 border ${isHl ? 'bg-gradient-to-br from-[#F0FDFA] to-white border-[#5EEAD4] shadow-sm' : 'bg-white border-stone-200'} transition hover:border-[#0D9488]">
                   <span class="w-4 h-4 rounded-full ${isHl ? 'bg-[#0F766E] ring-4 ring-[#CCFBF1]' : 'bg-[#5EEAD4] ring-4 ring-[#F0FDFA]'} absolute -left-[33px] top-5"></span>
@@ -701,12 +783,12 @@ function renderFullLineageTree() {
                       <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#CCFBF1] text-[#0F766E] text-xs font-extrabold shrink-0">${String(num).padStart(2, '0')}</span>
                       <div>
                         <h4 class="font-bold text-sm sm:text-base text-[#115E59]">${name}</h4>
-                        ${lang === 'en' && n.name_ta ? `<span class="font-tamil text-xs text-[#0F766E] block">${n.name_ta}</span>` : ''}
+                        ${lang === 'en' && nameTa ? `<span class="font-tamil text-xs text-[#0F766E] block">${nameTa}</span>` : ''}
                       </div>
                     </div>
                     <div class="flex flex-wrap gap-1.5">
-                      ${n.era_or_star ? `<span class="text-[11px] font-bold bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4] px-2.5 py-0.5 rounded-full">${n.era_or_star}</span>` : ''}
-                      ${n.sthalam ? `<span class="text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-0.5 rounded-full">${n.sthalam}</span>` : ''}
+                      ${eraOrStar ? `<span class="text-[11px] font-bold bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4] px-2.5 py-0.5 rounded-full">${eraOrStar}</span>` : ''}
+                      ${sthalam ? `<span class="text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-0.5 rounded-full">${sthalam}</span>` : ''}
                     </div>
                   </div>
                   ${bio ? `<p class="text-xs sm:text-sm text-stone-600 mt-2.5 leading-relaxed border-t border-stone-100 pt-2">${bio}</p>` : ''}
@@ -717,7 +799,10 @@ function renderFullLineageTree() {
       </section>`;
   }).join('');
 
-  setHTML('full-lineage-tree', html);
+  setHTML(
+    'full-lineage-tree',
+    html || `<div class="glass-panel border border-[#99F6E4] p-8 text-center text-xs sm:text-sm font-medium text-stone-500">${escapeHTML(t.noLineageMatch)}</div>`
+  );
 }
 
 function renderVaibhavam(customText) {
@@ -758,6 +843,7 @@ function renderVaibhavam(customText) {
   };
 
   const data = vaibhavamData[lang] || vaibhavamData.en;
+  const safeCustom = escapeHTML(customText || '');
   setHTML('home-vaibhavam-body', data.home);
   setHTML('full-vaibhavam-content', `
     <div class="grid sm:grid-cols-2 gap-5">
@@ -768,16 +854,16 @@ function renderVaibhavam(customText) {
           <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">${c.p}</p>
         </div>`).join('')}
     </div>
-    ${customText ? `<div class="pt-5 border-t border-[#E0E7FF] whitespace-pre-line font-editorial text-base text-stone-800">${customText}</div>` : ''}
+    ${safeCustom ? `<div class="pt-5 border-t border-[#E0E7FF] whitespace-pre-line font-editorial text-base text-stone-800">${safeCustom}</div>` : ''}
   `);
 }
 
 function renderAll() {
-  const t = I18N[lang];
+  const t = I18N[lang] || I18N.en;
 
   const evHtml = cache.events.length
     ? cache.events.map((e, i) => renderEventCard(e, i)).join('')
-    : `<div class="p-7 text-center text-xs font-medium text-stone-500">${t.noEvents}</div>`;
+    : `<div class="p-7 text-center text-xs font-medium text-stone-500">${escapeHTML(t.noEvents)}</div>`;
 
   setHTML('home-events-list', cache.events.length
     ? cache.events.slice(0, 3).map((e, i) => renderEventCard(e, i)).join('')
@@ -787,16 +873,16 @@ function renderAll() {
   setHTML('home-thaniyans-list', cache.thaniyans.slice(0, 3).map((item, i) => renderThaniyanCard(item, i)).join(''));
   renderFullThaniyans();
 
-  const highlights = cache.lineage.filter(n => [1, 2, 10, 31, 32].includes(n.gen));
+  const highlights = cache.lineage.filter(n => [1, 2, 10, 31, 32].includes(Number(n.gen)));
   setHTML('home-lineage-preview', highlights.map(n => `
     <div onclick="switchView('lineage')" class="cursor-pointer p-4 hover:bg-[#F0FDFA]/70 transition">
       <div class="flex items-start justify-between gap-2">
         <div>
           <h3 class="font-bold text-xs sm:text-sm text-[#115E59]">
             <span class="inline-block bg-[#CCFBF1] text-[#0F766E] px-1.5 py-0.5 rounded text-[10px] mr-1.5">${String(n.gen).padStart(2, '0')}</span>
-            ${n['name_' + lang] || n.name_en}
+            ${escapeHTML(n['name_' + lang] || n.name_en || '')}
           </h3>
-          <p class="text-[11px] text-stone-500 mt-0.5 pl-7">${n.era_or_star || ''}</p>
+          <p class="text-[11px] text-stone-500 mt-0.5 pl-7">${escapeHTML(n.era_or_star || '')}</p>
         </div>
         <span class="text-xs text-[#0D9488] font-bold">→</span>
       </div>
@@ -805,8 +891,16 @@ function renderAll() {
   renderFullLineageTree();
 
   const hist = cache.content.find(c => c.section_key === 'history');
-  const customText = hist ? ((lang === 'ta' && hist.body_ta) ? hist.body_ta : hist.body_en) : '';
+  const customText = hist ? (hist['body_' + lang] || hist.body_en || '') : '';
   renderVaibhavam(customText);
+}
+
+function normalizeLineageRow(n, idx) {
+  const gen = Number(n.gen ?? n.sort_order ?? (idx + 1)) || (idx + 1);
+  const eraGroup = n.eraGroup || n.era_group || (
+    gen <= 8 ? 'era1' : gen <= 14 ? 'era2' : gen <= 26 ? 'era3' : 'era4'
+  );
+  return { ...n, gen, eraGroup };
 }
 
 async function initApp() {
@@ -814,29 +908,57 @@ async function initApp() {
   renderVerse();
   renderAll();
 
-  if (typeof sb === 'undefined' || !sb) return;
+  if (!panchangTimer) {
+    panchangTimer = setInterval(renderPanchangam, 60000);
+  }
+
+  const client = (typeof sb !== 'undefined' && sb) ? sb : window.sb;
+  if (!client) return;
+
   try {
     const [ev, th, ln, ct] = await Promise.all([
-      sb.from('events').select('*').order('is_pinned', { ascending: false }).order('event_date', { ascending: false }),
-      sb.from('thaniyans').select('*').order('sort_order', { ascending: true }),
-      sb.from('parampara_nodes').select('*').order('sort_order', { ascending: true }),
-      sb.from('site_content').select('*')
+      client.from('events').select('*').order('is_pinned', { ascending: false }).order('event_date', { ascending: false }),
+      client.from('thaniyans').select('*').order('sort_order', { ascending: true }),
+      client.from('parampara_nodes').select('*').order('sort_order', { ascending: true }),
+      client.from('site_content').select('*')
     ]);
-    if (ev.data) cache.events = ev.data;
-    if (th.data && th.data.length) cache.thaniyans = th.data;
-    if (ln.data && ln.data.length > 5) cache.lineage = ln.data;
-    if (ct.data) cache.content = ct.data;
+
+    [
+      ['events', ev.error],
+      ['thaniyans', th.error],
+      ['parampara_nodes', ln.error],
+      ['site_content', ct.error]
+    ].forEach(([table, err]) => {
+      if (err) console.error(`Supabase ${table} query error:`, err);
+    });
+
+    if (Array.isArray(ev.data)) cache.events = ev.data;
+    if (Array.isArray(th.data) && th.data.length) cache.thaniyans = th.data;
+    if (Array.isArray(ln.data) && ln.data.length > 5) {
+      cache.lineage = ln.data.map(normalizeLineageRow);
+    }
+    if (Array.isArray(ct.data)) cache.content = ct.data;
+
     renderAll();
   } catch (err) {
     console.warn('Supabase sync pending:', err);
   }
 }
 
-// Safe aliases in case HTML calls alternate handler names
+// Expose handlers globally (works for both classic <script> and type="module")
+window.switchView = switchView;
+window.setLang = setLang;
+window.nextVerse = nextVerse;
+window.toggleMoreLangs = toggleMoreLangs;
+window.toggleTranslate = toggleMoreLangs;
+window.setThaniyanCat = setThaniyanCat;
+window.filterThaniyans = setThaniyanCat;
+window.renderPanchangam = renderPanchangam;
 window.computePanchangam = renderPanchangam;
 window.updatePanchangam = renderPanchangam;
-window.filterThaniyans = setThaniyanCat;
-window.toggleTranslate = toggleMoreLangs;
+window.renderFullLineageTree = renderFullLineageTree;
+window.copyThaniyan = copyThaniyan;
+window.shareEvent = shareEvent;
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initApp);
