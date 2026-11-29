@@ -20,6 +20,7 @@
         radial-gradient(at 50% 100%, rgba(20, 184, 166, 0.08) 0px, transparent 50%);
       color: #261E1B;
       top: 0 !important;
+      position: static !important;
     }
     .font-editorial { font-family: 'Newsreader', 'Noto Serif Tamil', 'Noto Sans Devanagari', serif; }
     .font-heritage { font-family: 'Cinzel', 'Noto Serif Tamil', 'Noto Sans Devanagari', serif; }
@@ -62,26 +63,47 @@
     }
     .view-animate { animation: viewEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
-    /* Clean styling for Google Translate fallback widget */
-    .goog-te-banner-frame { display: none !important; }
-    .goog-te-gadget { font-family: inherit !important; font-size: 11px !important; color: #6E2614 !important; }
-    .goog-te-gadget select {
-      background: #FFFDF9;
-      border: 1px solid #E5D5BC;
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-weight: 600;
-      color: #431407;
-      outline: none;
+    /* Completely suppress Google Translate top bar, tooltips & floating branding */
+    .goog-te-banner-frame,
+    .goog-te-banner-frame.skiptranslate,
+    iframe.skiptranslate,
+    .VIpgJd-ZVi9od-ORHb-OEVmcd,
+    .VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+    .VIpgJd-ZVi9od-SmfZ-OEVmcd,
+    #goog-gt-tt,
+    .goog-tooltip,
+    .goog-tooltip:hover {
+      display: none !important;
+      visibility: hidden !important;
+      height: 0 !important;
+      opacity: 0 !important;
+    }
+    .goog-text-highlight {
+      background-color: transparent !important;
+      box-shadow: none !important;
+    }
+    /* Keep native Google widget mounted off-screen so custom dropdown controls it */
+    #google_translate_element {
+      position: fixed !important;
+      left: -9999px !important;
+      top: -9999px !important;
+      width: 1px !important;
+      height: 1px !important;
+      overflow: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
     }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-200 selection:text-amber-950">
 
+  <!-- Hidden Google Translate Engine -->
+  <div id="google_translate_element" aria-hidden="true"></div>
+
   <!-- Top Invocation & Unofficial Archive Strip -->
   <div class="bg-[#F4E8D4] text-[#6E2614] border-b border-[#E5D5BC] text-[11px] py-2 px-4">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-3 font-medium">
+      <div class="flex items-center gap-3 font-medium notranslate">
         <span class="font-sanskrit">श्रीमते रामानुजाय नमः</span>
         <span class="text-amber-600/50">•</span>
         <span class="font-tamil">ஸ்ரீமதே வரவரமுநயே நம:</span>
@@ -97,7 +119,7 @@
     <div class="bg-[#FFFDF9]/95 backdrop-blur-md">
       <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
         <button type="button" onclick="switchView('home')" class="flex items-center gap-3.5 text-left cursor-pointer group">
-          <div class="w-12 h-12 rounded-2xl glossy-om flex items-center justify-center shrink-0 border border-amber-200/70 group-hover:scale-105 transition">
+          <div class="w-12 h-12 rounded-2xl glossy-om flex items-center justify-center shrink-0 border border-amber-200/70 group-hover:scale-105 transition notranslate">
             <span class="font-sanskrit text-2xl sm:text-3xl font-bold text-amber-50 drop-shadow select-none leading-none">ॐ</span>
           </div>
           <div>
@@ -110,9 +132,9 @@
           </div>
         </button>
 
-        <!-- Primary Hand-Curated Languages + Other Languages Option -->
+        <!-- Primary Hand-Curated Languages + Natural All-Languages Dropdown -->
         <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center bg-[#F4E8D4] p-1 rounded-xl border border-[#E5D5BC] text-xs font-bold">
+          <div class="flex items-center bg-[#F4E8D4] p-1 rounded-xl border border-[#E5D5BC] text-xs font-bold notranslate">
             <button type="button" onclick="setLang('en')" id="btn-en" class="px-3 py-1.5 rounded-lg bg-[#9A3412] text-white shadow-sm transition cursor-pointer">
               English
             </button>
@@ -124,11 +146,32 @@
             </button>
           </div>
 
-          <button type="button" onclick="toggleMoreLangs()" id="btn-other-lang"
-            class="cursor-pointer text-xs font-semibold bg-white hover:bg-[#FAF0DF] text-[#6E2614] border border-[#E5D5BC] px-3 py-2 rounded-xl transition">
-            Other Languages ▾
-          </button>
-          <div id="google_translate_element" class="hidden"></div>
+          <!-- Natural Custom Language Popover -->
+          <div class="relative notranslate" id="lang-dropdown-wrap">
+            <button type="button" onclick="toggleMoreLangs()" id="btn-other-lang" aria-expanded="false" aria-haspopup="listbox"
+              class="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold bg-white hover:bg-[#FAF0DF] text-[#6E2614] border border-[#E5D5BC] px-3 py-2 rounded-xl shadow-xs transition">
+              <span id="btn-other-lang-label">Other Languages</span>
+              <svg class="w-3.5 h-3.5 opacity-75" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+              </svg>
+            </button>
+
+            <div id="lang-menu" role="listbox"
+              class="hidden absolute right-0 mt-2 w-72 sm:w-80 bg-[#FFFDF9] border border-[#E5D5BC] rounded-2xl shadow-xl z-50 overflow-hidden">
+              <div class="p-2.5 bg-[#FAF0DF]/70 border-b border-[#E5D5BC] space-y-2">
+                <div class="flex items-center justify-between gap-2 px-1">
+                  <span class="text-[11px] font-bold text-[#7C4A2D]" id="lang-menu-title">Translate Page</span>
+                  <button type="button" onclick="resetExternalTranslation()" id="btn-reset-lang"
+                    class="hidden cursor-pointer text-[11px] font-bold text-[#9A3412] hover:underline">
+                    ↺ Back to Original
+                  </button>
+                </div>
+                <input type="text" id="lang-search" oninput="renderLangMenu()" placeholder="Search any language..."
+                  class="w-full text-xs bg-white border border-[#E5D5BC] text-[#261E1B] rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D97706]" />
+              </div>
+              <div id="lang-list" class="max-h-72 overflow-y-auto divide-y divide-[#F4E8D4]/70"></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -306,8 +349,8 @@
               </button>
             </div>
             <div class="p-5 space-y-2.5 transition-opacity duration-300" id="verse-box">
-              <p class="font-sanskrit text-sm sm:text-base text-amber-200 font-semibold leading-relaxed" id="daily-sanskrit"></p>
-              <p class="font-tamil text-xs sm:text-sm text-white leading-relaxed border-t border-amber-200/20 pt-2.5" id="daily-tamil"></p>
+              <p class="font-sanskrit text-sm sm:text-base text-amber-200 font-semibold leading-relaxed notranslate" id="daily-sanskrit"></p>
+              <p class="font-tamil text-xs sm:text-sm text-white leading-relaxed border-t border-amber-200/20 pt-2.5 notranslate" id="daily-tamil"></p>
               <p class="text-xs text-amber-100/90 italic leading-relaxed pt-1" id="daily-meaning"></p>
             </div>
           </div>
@@ -446,7 +489,7 @@
   <footer class="bg-[#F4E8D4] text-[#5C2A1D] border-t border-[#E5D5BC] mt-12">
     <div class="max-w-7xl mx-auto px-4 py-8 space-y-4">
       <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs border-b border-[#E5D5BC] pb-5">
-        <div class="space-y-1 text-center sm:text-left">
+        <div class="space-y-1 text-center sm:text-left notranslate">
           <p class="font-sanskrit text-sm text-[#8C2D19] font-semibold">
             वरदगुरु चरणं वरवरमुनिवर्य घनकृपा पात्रम् । प्रवरगुण रत्न जलधिं प्रणमामि श्रीनिवास गुरुवर्यम् ॥
           </p>
@@ -466,13 +509,12 @@
     </div>
   </footer>
 
-  <!-- Google Translate Script for Additional Languages -->
+  <!-- Google Translate Engine (All Languages Enabled, Banner Suppressed) -->
   <script>
     function googleTranslateElementInit() {
       if (window.google && google.translate && google.translate.TranslateElement) {
         new google.translate.TranslateElement({
           pageLanguage: 'en',
-          includedLanguages: 'te,kn,ml,mr,gu,bn,or,pa,sa,en,ta,hi',
           autoDisplay: false
         }, 'google_translate_element');
       }
