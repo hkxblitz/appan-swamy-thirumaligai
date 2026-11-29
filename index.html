@@ -46,7 +46,7 @@
     }
 
     .glass-panel {
-      background: rgba(255, 253, 249, 0.88);
+      background: rgba(255, 253, 249, 0.9);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-radius: 18px;
@@ -60,9 +60,14 @@
     }
     .view-animate { animation: viewEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
-    /* Clean styling for optional Google Translate bar */
+    /* Clean styling for Google Translate fallback widget */
     .goog-te-banner-frame { display: none !important; }
     body { top: 0 !important; }
+    .goog-te-gadget { font-family: inherit !important; font-size: 11px !important; color: #6E2614 !important; }
+    .goog-te-gadget select {
+      background: #FFFDF9; border: 1px solid #E5D5BC; border-radius: 8px;
+      padding: 4px 8px; font-weight: 600; color: #431407; outline: none;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-200 selection:text-amber-950">
@@ -81,10 +86,10 @@
     </div>
   </div>
 
-  <!-- Glossy Glass Header with Sacred Temple Backdrop Behind Navigation -->
+  <!-- Header -->
   <header class="sticky top-0 z-40 border-b border-[#E5D5BC] shadow-sm">
     <div class="bg-[#FFFDF9]/95 backdrop-blur-md">
-      <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
         <button type="button" onclick="switchView('home')" class="flex items-center gap-3.5 text-left cursor-pointer group">
           <div class="w-12 h-12 rounded-2xl glossy-om flex items-center justify-center shrink-0 border border-amber-200/70 group-hover:scale-105 transition">
             <span class="font-sanskrit text-2xl sm:text-3xl font-bold text-amber-50 drop-shadow select-none leading-none">ॐ</span>
@@ -99,37 +104,30 @@
           </div>
         </button>
 
-        <!-- Native 3-Language Switcher (EN / தமிழ் / हिन्दी) + More Languages -->
-        <div class="flex flex-wrap items-center gap-1.5">
+        <!-- Primary Hand-Curated Languages + Other Languages Option -->
+        <div class="flex flex-wrap items-center gap-2">
           <div class="flex items-center bg-[#F4E8D4] p-1 rounded-xl border border-[#E5D5BC] text-xs font-bold">
-            <button type="button" onclick="setLang('en')" id="btn-en" class="px-2.5 py-1.5 rounded-lg bg-[#9A3412] text-white shadow-sm transition cursor-pointer">
+            <button type="button" onclick="setLang('en')" id="btn-en" class="px-3 py-1.5 rounded-lg bg-[#9A3412] text-white shadow-sm transition cursor-pointer">
               English
             </button>
-            <button type="button" onclick="setLang('ta')" id="btn-ta" class="px-2.5 py-1.5 rounded-lg text-[#6E2614] hover:text-[#261E1B] transition font-tamil cursor-pointer">
+            <button type="button" onclick="setLang('ta')" id="btn-ta" class="px-3 py-1.5 rounded-lg text-[#6E2614] hover:text-[#261E1B] transition font-tamil cursor-pointer">
               தமிழ்
             </button>
-            <button type="button" onclick="setLang('hi')" id="btn-hi" class="px-2.5 py-1.5 rounded-lg text-[#6E2614] hover:text-[#261E1B] transition font-sanskrit cursor-pointer">
+            <button type="button" onclick="setLang('hi')" id="btn-hi" class="px-3 py-1.5 rounded-lg text-[#6E2614] hover:text-[#261E1B] transition font-sanskrit cursor-pointer">
               हिन्दी
             </button>
           </div>
 
-          <button type="button" onclick="toggleMoreLanguages()" id="btn-more-lang"
-            class="cursor-pointer text-xs font-bold bg-white hover:bg-[#FAF3E6] text-[#6E2614] border border-[#E5D5BC] px-3 py-2 rounded-xl transition">
-            More Languages ▾
+          <button type="button" onclick="toggleMoreLangs()" id="btn-other-lang"
+            class="cursor-pointer text-xs font-semibold bg-white hover:bg-[#FAF0DF] text-[#6E2614] border border-[#E5D5BC] px-3 py-2 rounded-xl transition">
+            Other Languages ▾
           </button>
-        </div>
-      </div>
-
-      <!-- Optional Universal Language Picker Drawer -->
-      <div id="more-lang-drawer" class="hidden bg-[#FAF3E6] border-t border-[#E5D5BC] px-4 py-2.5">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="text-[#6E2614] font-medium">Translate into Telugu, Kannada, Malayalam, Marathi, Gujarati, or any world language:</span>
-          <div id="google_translate_element"></div>
+          <div id="google_translate_element" class="hidden"></div>
         </div>
       </div>
     </div>
 
-    <!-- Temple Heritage Image Banner Behind Primary Navigation -->
+    <!-- Temple Heritage Image Banner Behind Navigation -->
     <div class="relative overflow-hidden border-t border-[#E5D5BC]">
       <img
         src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Varadharaja_Perumal_Temple_Kanchipuram_%2822%29.jpg/1280px-Varadharaja_Perumal_Temple_Kanchipuram_%2822%29.jpg"
@@ -166,69 +164,67 @@
     <!-- ========================================================= -->
     <div id="view-home" class="space-y-6 view-animate">
       
-      <!-- Dedicated Daily Panchangam & Timings Section with Timezone Selector -->
-      <section class="glass-panel border border-[#FDE68A] bg-gradient-to-br from-[#FFFDF7] via-[#FFFBEB]/80 to-[#FEF3C7]/60 p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#FDE68A] pb-3 mb-4">
+      <!-- Dedicated Panchangam & Daily Timings Section with Time Zone Selector -->
+      <section class="glass-panel border border-[#FDE68A] overflow-hidden">
+        <div class="bg-gradient-to-r from-[#FFFBEB] via-[#FEF3C7] to-[#FFEDD5] px-5 py-3.5 border-b border-[#FDE68A] flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-[#D97706]"></span>
-            <h2 class="font-heritage text-sm sm:text-base font-extrabold text-[#78350F]" id="panchang-sec-title">
-              Daily Panchangam &amp; Auspicious Timings
+            <h2 class="font-heritage text-sm sm:text-base font-bold text-[#78350F]" id="panchang-section-title">
+              Daily Panchangam &amp; Sacred Timings
             </h2>
-            <span class="text-xs font-semibold text-[#92400E] bg-[#FEF3C7] px-2.5 py-0.5 rounded-full" id="panchang-gregorian">—</span>
+            <span class="text-xs font-semibold text-[#92400E] hidden sm:inline" id="panchang-gregorian"></span>
           </div>
 
-          <!-- Timezone Selector (Defaults to IST) -->
-          <div class="flex items-center gap-2 text-xs">
-            <label for="tz-select" class="font-bold text-[#92400E]" id="lbl-tz">Timezone:</label>
-            <select id="tz-select" onchange="renderPanchangam()" class="bg-white border border-[#FCD34D] text-[#78350F] font-bold rounded-xl px-3 py-1.5 focus:outline-none cursor-pointer">
-              <option value="Asia/Kolkata" selected>IST — India (Chennai / Kanchi)</option>
-              <option value="America/New_York">EST/EDT — US Eastern</option>
-              <option value="America/Chicago">CST/CDT — US Central</option>
-              <option value="America/Los_Angeles">PST/PDT — US Pacific</option>
-              <option value="Europe/London">GMT/BST — United Kingdom</option>
-              <option value="Asia/Dubai">GST — UAE / Gulf</option>
-              <option value="Asia/Singapore">SGT — Singapore / Malaysia</option>
-              <option value="Australia/Sydney">AEST — Australia (Sydney)</option>
+          <!-- Time Zone Selector (Defaults to IST) -->
+          <div class="flex items-center gap-2">
+            <label for="tz-select" class="text-[11px] font-bold text-[#92400E]" id="lbl-tz">Time Zone:</label>
+            <select id="tz-select" onchange="renderPanchangam()"
+              class="text-xs font-bold bg-white/95 border border-[#FCD34D] text-[#78350F] rounded-xl px-3 py-1.5 shadow-sm focus:outline-none cursor-pointer">
+              <option value="Asia/Kolkata" selected>IST (India Standard Time)</option>
+              <option value="Asia/Singapore">SGT (Singapore / Malaysia)</option>
+              <option value="Asia/Dubai">GST (UAE / Gulf)</option>
+              <option value="Europe/London">GMT / BST (United Kingdom)</option>
+              <option value="America/New_York">EST / EDT (US East Coast)</option>
+              <option value="America/Los_Angeles">PST / PDT (US West Coast)</option>
             </select>
           </div>
         </div>
 
-        <!-- 6-Card Timings & Panchangam Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div class="bg-white/90 border border-[#FDE68A] p-3.5 rounded-xl">
+        <div class="p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div class="bg-[#FFFBEB]/80 border border-[#FDE68A] p-3.5 rounded-xl">
             <span class="text-[10px] uppercase tracking-wider font-bold text-[#B45309] block" id="lbl-masa">Tamil Month</span>
             <span class="text-sm font-extrabold text-[#78350F] mt-1 block" id="val-masa">—</span>
             <span class="text-[11px] text-[#92400E]" id="val-paksha">—</span>
           </div>
 
-          <div class="bg-white/90 border border-[#FED7AA] p-3.5 rounded-xl">
-            <span class="text-[10px] uppercase tracking-wider font-bold text-[#C2410C] block" id="lbl-tithi">Today's Tithi</span>
+          <div class="bg-[#FFF7ED]/80 border border-[#FED7AA] p-3.5 rounded-xl">
+            <span class="text-[10px] uppercase tracking-wider font-bold text-[#C2410C] block" id="lbl-tithi">Tithi</span>
             <span class="text-sm font-extrabold text-[#7C2D12] mt-1 block" id="val-tithi">—</span>
-            <span class="text-[11px] text-[#9A3412]" id="val-day">—</span>
+            <span class="text-[11px] text-[#9A3412]" id="val-local-time">—</span>
           </div>
 
-          <div class="bg-white/90 border border-[#FECDD3] p-3.5 rounded-xl">
+          <div class="bg-[#FFF1F2]/80 border border-[#FECDD3] p-3.5 rounded-xl">
             <span class="text-[10px] uppercase tracking-wider font-bold text-[#BE123C] block" id="lbl-nakshatra">Nakshatram</span>
             <span class="text-sm font-extrabold text-[#881337] mt-1 block" id="val-nakshatra">—</span>
-            <span class="text-[11px] text-[#9F1239]" id="val-tz-short">IST</span>
+            <span class="text-[11px] text-[#9F1239]" id="val-weekday">—</span>
           </div>
 
-          <div class="bg-white/90 border border-[#C7D2FE] p-3.5 rounded-xl">
-            <span class="text-[10px] uppercase tracking-wider font-bold text-[#4338CA] block" id="lbl-rahu">Rahu Kalam</span>
-            <span class="text-xs sm:text-sm font-extrabold text-[#312E81] mt-1 block" id="val-rahu">—</span>
-            <span class="text-[11px] text-[#4338CA]" id="lbl-avoid-1">Avoid New Starts</span>
+          <div class="bg-[#FEF2F2]/80 border border-[#FECACA] p-3.5 rounded-xl">
+            <span class="text-[10px] uppercase tracking-wider font-bold text-[#B91C1C] block" id="lbl-rahu">Rahu Kalam</span>
+            <span class="text-xs sm:text-sm font-extrabold text-[#7F1D1D] mt-1 block" id="val-rahu">—</span>
+            <span class="text-[11px] text-[#991B1B]" id="lbl-avoid">Avoid Auspicious Starts</span>
           </div>
 
-          <div class="bg-white/90 border border-[#E9D5FF] p-3.5 rounded-xl">
-            <span class="text-[10px] uppercase tracking-wider font-bold text-[#7E22CE] block" id="lbl-yama">Yamagandam</span>
-            <span class="text-xs sm:text-sm font-extrabold text-[#581C87] mt-1 block" id="val-yama">—</span>
-            <span class="text-[11px] text-[#7E22CE]" id="lbl-avoid-2">Inauspicious</span>
+          <div class="bg-[#F0FDFA]/80 border border-[#99F6E4] p-3.5 rounded-xl">
+            <span class="text-[10px] uppercase tracking-wider font-bold text-[#0F766E] block" id="lbl-yama">Yamagandam</span>
+            <span class="text-xs sm:text-sm font-extrabold text-[#115E59] mt-1 block" id="val-yama">—</span>
+            <span class="text-[11px] text-[#0F766E]" id="lbl-daily-slot">Daily Window</span>
           </div>
 
-          <div class="bg-white/90 border border-[#99F6E4] p-3.5 rounded-xl">
-            <span class="text-[10px] uppercase tracking-wider font-bold text-[#0F766E] block" id="lbl-kuligai">Kuligai</span>
-            <span class="text-xs sm:text-sm font-extrabold text-[#115E59] mt-1 block" id="val-kuligai">—</span>
-            <span class="text-[11px] text-[#0F766E]" id="lbl-good">Auspicious</span>
+          <div class="bg-[#EEF2FF]/80 border border-[#C7D2FE] p-3.5 rounded-xl">
+            <span class="text-[10px] uppercase tracking-wider font-bold text-[#4338CA] block" id="lbl-kuligai">Kuligai Kalam</span>
+            <span class="text-xs sm:text-sm font-extrabold text-[#312E81] mt-1 block" id="val-kuligai">—</span>
+            <span class="text-[11px] text-[#4338CA]" id="lbl-shubha">Shubha Window</span>
           </div>
         </div>
       </section>
@@ -265,7 +261,7 @@
                 </h2>
               </div>
               <button type="button" onclick="switchView('thaniyans')" class="cursor-pointer text-xs font-bold text-[#BE123C] hover:underline shrink-0" id="btn-more-thaniyans">
-                Full Compendium →
+                All Thaniyans →
               </button>
             </div>
             <div id="home-thaniyans-list" class="divide-y divide-[#FFE4E6]"></div>
@@ -340,9 +336,9 @@
             <h2 class="font-heritage text-lg font-extrabold text-[#7C2D12]" id="full-events-title">
               Sancharam, Utsavams &amp; Announcements
             </h2>
-            <p class="text-xs text-[#9A3412] mt-0.5" id="full-events-sub">Thirumaligai schedules, Purattasi Magam &amp; Margazhi Visakam observances</p>
+            <p class="text-xs text-[#9A3412] mt-0.5" id="full-events-sub">Schedules, Purattasi Magam &amp; Margazhi Visakam observances</p>
           </div>
-          <button type="button" onclick="switchView('home')" class="cursor-pointer text-xs font-bold bg-white text-[#9A3412] border border-[#FED7AA] px-3.5 py-1.5 rounded-xl hover:bg-[#FFF7ED] transition" id="back-btn-1">
+          <button type="button" onclick="switchView('home')" class="cursor-pointer text-xs font-bold bg-white text-[#9A3412] border border-[#FED7AA] px-3.5 py-1.5 rounded-xl hover:bg-[#FFF7ED] transition" id="back-home-1">
             ← Back to Home
           </button>
         </div>
@@ -351,7 +347,7 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- VIEW 3: FULL THANIYANS & STOTRAS PAGE                     -->
+    <!-- VIEW 3: FULL THANIYANS & STOTRAS PAGE (Casual Inbuilt Pills) -->
     <!-- ========================================================= -->
     <div id="view-thaniyans" class="hidden space-y-6 view-animate">
       <div class="glass-panel border border-[#FECDD3] overflow-hidden">
@@ -363,24 +359,24 @@
               </h2>
               <p class="text-xs text-[#9F1239] mt-0.5" id="full-thaniyan-sub">Acharya invocations, Avathara Slokas &amp; Vazhi Thirunamams for daily Anusandhanam</p>
             </div>
-            <button type="button" onclick="switchView('home')" class="cursor-pointer text-xs font-bold bg-white text-[#9F1239] border border-[#FECDD3] px-3.5 py-1.5 rounded-xl hover:bg-[#FFF1F2] transition" id="back-btn-2">
-              ← Home
+            <button type="button" onclick="switchView('home')" class="cursor-pointer text-xs font-bold bg-white text-[#9F1239] border border-[#FECDD3] px-3.5 py-1.5 rounded-xl hover:bg-[#FFF1F2] transition" id="back-home-2">
+              ← Back to Home
             </button>
           </div>
 
-          <!-- Casual Inbuilt Filter Pills (Replaces native dropdown) -->
+          <!-- Casual Inbuilt Filter Pills -->
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button type="button" onclick="setThaniyanFilter('all')" id="th-pill-all" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full bg-[#9F1239] text-white shadow-sm transition">
+            <button type="button" onclick="setThaniyanCat('all')" id="th-pill-all" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full bg-[#9F1239] text-white shadow-sm transition">
               All Verses
             </button>
-            <button type="button" onclick="setThaniyanFilter('thaniyan')" id="th-pill-thaniyan" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full bg-white text-[#9F1239] border border-[#FECDD3] hover:bg-[#FFF1F2] transition">
+            <button type="button" onclick="setThaniyanCat('thaniyan')" id="th-pill-thaniyan" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full bg-white text-[#9F1239] border border-[#FECDD3] hover:bg-[#FFF1F2] transition">
               Acharya Thaniyans
             </button>
-            <button type="button" onclick="setThaniyanFilter('vazhi')" id="th-pill-vazhi" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full bg-white text-[#9F1239] border border-[#FECDD3] hover:bg-[#FFF1F2] transition">
+            <button type="button" onclick="setThaniyanCat('vazhi')" id="th-pill-vazhi" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full bg-white text-[#9F1239] border border-[#FECDD3] hover:bg-[#FFF1F2] transition">
               Vazhi Thirunamam &amp; Naal Paattu
             </button>
-            <button type="button" onclick="setThaniyanFilter('purvacharya')" id="th-pill-purvacharya" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full bg-white text-[#9F1239] border border-[#FECDD3] hover:bg-[#FFF1F2] transition">
-              Purvacharya Thaniyans
+            <button type="button" onclick="setThaniyanCat('purvacharya')" id="th-pill-purvacharya" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full bg-white text-[#9F1239] border border-[#FECDD3] hover:bg-[#FFF1F2] transition">
+              Purvacharyas
             </button>
           </div>
         </div>
@@ -397,13 +393,16 @@
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]" id="lineage-kicker">Sri Vadhula Gothra Acharya Parampara</span>
             <h2 class="font-heritage text-xl sm:text-2xl font-extrabold text-[#115E59] mt-0.5" id="full-lineage-title">
-              Complete Thirumudi Vargam (32 Generations)
+              Thirumudi Vargam (32 Generations)
             </h2>
+            <p class="text-xs sm:text-sm text-stone-600 mt-1 max-w-3xl" id="full-lineage-sub">
+              The spiritual and hereditary Acharya succession descending from Bhagavad Ramanuja and Mudaliandan (Yatiraja Paduka), through Sri Manavala Mamunigal’s disciple Periya Kovil Kandhadai Appan, down to the Varthamana Acharya.
+            </p>
           </div>
           <div class="flex items-center gap-2 w-full sm:w-auto">
             <input type="text" id="lineage-search" oninput="renderFullLineageTree()" placeholder="Search Acharya or Nakshatram..."
               class="w-full sm:w-64 text-xs bg-white border border-[#5EEAD4] rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#0D9488]" />
-            <button type="button" onclick="switchView('home')" class="cursor-pointer shrink-0 text-xs font-bold bg-white text-[#0F766E] border border-[#99F6E4] px-3.5 py-2 rounded-xl hover:bg-[#F0FDFA] transition" id="back-btn-3">
+            <button type="button" onclick="switchView('home')" class="cursor-pointer shrink-0 text-xs font-bold bg-white text-[#0F766E] border border-[#99F6E4] px-3.5 py-2 rounded-xl hover:bg-[#F0FDFA] transition" id="back-home-3">
               ← Home
             </button>
           </div>
@@ -425,7 +424,7 @@
             </h2>
             <p class="text-xs text-[#4338CA] mt-0.5" id="full-vaibhavam-sub">Historical Chronicles, Sacred Deities &amp; Sampradaya Traditions</p>
           </div>
-          <button type="button" onclick="switchView('home')" class="cursor-pointer text-xs font-bold bg-white text-[#3730A3] border border-[#C7D2FE] px-3.5 py-1.5 rounded-xl hover:bg-[#EEF2FF] transition" id="back-btn-4">
+          <button type="button" onclick="switchView('home')" class="cursor-pointer text-xs font-bold bg-white text-[#3730A3] border border-[#C7D2FE] px-3.5 py-1.5 rounded-xl hover:bg-[#EEF2FF] transition" id="back-home-4">
             ← Back to Home
           </button>
         </div>
@@ -449,8 +448,8 @@
           </p>
         </div>
         <div class="text-xs font-bold text-[#7C4A2D] text-center sm:text-right shrink-0">
-          <p id="footer-title">Kovil Kandhadai Appan Thirumaligai</p>
-          <p id="footer-loc">Sriperumbudur • Kanchipuram</p>
+          <p>Kovil Kandhadai Appan Thirumaligai</p>
+          <p>Sriperumbudur • Kanchipuram</p>
         </div>
       </div>
 
@@ -459,6 +458,18 @@
       </p>
     </div>
   </footer>
+
+  <!-- Google Translate Script for Additional Languages -->
+  <script>
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'en',
+        includedLanguages: 'te,kn,ml,mr,gu,bn,or,pa,sa,en,ta,hi',
+        autoDisplay: false
+      }, 'google_translate_element');
+    }
+  </script>
+  <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
   <script src="config.js" onerror="console.log('config.js skipped')"></script>
   <script src="app.js"></script>
