@@ -1,5 +1,6 @@
 let lang = 'en';
 let externalLang = '';
+let selectedTz = 'Asia/Kolkata';
 let verseIdx = 0;
 let currentView = 'home';
 let currentThaniyanCat = 'all';
@@ -32,6 +33,27 @@ const sanitizeUrl = (url) => {
 };
 
 const mod = (n, m) => ((n % m) + m) % m;
+
+/* =========================================================
+   TIME ZONES LIST (India First + Major Global Hubs)
+   ========================================================= */
+const TIMEZONES = [
+  { id: 'Asia/Kolkata', label: 'IST • India (Chennai / Sriperumbudur)', region: 'India Standard Time (UTC+5:30)' },
+  { id: 'Asia/Singapore', label: 'SGT • Singapore / Kuala Lumpur', region: 'Singapore / Malaysia (UTC+8:00)' },
+  { id: 'Asia/Dubai', label: 'GST • Dubai / Abu Dhabi', region: 'Gulf Standard Time (UTC+4:00)' },
+  { id: 'Asia/Riyadh', label: 'AST • Riyadh / Doha / Kuwait', region: 'Arabia Standard Time (UTC+3:00)' },
+  { id: 'Europe/London', label: 'GMT/BST • London (UK)', region: 'United Kingdom' },
+  { id: 'Europe/Paris', label: 'CET/CEST • Paris / Frankfurt / Zurich', region: 'Central Europe' },
+  { id: 'America/New_York', label: 'EST/EDT • New York / New Jersey / Toronto', region: 'US & Canada Eastern' },
+  { id: 'America/Chicago', label: 'CST/CDT • Chicago / Dallas / Houston', region: 'US Central' },
+  { id: 'America/Denver', label: 'MST/MDT • Denver / Phoenix', region: 'US Mountain' },
+  { id: 'America/Los_Angeles', label: 'PST/PDT • San Francisco / Seattle / LA', region: 'US Pacific' },
+  { id: 'Australia/Sydney', label: 'AEST/AEDT • Sydney / Melbourne', region: 'Australia Eastern' },
+  { id: 'Australia/Perth', label: 'AWST • Perth', region: 'Australia Western (UTC+8:00)' },
+  { id: 'Pacific/Auckland', label: 'NZST/NZDT • Auckland', region: 'New Zealand' },
+  { id: 'Asia/Tokyo', label: 'JST • Tokyo', region: 'Japan Standard Time (UTC+9:00)' },
+  { id: 'Asia/Hong_Kong', label: 'HKT • Hong Kong', region: 'Hong Kong Time (UTC+8:00)' }
+];
 
 /* =========================================================
    ALL LANGUAGES LIST (Indian Languages First + All World Languages)
@@ -171,6 +193,100 @@ const ALL_LANGUAGES = [
   { code: 'zu', native: 'isiZulu', name: 'Zulu' }
 ];
 
+/* =========================================================
+   TIME ZONE DROPDOWN HANDLERS
+   ========================================================= */
+function resolveTimeZone(raw) {
+  const map = {
+    IST: 'Asia/Kolkata',
+    SGT: 'Asia/Singapore',
+    GST: 'Asia/Dubai',
+    GMT: 'Europe/London',
+    BST: 'Europe/London',
+    EST: 'America/New_York',
+    EDT: 'America/New_York',
+    CST: 'America/Chicago',
+    CDT: 'America/Chicago',
+    MST: 'America/Denver',
+    MDT: 'America/Denver',
+    PST: 'America/Los_Angeles',
+    PDT: 'America/Los_Angeles',
+    AEST: 'Australia/Sydney',
+    AEDT: 'Australia/Sydney'
+  };
+  const tz = map[raw] || raw || 'Asia/Kolkata';
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: tz }).format(new Date());
+    return tz;
+  } catch {
+    return 'Asia/Kolkata';
+  }
+}
+
+function updateTzButtonUI() {
+  const found = TIMEZONES.find(t => t.id === selectedTz) || TIMEZONES[0];
+  setText('tz-current-label', found.label);
+}
+
+function renderTzMenu() {
+  const q = (document.getElementById('tz-search')?.value || '').toLowerCase().trim();
+  const filtered = TIMEZONES.filter(t =>
+    !q ||
+    t.label.toLowerCase().includes(q) ||
+    t.region.toLowerCase().includes(q) ||
+    t.id.toLowerCase().includes(q)
+  );
+
+  const html = filtered.length
+    ? filtered.map(t => {
+        const isActive = selectedTz === t.id;
+        return `
+          <button type="button" onclick="selectTimeZone('${escapeHTML(t.id)}')"
+            class="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 text-xs transition cursor-pointer ${isActive ? 'bg-[#FEF3C7] text-[#78350F] font-bold' : 'hover:bg-[#FFFBEB] text-[#431407]'}">
+            <div>
+              <span class="font-bold block">${escapeHTML(t.label)}</span>
+              <span class="text-[11px] ${isActive ? 'text-[#92400E]' : 'text-[#B45309]/80'}">${escapeHTML(t.region)}</span>
+            </div>
+            ${isActive ? '<span class="text-[#B45309] font-extrabold shrink-0">✓</span>' : ''}
+          </button>`;
+      }).join('')
+    : `<div class="p-4 text-center text-xs text-stone-500">No matching time zone</div>`;
+
+  setHTML('tz-list', html);
+}
+
+function toggleTzMenu(forceOpen) {
+  const menu = document.getElementById('tz-menu');
+  const btn = document.getElementById('btn-tz');
+  const chevron = document.getElementById('tz-chevron');
+  if (!menu) return;
+
+  const willOpen = typeof forceOpen === 'boolean' ? forceOpen : menu.classList.contains('hidden');
+  menu.classList.toggle('hidden', !willOpen);
+  if (btn) btn.setAttribute('aria-expanded', String(willOpen));
+  if (chevron) chevron.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+
+  if (willOpen) {
+    const search = document.getElementById('tz-search');
+    if (search) search.value = '';
+    renderTzMenu();
+    if (search) setTimeout(() => search.focus(), 40);
+  }
+}
+
+function selectTimeZone(tzId) {
+  selectedTz = resolveTimeZone(tzId);
+  try {
+    localStorage.setItem('preferredTz', selectedTz);
+  } catch {}
+  updateTzButtonUI();
+  toggleTzMenu(false);
+  renderPanchangam(true);
+}
+
+/* =========================================================
+   GOOGLE TRANSLATE & LANGUAGE MENU HANDLERS
+   ========================================================= */
 function getGoogTransTarget() {
   const match = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
   if (!match) return '';
@@ -244,20 +360,19 @@ function renderLangMenu() {
 function toggleMoreLangs(forceOpen) {
   const menu = document.getElementById('lang-menu');
   const btn = document.getElementById('btn-other-lang');
+  const chevron = document.getElementById('lang-chevron');
   if (!menu) return;
 
   const willOpen = typeof forceOpen === 'boolean' ? forceOpen : menu.classList.contains('hidden');
   menu.classList.toggle('hidden', !willOpen);
   if (btn) btn.setAttribute('aria-expanded', String(willOpen));
+  if (chevron) chevron.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
 
   if (willOpen) {
-    renderLangMenu();
     const search = document.getElementById('lang-search');
-    if (search) {
-      search.value = '';
-      renderLangMenu();
-      setTimeout(() => search.focus(), 40);
-    }
+    if (search) search.value = '';
+    renderLangMenu();
+    if (search) setTimeout(() => search.focus(), 40);
   }
 }
 
@@ -311,27 +426,6 @@ function resetExternalTranslation(targetLang = 'en') {
   window.location.reload();
 }
 
-function resolveTimeZone(raw) {
-  const map = {
-    IST: 'Asia/Kolkata',
-    SGT: 'Asia/Singapore',
-    GST: 'Asia/Dubai',
-    GMT: 'Europe/London',
-    BST: 'Europe/London',
-    EST: 'America/New_York',
-    EDT: 'America/New_York',
-    PST: 'America/Los_Angeles',
-    PDT: 'America/Los_Angeles'
-  };
-  const tz = map[raw] || raw || 'Asia/Kolkata';
-  try {
-    new Intl.DateTimeFormat('en-US', { timeZone: tz }).format(new Date());
-    return tz;
-  } catch {
-    return 'Asia/Kolkata';
-  }
-}
-
 function switchView(viewName) {
   currentView = viewName;
   ['home', 'events', 'thaniyans', 'lineage', 'vaibhavam'].forEach(v => {
@@ -369,9 +463,8 @@ function setThaniyanCat(cat) {
   renderFullThaniyans();
 }
 
-function renderPanchangam() {
-  const tzSelect = document.getElementById('tz-select');
-  const tz = resolveTimeZone(tzSelect ? tzSelect.value : 'Asia/Kolkata');
+function renderPanchangam(animate = false) {
+  const tz = resolveTimeZone(selectedTz);
   const now = new Date();
 
   const localStr = now.toLocaleTimeString('en-US', {
@@ -462,126 +555,135 @@ function renderPanchangam() {
   setText('val-rahu', RAHU[dayIndex]);
   setText('val-yama', YAMA[dayIndex]);
   setText('val-kuligai', KULI[dayIndex]);
+
+  if (animate) {
+    const grid = document.getElementById('panchang-cards-grid');
+    if (grid) {
+      grid.classList.remove('panchang-refresh');
+      void grid.offsetWidth;
+      grid.classList.add('panchang-refresh');
+    }
+  }
 }
 
 const DEFAULT_THANIYANS = [
   {
     category: 'thaniyan',
-    title_en: 'Kovil Kandadai Appan Swami Thaniyan',
-    title_ta: 'கோயில் கந்தாடை அப்பன் ஸ்வாமி தனியன்',
-    title_hi: 'कोविल कंधाडै अप्पन स्वामी तनियन',
+    title_en: 'Sri Kovil Kandadai Appan Swami Thaniyan',
+    title_ta: 'ஸ்ரீ கோயில் கந்தாடை அப்பன் ஸ்வாமி தனியன்',
+    title_hi: 'श्री कोविल कंधाडै अप्पन स्वामी तनियन',
     sanskrit_text: 'वरदगुरु चरणं वरवरमुनिवर्य घनकृपा पात्रम् ।\nप्रवरगुण रत्न जलधिं प्रणमामि श्रीनिवास गुरुवर्यम् ॥\nदेशिकं श्रीनिवासाख्यं देवराज गुरोस्सुतम् ।\nभूषितं सद्गुणैर्वन्दे जीवितं मम सर्वदा ॥',
     tamil_text: 'வரதகுரு சரணம் வரவரமுநிவர்ய கநக்ருபா பாத்ரம் |\nப்ரவரகுண ரத்ந ஜலதிம் ப்ரணமாமி ஸ்ரீநிவாஸ குருவர்யம் ||\nதேசிகம் ஸ்ரீநிவாஸாக்யம் தேவராஜ குரோஸ்ஸுதம் |\nபூஷிதம் ஸத்குணைர்வந்தே ஜீவிதம் மம ஸர்வதா ||',
     english_iast: 'Varadaguru charaṇaṁ varavaramunivarya ghanakṛpā pātram | Pravaraguṇa ratna jaladhiṁ praṇamāmi śrīnivāsa guruvaryam ||\nDeśikaṁ śrīnivāsākhyaṁ devarāja gurossutam | Bhūṣitaṁ sadguṇairvande jīvitaṁ mama sarvadā ||',
-    meaning_en: 'Dual Thaniyan saluting Sri Kovil Kandadai Appan (Srinivasa Desikan), son of Devaraja Thozhappar and beloved disciple of Sri Manavala Mamunigal.',
-    meaning_ta: 'தேவராஜ தோழப்பரின் திருக்குமாரரும் ஸ்ரீ மணவாள மாமுனிகளின் அபிமான சிஷ்யருமான கோயில் கந்தாடை அப்பன் ஸ்வாமியின் தனியன்.',
-    meaning_hi: 'देवराज तोळप्पर के सुपुत्र एवं श्री मणवाळ मामुनिगल के प्रिय शिष्य श्री कोविल कंधाडै अप्पन स्वामी का तनियन।'
+    meaning_en: 'Dual Thaniyan saluting Sri Kovil Kandadai Appan Swami (Srinivasa Desikan), revered son of Sri Devaraja Thozhappar Swami and cherished disciple of Sri Manavala Mamunigal.',
+    meaning_ta: 'ஸ்ரீ தேவராஜ தோழப்பர் ஸ்வாமியின் திருக்குமாரரும் ஸ்ரீ மணவாள மாமுனிகளின் அபிமான சிஷ்யருமான ஸ்ரீ கோயில் கந்தாடை அப்பன் ஸ்வாமியின் தனியன்.',
+    meaning_hi: 'श्री देवराज तोळप्पर स्वामी के सुपुत्र एवं श्री मणवाळ मामुनिगल के प्रिय शिष्य श्री कोविल कंधाडै अप्पन स्वामी का तनियन।'
   },
   {
     category: 'thaniyan',
-    title_en: 'Varthamana Swami — Sri Pranatharthiharacharya Swami Thaniyan',
-    title_ta: 'வர்த்தமான ஸ்வாமி — ஸ்ரீ ப்ரணதார்த்திஹராசார்ய ஸ்வாமி தனியன்',
-    title_hi: 'वर्तमान स्वामी — श्री प्रणतार्तिहराचार्य स्वामी तनियन',
+    title_en: 'Varthamana Acharya — Sri U.Ve. Pranatharthiharacharya Swami Thaniyan',
+    title_ta: 'வர்த்தமான ஆசார்யர் — ஸ்ரீ உ.வே. ப்ரணதார்த்திஹராசார்ய ஸ்வாமி தனியன்',
+    title_hi: 'वर्तमान आचार्य — श्री उ.वे. प्रणतार्तिहराचार्य स्वामी तनियन',
     sanskrit_text: 'वाधूलान्वय वार्धीन्दुं रामानुजगुरोः सुतम् ।\nतत्प्राप्तोभयवेदान्तं प्रणतार्ति हरं भजे ॥',
     tamil_text: 'வாதூலான்வய வார்தீந்தும் ராமானுஜகுரோ: ஸுதம் |\nதத்ப்ராப் தோபயவேதாந்தம் ப்ரணதார்த்தி ஹரம் பஜே ||',
     english_iast: 'Vādhūlānvaya vārdhīnduṁ rāmānujaguroḥ sutam | Tatprāptobhayavedāntaṁ praṇatārti haraṁ bhaje ||',
-    meaning_en: 'Thaniyan of the Varthamana Acharya, Sri U.Ve. Sriperumbudur Kovil Kandadai Appan Pranatharthiharacharya Swami, master of Ubhaya Vedanta.',
+    meaning_en: 'Thaniyan of the Varthamana Acharya, Sri U.Ve. Sriperumbudur Kovil Kandadai Appan Pranatharthiharacharya Swami, preceptor of Ubhaya Vedanta.',
     meaning_ta: 'தற்போதைய வர்த்தமான ஆசார்யரான ஸ்ரீ உ.வே. ஸ்ரீபெரும்பூதூர் கோயில் கந்தாடை அப்பன் ப்ரணதார்த்திஹராசார்ய ஸ்வாமியின் தனியன்.',
     meaning_hi: 'वर्तमान आचार्य श्री उ.वे. श्रीपेरुम्बुदूर कोविल कंधाडै अप्पन प्रणतार्तिहराचार्य स्वामी का तनियन।'
   },
   {
     category: 'thaniyan',
-    title_en: 'Sri Appan Ramanujacharya Swami Thaniyan & Avathara Sloka',
-    title_ta: 'ஸ்ரீ அப்பன் ராமானுஜாசாரியார் ஸ்வாமி தனியன் & அவதார ஸ்லோகம்',
-    title_hi: 'श्री अप्पन रामानुजाचार्य स्वामी तनियन एवं अवतार श्लोक',
+    title_en: 'Sri U.Ve. Appan Ramanujacharya Swami Thaniyan & Avathara Sloka',
+    title_ta: 'ஸ்ரீ உ.வே. அப்பன் ராமானுஜாசாரியார் ஸ்வாமி தனியன் & அவதார ஸ்லோகம்',
+    title_hi: 'श्री उ.वे. अप्पन रामानुजाचार्य स्वामी तनियन एवं अवतार श्लोक',
     sanskrit_text: 'श्रीमद्वाधूलवरदार्यगुरोस्तनूजं श्रीवाससूरि पदपङ्कज राजहंसम् ।\nश्रीमन्नतार्तिहरदेशिक पौत्ररत्नं रामानुजं गुरुवरं शरणं प्रपद्ये ॥',
     tamil_text: 'ஸ்ரீமத் வதூலவர தார்யகுரோஸ் தனூஜம் ஸ்ரீவாஸஸூரி பதபங்கஜ ராஜ ஹம்ஸம் |\nஸ்ரீமந் நதார்த்தி ஹரதேசிக பௌத்ர ரத்னம் ராமானுஜம் குருவரம் சரணம் ப்ரபத்யே ||',
     english_iast: 'Śrīmadvādhūlavaradāryagurostanūjaṁ śrīvāsasūri padapaṅkaja rājahaṁsam | Śrīmannatārtiharadeśika pautraratnaṁ rāmānujam guruvaraṁ śaraṇaṁ prapadye ||',
-    meaning_en: 'Born at Thiruvallikeni (Kairavini) in Yuva Varusham, Margazhi Moolam; revered father of the present Swami.',
+    meaning_en: 'Born at Thiruvallikeni (Kairavini) in Yuva Varusham, Margazhi Moolam; revered father of the Varthamana Acharya.',
     meaning_ta: 'யுவ வருஷம் மார்கழி மாதம் மூல நட்சத்திரத்தில் திருவல்லிக்கேணியில் அவதரித்த ஆசார்யரின் தனியன்.',
     meaning_hi: 'युव संवत्सर मार्गशीर्ष मूल नक्षत्र में तिरुवल्लिकेणी में अवतरित आचार्य का तनियन।'
   },
   {
     category: 'vazhi',
-    title_en: 'Kovil Kandadai Appan Vazhi Thirunamam & Venba',
-    title_ta: 'கோவில் கந்தாடை அப்பன் வாழித் திருநாமம் & வெண்பா',
-    title_hi: 'कोविल कंधाडै अप्पन वाळि तिरुनामम',
+    title_en: 'Sri Kovil Kandadai Appan Swami Vazhi Thirunamam & Venba',
+    title_ta: 'ஸ்ரீ கோவில் கந்தாடை அப்பன் ஸ்வாமி வாழித் திருநாமம் & வெண்பா',
+    title_hi: 'श्री कोविल कंधाडै अप्पन स्वामी वाळि तिरुनामम एवं वेण्बा',
     tamil_text: 'எதிராசன் நேராக இங்குதித்தோன் வாழியே\nஎழில் கந்தாடை அண்ணனுக்கு இளையவனார் வாழியே\nமதித்தபுகழ் கன்னி தன்னில் மகத்துதித்தோன் வாழியே\nமணவாளமாமுனிகள் மலரடியோன் வாழியே\nபதிபாரும் நூற்றெட்டும் பணியுமவன் வாழியே\nபதின்மர்கலை அனுதினமும் பகருமவன் வாழியே\nஎதிராசன் பாடியத்திற் கீடுரைப்போன் வாழியே\nஎழிலமர் கந்தாடையப்பன் இணையடிகள் வாழியே.\n\nமந்திரங்கள் வாழ மணவாளமுனி வாழவுயர்\nஎந்தை எதிராசனெழில் வாழ - சந்ததமும்\nமன்னுபுகழ்க் கந்தாடை மன்னனெனுமப்பனே\nஇன்னமொரு நூற்றாண்டிரும்.',
-    meaning_en: 'Vazhi Thirunamam and Venba celebrating Kovil Kandadai Appan’s birth in Purattasi (Kanni) Magam and devotion to Sri Manavala Mamunigal.',
-    meaning_ta: 'புரட்டாசி மகத்தில் அவதரித்து ஸ்ரீபாஷ்யத்திற்கும் அருளிச்செயலுக்கும் வியாக்கியானம் அருளிய கோவில் கந்தாடை அப்பன் வாழித் திருநாமம்.',
+    meaning_en: 'Vazhi Thirunamam and Venba celebrating Sri Kovil Kandadai Appan Swami’s birth in Purattasi (Kanni) Magam and devotion to Sri Manavala Mamunigal.',
+    meaning_ta: 'புரட்டாசி மகத்தில் அவதரித்து ஸ்ரீபாஷ்யத்திற்கும் அருளிச்செயலுக்கும் வியாக்கியானம் அருளிய ஸ்ரீ கோவில் கந்தாடை அப்பன் ஸ்வாமியின் வாழித் திருநாமம்.',
     meaning_hi: 'पुरट्टासि मघम में अवतरित श्री कोविल कंधाडै अप्पन स्वामी का वाळि तिरुनामम।'
   },
   {
     category: 'thaniyan',
-    title_en: 'Kovil Kandadai Annan Thaniyan',
-    title_ta: 'கோவில் கந்தாடையண்ணன் தனியன்',
-    title_hi: 'कोविल कंधाडै अण्णन तनियन',
+    title_en: 'Sri Kovil Kandadai Annan Swami Thaniyan',
+    title_ta: 'ஸ்ரீ கோவில் கந்தாடையண்ணன் ஸ்வாமி தனியன்',
+    title_hi: 'श्री कोविल कंधाडै अण्णन स्वामी तनियन',
     sanskrit_text: 'सकलवेदान्त सारार्थ पूर्णाशयं विपुल वाधूल गोत्रोद्भवानां वरम् ।\nरुचिरजामातृयोगीन्द्र पादाश्रयं वरदनारायणं मद्गुरुं संश्रये ॥',
     tamil_text: 'ஸகலவேதாந்த ஸாரார்த்த பூர்ணாசயம் விபுல வாதூல கோத்ரோத்பவானாம் வரம் |\nருசிரஜாமாத்ருயோகீந்த்ர பாதாச்ரயம் வரதநாராயணம் மத்குரும் ஸம்ச்ரயே ||',
     english_iast: 'Sakalavedānta sārārtha pūrṇāśayaṁ vipula vādhūla gotrodbhavānāṁ varam | Rucirajāmātṛyogīndra pādāśrayaṁ varadanārāyaṇaṁ madguruṁ saṁśraye ||',
-    meaning_en: 'Thaniyan of elder brother Sri Kovil Kandadai Annan (Varadanarayanan), Purattasi Poorattathi.',
-    meaning_ta: 'புரட்டாசி பூரட்டாதியில் அவதரித்த தமையனார் கோவில் கந்தாடை அண்ணன் ஸ்வாமியின் தனியன்.',
+    meaning_en: 'Thaniyan of elder brother Sri Kovil Kandadai Annan Swami (Sri Varadanarayanacharya), born in Purattasi Poorattathi.',
+    meaning_ta: 'புரட்டாசி பூரட்டாதியில் அவதரித்த தமையனார் ஸ்ரீ கோவில் கந்தாடை அண்ணன் ஸ்வாமியின் தனியன்.',
     meaning_hi: 'पुरट्टासि पूर्वभाद्रपद में अवतरित अग्रज श्री कोविल कंधाडै अण्णन स्वामी का तनियन।'
   },
   {
     category: 'purvacharya',
-    title_en: 'Sri Manavala Mamunigal & Mudaliandan Thaniyans',
-    title_ta: 'மணவாள மாமுனிகள் & முதலியாண்டான் தனியன்கள்',
-    title_hi: 'श्री मणवाळ मामुनिगल एवं मुदलियांडान तनियन',
+    title_en: 'Sri Manavala Mamunigal & Sri Mudaliyaandan Thaniyans',
+    title_ta: 'ஸ்ரீ மணவாள மாமுனிகள் & ஸ்ரீ முதலியாண்டான் தனியன்கள்',
+    title_hi: 'श्री मणवाळ मामुनिगल एवं श्री मुदलियांडान तनियन',
     sanskrit_text: 'श्रीशैलेश दयापात्रं धीभक्त्यादि गुणार्णवम् । यतीन्द्र प्रवणं वन्दे रम्यजामातरं मुनिम् ॥\nपादुके यतिराजस्य कथयन्ति यदाख्यया । तस्य दाशरथेः पादौ शिरसा धारयाम्यहम् ॥',
     tamil_text: 'ஸ்ரீசைலேச தயாபாத்ரம் தீபக்த்யாதி குணார்ணவம் | யதீந்த்ர ப்ரவணம் வந்தே ரம்யஜாமாதரம் முநிம் ||\nபாதுகே யதிராஜஸ்ய கதயந்தி யதாக்யயா | தஸ்ய தாசரதே: பாதௌ சிரஸா தாரயாம்யஹம் ||',
     english_iast: 'Śrīśaileśa dayāpātraṁ dhībhaktyādi guṇārṇavam | Yatīndra pravaṇaṁ vande ramyajāmātaraṁ munim ||\nPāduke yatirājasya kathayanti yadākhyayā | Tasya dāśaratheḥ pādau śirasā dhārayāmyaham ||',
-    meaning_en: 'Purvacharya Thaniyans of Sri Manavala Mamunigal (Aippasi Moolam) and Mudaliandan (Chithirai Punarpoosam).',
-    meaning_ta: 'பூர்வாசார்யர்களான ஸ்ரீ மணவாள மாமுனிகள் மற்றும் முதலியாண்டான் தனியன்கள்.',
-    meaning_hi: 'पूर्वाचार्य श्री मणवाळ मामुनिगल एवं मुदलियांडान के तनियन।'
+    meaning_en: 'Purvacharya Thaniyans of Sri Manavala Mamunigal (Aippasi Moolam) and Sri Mudaliyaandan (Chithirai Punarpoosam).',
+    meaning_ta: 'பூர்வாசார்யர்களான ஸ்ரீ மணவாள மாமுனிகள் மற்றும் ஸ்ரீ முதலியாண்டான் தனியன்கள்.',
+    meaning_hi: 'पूर्वाचार्य श्री मणवाळ मामुनिगल एवं श्री मुदलियांडान के तनियन।'
   },
   {
     category: 'purvacharya',
-    title_en: 'Emperumanar (Sri Bhagavad Ramanuja) Thaniyan',
-    title_ta: 'எம்பெருமானார் தனியன்',
-    title_hi: 'एम्पेरुमानार (श्री रामानुजाचार्य) तनियन',
+    title_en: 'Emperumanar (Sri Bhagavad Ramanujacharya) Thaniyan',
+    title_ta: 'எம்பெருமானார் (ஸ்ரீ பகவத் ராமாநுஜர்) தனியன்',
+    title_hi: 'एम्पेरुमानार (श्री भगवद् रामानुजाचार्य) तनियन',
     sanskrit_text: 'यो नित्यमच्युतपदाम्बुजयुग्मरुक्म व्यामोहतस्तदितराणि तृणाय मेने ।\nअस्मद्गुरोर्भगवतोऽस्य दयैकसिन्धोः रामानुजस्य चरणौ शरणं प्रपद्ये ॥',
     tamil_text: 'யோநித்ய மச்யுதபதாம்புஜயுக்மருக்ம வ்யாமோஹத: ததிதராணி த்ருணாய மேனே |\nஅஸ்மத்குரோ: பகவதோஸ்ய தயைகஸிந்தோ: ராமானுஜஸ்ய சரணௌ சரணம் ப்ரபத்யே ||',
     english_iast: 'Yo nityam acyuta-padāmbuja-yugma-rukma vyāmohataḥ tad-itarāṇi tṛṇāya mene | Asmad-guroḥ bhagavato’sya dayaika-sindhoḥ rāmānujasya caraṇau śaraṇaṁ prapadye ||',
-    meaning_en: 'Composed by Koorathazhwan, taking refuge at the feet of Bhagavad Ramanuja (Chithirai Thiruvadirai).',
-    meaning_ta: 'கூரத்தாழ்வான் அருளிய எம்பெருமானார் தனியன் (சித்திரை திருவாதிரை).',
-    meaning_hi: 'कूरत्ताळ्वान द्वारा रचित श्री भगवद् रामानुजाचार्य का तनियन।'
+    meaning_en: 'Composed by Sri Koorathazhwar, taking refuge at the lotus feet of Sri Bhagavad Ramanujacharya (Chithirai Thiruvadirai).',
+    meaning_ta: 'ஸ்ரீ கூரத்தாழ்வார் அருளிய எம்பெருமானார் தனியன் (சித்திரை திருவாதிரை).',
+    meaning_hi: 'श्री कूरत्ताळ्वार द्वारा रचित श्री भगवद् रामानुजाचार्य का तनियन।'
   }
 ];
 
 const DEFAULT_LINEAGE = [
-  { gen: 1, eraGroup: 'era1', name_en: 'Emperumanar (Bhagavad Ramanuja)', name_iast: 'Emperumānār (Bhagavad Rāmānuja)', name_ta: 'எம்பெருமானார் (பகவத் ராமாநுஜர்)', name_hi: 'एम्पेरुमानार (भगवद् रामानुजाचार्य)', era_or_star: '1017–1137 CE • Chithirai Thiruvadirai (Tiruvādirai)', sthalam: 'Sriperumbudur & Srirangam', bio_en: 'Foundational Acharya of Vishishtadvaita Sri Vaishnavism who established the 74 Simhasanadhipathis and entrusted Srirangam temple kainkaryam to Mudaliandan and Kandadai Andan.', bio_ta: 'விசிஷ்டாத்வைத ஸ்ரீவைஷ்ணவ தரிசனத்தை நிலைநாட்டி, 74 சிம்மாசனாதிபதிகளை நியமித்த எம்பெருமானார்.', bio_hi: 'विशिष्टाद्वैत श्रीवैष्णव दर्शन के प्रवर्तक आचार्य, जिन्होंने 74 सिंहासनाधिपतियों की स्थापना की।' },
-  { gen: 2, eraGroup: 'era1', name_en: 'Mudaliandan (Dasarathi)', name_iast: 'Mudaliyāṇḍān (Dāśarathi)', name_ta: 'முதலியாண்டான் (தாசரதி)', name_hi: 'मुदलियांडान (दाशरथि)', era_or_star: 'Chithirai Punarpoosam (Punarvasu) • Vadhula Gothram', sthalam: 'Pachai Varanam (Nazharpettai)', bio_en: 'Nephew and foremost disciple of Bhagavad Ramanuja, revered as Yatiraja Paduka and Tridandam; progenitor of all Kandadai Acharya Purusha families.', bio_ta: 'எம்பெருமானாரின் மருமகனும் முதன்மை சீடருமான முதலியாண்டான்; யதிராஜ பாதுகா எனப் போற்றப்படுபவர்.', bio_hi: 'भगवद् रामानुज के भांजे एवं प्रमुख शिष्य, जिन्हें यतिराज पादुका कहा जाता है।' },
-  { gen: 3, eraGroup: 'era1', name_en: 'Kandadai Andan', name_iast: 'Kandādai Āṇḍān', name_ta: 'கந்தாடையாண்டான்', name_hi: 'कंधाडै आंडान', era_or_star: 'Maasi Punarpoosam (Punarvasu)', sthalam: 'Srirangam', bio_en: 'Son of Mudaliandan, appointed by Bhagavad Ramanuja to oversee Srirangam ("Kovil") administration, earning the title "Kovil Kandadai".', bio_ta: 'முதலியாண்டானின் திருக்குமாரர்; ஸ்ரீரங்கம் திருக்கோயில் நிர்வாகப் பொறுப்பேற்றதால் கோவில் கந்தாடை எனப் பெயர் பெற்றவர்.', bio_hi: 'मुदलियांडान के सुपुत्र, जिन्हें श्रीरंगम मंदिर प्रशासन का दायित्व प्राप्त हुआ।' },
-  { gen: 4, eraGroup: 'era1', name_en: 'Thunnupugazh Kandadai Thozhappar', name_iast: 'Tunnupugaḻ Kandādai Tōḻappar', name_ta: 'துன்னுபுகழ் கந்தாடைத் தோழப்பர்', name_hi: 'तुन्नुपुगळ कंधाडै तोळप्पर', era_or_star: 'Aadi Poorattathi (Pūraṭṭādi)', sthalam: 'Srirangam' },
-  { gen: 5, eraGroup: 'era1', name_en: 'Eeyan Ramanujacharya', name_iast: 'Īyan Rāmānujācārya', name_ta: 'ஈயான் ராமாநுஜாசாரியர்', name_hi: 'ईयान रामानुजाचार्य', era_or_star: 'Purattasi Thiruvonam (Tiruvōṇam)', sthalam: 'Srirangam' },
-  { gen: 6, eraGroup: 'era1', name_en: 'Thirukkopurathu Nayinar', name_iast: 'Tirukkōpurattu Nāyinār', name_ta: 'திருக்கோபுரத்து நயினார்', name_hi: 'तिरुक्कोपुरत्तु नयिनार', era_or_star: 'Maasi Kettai (Kēṭṭai)', sthalam: 'Srirangam' },
-  { gen: 7, eraGroup: 'era1', name_en: 'Deivangal Perumal', name_iast: 'Deyvaṅgaḷ Perumāḷ', name_ta: 'தெய்வங்கள் பெருமாள்', name_hi: 'दैवंगल पेरुमाळ', era_or_star: 'Avani Thiruvonam (Tiruvōṇam)', sthalam: 'Srirangam' },
-  { gen: 8, eraGroup: 'era1', name_en: 'Devaraja Thozhappar', name_iast: 'Devarāja Tōḻappar', name_ta: 'தேவராஜ தோழப்பர்', name_hi: 'देवराज तोळप्पर', era_or_star: 'Chithirai Hastham', sthalam: 'Srirangam', bio_en: 'Revered father of Sri Kovil Kandadai Annan and Sri Kovil Kandadai Appan.', bio_ta: 'கோவில் கந்தாடை அண்ணன் மற்றும் அப்பன் ஸ்வாமிகளின் திருத்தகப்பனார்.', bio_hi: 'कोविल कंधाडै अण्णन एवं अप्पन स्वामी के पूज्य पिता।' },
-  { gen: 9, eraGroup: 'era2', name_en: 'Kovil Kandadai Annan', name_iast: 'Kōyil Kandādai Aṇṇan (Varadanārāyaṇa Guru)', name_ta: 'கோயில் கந்தாடை அண்ணன்', name_hi: 'कोविल कंधाडै अण्णन', era_or_star: 'Purattasi Poorattathi (Pūraṭṭādi)', sthalam: 'Srirangam', bio_en: 'Elder brother of Appan Swami and foremost among the Ashtadiggajas of Sri Manavala Mamunigal.', bio_ta: 'ஸ்ரீ மணவாள மாமுனிகளின் அஷ்டதிக்கஜங்களில் முதன்மையானவர்.', bio_hi: 'श्री मणवाळ मामुनिगल के अष्टदिग्गजों में प्रमुख।' },
-  { gen: 10, eraGroup: 'era2', name_en: 'Periya Kovil Kandadai Appan (Srinivasa Guru)', name_iast: 'Periya Kōyil Kandādai Appan (Śrīnivāsa Deśikan)', name_ta: 'பெரியகோயில் கந்தாடையப்பன்', name_hi: 'पेरिय कोविल कंधाडै अप्पन', era_or_star: 'Purattasi Magam • Theertham: Karthigai Shukla Panchami', sthalam: 'Srirangam & Kanchipuram', bio_en: 'Cherished disciple of Sri Manavala Mamunigal, renowned for charama parva nishthai, author of Varavaramuni Vaibhava Vijayam, and founder of the Kanchipuram Appan Swami Thirumaligai.', bio_ta: 'ஸ்ரீ மணவாள மாமுனிகளின் அபிமான சிஷ்யர்; வரவரமுனி வைபவ விஜயம் இயற்றியவரும் காஞ்சிபுரம் அப்பன் ஸ்வாமி திருமாளிகையை நிறுவியவரும் ஆவார்.', bio_hi: 'श्री मणवाळ मामुनिगल के प्रिय शिष्य, वरवरमुनि वैभव विजयम के रचयिता एवं कांचीपुरम अप्पन स्वामी तिरुमालिगै के संस्थापक।' },
-  { gen: 11, eraGroup: 'era2', name_en: 'Appu Iyengar', name_iast: 'Appu Ayyaṅgār', name_ta: 'அப்புவய்யங்கார்', name_hi: 'अप्पु अय्यंगार', era_or_star: 'Vaikasi Thiruvonam • Theertham: Margazhi Krishnashtami', sthalam: 'Kanchipuram' },
-  { gen: 12, eraGroup: 'era2', name_en: 'Appuvinannan Varadacharya', name_iast: 'Appuvinaṇṇan Varadācārya', name_ta: 'அப்பூவினண்ணன் வரதாசாரியர்', name_hi: 'अप्पूविनण्णन वरदाचार्य', era_or_star: 'Chithirai Moolam • Theertham: Maasi Krishna Dwitiyai', sthalam: 'Kanchipuram' },
-  { gen: 13, eraGroup: 'era2', name_en: 'Appuvinannan Venkatacharya', name_iast: 'Appuvinaṇṇan Veṅkaṭācārya', name_ta: 'அப்பூவினண்ணன் வேங்கடாசாரியர்', name_hi: 'अप्पूविनण्णन वेंकटाचार्य', era_or_star: 'Chithirai Visakam (Viśākham)', sthalam: 'Kanchipuram' },
-  { gen: 14, eraGroup: 'era2', name_en: 'Shariraka Darpanam Annan Varadacharya', name_iast: 'Śārīraka Darpaṇam Aṇṇan Varadācārya', name_ta: 'சாரீரக தர்ப்பணம் அண்ணன் வரதாசாரியர்', name_hi: 'शारीरक दर्पणम अण्णन वरदाचार्य', era_or_star: 'Aani Swathi', sthalam: 'Kanchipuram', bio_en: 'Celebrated Vedantic preceptor and expounder of Shariraka Darpanam.', bio_ta: 'சாரீரக தர்ப்பணம் அருளிய வேதாந்த ஆசார்யர்.', bio_hi: 'शारीरक दर्पणम के प्रसिद्ध वेदांत आचार्य।' },
-  { gen: 15, eraGroup: 'era3', name_en: 'Pranatharthiharacharya', name_iast: 'Praṇatārtiharācārya', name_ta: 'பிரணதார்த்தி ஹராசாரியர்', name_hi: 'प्रणतार्तिहराचार्य', era_or_star: '15th Acharya', sthalam: 'Kanchipuram' },
-  { gen: 16, eraGroup: 'era3', name_en: 'Venkatacharya', name_iast: 'Veṅkaṭācārya', name_ta: 'வேங்கடாசாரியர்', name_hi: 'वेंकटाचार्य', era_or_star: '16th Acharya', sthalam: 'Kanchipuram' },
-  { gen: 17, eraGroup: 'era3', name_en: 'Apurna Appangar Venkatacharya', name_iast: 'Apūrṇa Appaṅgār Veṅkaṭācārya', name_ta: 'அப்பூர்ண அப்பங்கார் வேங்கடாசாரியர்', name_hi: 'अपूर्ण अप्पंगार वेंकटाचार्य', era_or_star: 'Aani Anusham (Anuṣam)', sthalam: 'Kanchipuram' },
-  { gen: 18, eraGroup: 'era3', name_en: 'Apurna Appangar Varadacharya', name_iast: 'Apūrṇa Appaṅgār Varadācārya', name_ta: 'அப்பூர்ண அப்பங்கார் வரதாசாரியர்', name_hi: 'अपूर्ण अप्पंगार वरदाचार्य', era_or_star: '18th Acharya', sthalam: 'Kanchipuram' },
-  { gen: 19, eraGroup: 'era3', name_en: 'Pranatharthiharacharya', name_iast: 'Praṇatārtiharācārya', name_ta: 'பிரணதார்த்தி ஹராசாரியர்', name_hi: 'प्रणतार्तिहराचार्य', era_or_star: 'Maasi Swathi', sthalam: 'Kanchipuram' },
-  { gen: 20, eraGroup: 'era3', name_en: 'Varadacharya', name_iast: 'Varadācārya', name_ta: 'வரதாசாரியர்', name_hi: 'वरदाचार्य', era_or_star: '20th Acharya', sthalam: 'Kanchipuram' },
-  { gen: 21, eraGroup: 'era3', name_en: 'Venkatacharya', name_iast: 'Veṅkaṭācārya', name_ta: 'வேங்கடாசாரியர்', name_hi: 'वेंकटाचार्य', era_or_star: '21st Acharya', sthalam: 'Kanchipuram' },
-  { gen: 22, eraGroup: 'era3', name_en: 'Varadacharya', name_iast: 'Varadācārya', name_ta: 'வரதாசாரியர்', name_hi: 'वरदाचार्य', era_or_star: '22nd Acharya', sthalam: 'Kanchipuram' },
-  { gen: 23, eraGroup: 'era3', name_en: 'Pranatharthiharacharya', name_iast: 'Praṇatārtiharācārya', name_ta: 'பிரணதார்த்தி ஹராசாரியர்', name_hi: 'प्रणतार्तिहराचार्य', era_or_star: '23rd Acharya', sthalam: 'Kanchipuram' },
-  { gen: 24, eraGroup: 'era3', name_en: 'Periyappan Venkatacharya', name_iast: 'Periyappan Veṅkaṭācārya', name_ta: 'பெரியப்பன் வேங்கடாசாரியர்', name_hi: 'पेरियप्पन वेंकटाचार्य', era_or_star: 'Chithirai Karthigai', sthalam: 'Kanchipuram' },
-  { gen: 25, eraGroup: 'era3', name_en: 'Periyapurna Appangar Varadacharya', name_iast: 'Periyapūrṇa Appaṅgār Varadācārya', name_ta: 'பெரியப்பூர்ண அப்பங்கார் வரதாசாரியர்', name_hi: 'पेरियप्पूर्ण अप्पंगार वरदाचार्य', era_or_star: 'Aadi Visakam (Viśākham)', sthalam: 'Kanchipuram' },
-  { gen: 26, eraGroup: 'era3', name_en: 'Venkatacharya', name_iast: 'Veṅkaṭācārya', name_ta: 'வேங்கடாசாரியர்', name_hi: 'वेंकटाचार्य', era_or_star: '26th Acharya', sthalam: 'Kanchipuram' },
-  { gen: 27, eraGroup: 'era4', name_en: 'Pranatharthiharacharya', name_iast: 'Praṇatārtiharācārya', name_ta: 'பிரணதார்த்தி ஹராசாரியர்', name_hi: 'प्रणतार्तिहराचार्य', era_or_star: 'Panguni Magam', sthalam: 'Sriperumbudur' },
-  { gen: 28, eraGroup: 'era4', name_en: 'Periyaswami Venkatacharya', name_iast: 'Periyasvāmi Veṅkaṭācārya', name_ta: 'பெரியஸ்வாமி வேங்கடாசாரியர்', name_hi: 'पेरियस्वामी वेंकटाचार्य', era_or_star: 'Aani Rohini', sthalam: 'Sriperumbudur' },
-  { gen: 29, eraGroup: 'era4', name_en: 'Pranatharthiharacharya', name_iast: 'Praṇatārtiharācārya', name_ta: 'பிரணதார்த்தி ஹராசாரியர்', name_hi: 'प्रणतार्तिहराचार्य', era_or_star: 'Avani Uthirattathi (Uttiraṭṭādi) • Theertham: Margazhi Shukla Prathamai', sthalam: 'Sriperumbudur' },
-  { gen: 30, eraGroup: 'era4', name_en: 'Varadacharya', name_iast: 'Varadācārya', name_ta: 'வரதாசாரியர்', name_hi: 'वरदाचार्य', era_or_star: 'Maasi Moolam • Theertham: Purattasi Shukla Dashami', sthalam: 'Sriperumbudur', bio_en: 'Revered grandfather of the Varthamana Swami.', bio_ta: 'வர்த்தமான ஸ்வாமியின் பிதாமஹர்.', bio_hi: 'वर्तमान स्वामी के पूज्य पितामह।' },
-  { gen: 31, eraGroup: 'era4', name_en: 'Appan Ramanujacharya', name_iast: 'Appan Rāmānujācārya', name_ta: 'அப்பன் ராமானுஜாசாரியர்', name_hi: 'अप्पन रामानुजाचार्य', era_or_star: 'Margazhi Moolam • Avatharam: Thiruvallikeni', sthalam: 'Sriperumbudur', bio_en: 'Born at Kairavini (Thiruvallikeni) in Yuva Varusham; Ubhaya Vedanta scholar and father of the present Swami.', bio_ta: 'திருவல்லிக்கேணியில் அவதரித்த உபய வேதாந்த வித்வான்; வர்த்தமான ஸ்வாமியின் திருத்தகப்பனார்.', bio_hi: 'तिरुवल्लिकेणी में अवतरित उभय वेदांत विद्वान; वर्तमान स्वामी के पिता।' },
-  { gen: 32, eraGroup: 'era4', name_en: 'Sri U.Ve. Sriperumbudur Kovil Kandadai Appan Pranatharthiharacharya Swami', name_iast: 'Śrī U.Ve. Śrīperumbūdūr Kōyil Kandādai Appan Praṇatārtiharācārya Svāmī', name_ta: 'ஸ்ரீ உ.வே. ஸ்ரீபெரும்பூதூர் கோயில் கந்தாடை அப்பன் ப்ரணதார்த்திஹராசார்ய ஸ்வாமி', name_hi: 'श्री उ.वे. श्रीपेरुम्बुदूर कोविल कंधाडै अप्पन प्रणतार्तिहराचार्य स्वामी', era_or_star: 'Margazhi Visakam (Viśākham) • Varthamana Swami', sthalam: 'Lakshmi Bhavanam, Sriperumbudur', bio_en: '32nd & Varthamana Acharya presiding at Lakshmi Bhavanam, 18 North Mada Street, Sriperumbudur, guiding shishyas in Samashrayanam and Nithya Thiruvaradhanam.', bio_ta: 'லக்ஷ்மி பவனம், 18 வடக்குமாட வீதி, ஸ்ரீபெரும்பூதூரில் எழுந்தருளியுள்ள தற்போதைய வர்த்தமான ஆசார்யர்.', bio_hi: 'लक्ष्मी भवनम, 18 उत्तर माड वीथी, श्रीपेरुम्बुदूर में विराजमान वर्तमान आचार्य।' }
+  { gen: 1, eraGroup: 'era1', name_en: 'Emperumanar (Sri Bhagavad Ramanujacharya)', name_iast: 'Emperumānār (Śrī Bhagavad Rāmānujācārya)', name_ta: 'எம்பெருமானார் (ஸ்ரீ பகவத் ராமாநுஜர்)', name_hi: 'एम्पेरुमानार (श्री भगवद् रामानुजाचार्य)', era_or_star: '1017–1137 CE • Chithirai Thiruvadirai (Tiruvādirai)', sthalam: 'Sriperumbudur & Srirangam', bio_en: 'Foundational Acharya of Vishishtadvaita Sri Vaishnavism who established the 74 Simhasanadhipathis and entrusted Srirangam temple kainkaryam to Sri Mudaliyaandan and Sri Kandadai Aandan.', bio_ta: 'விசிஷ்டாத்வைத ஸ்ரீவைஷ்ணவ தரிசனத்தை நிலைநாட்டி, 74 சிம்மாசனாதிபதிகளை நியமித்து ஸ்ரீரங்கம் கைங்கர்யத்தை ஸ்ரீ முதலியாண்டான் மற்றும் ஸ்ரீ கந்தாடையாண்டானிடம் ஒப்படைத்த எம்பெருமானார்.', bio_hi: 'विशिष्टाद्वैत श्रीवैष्णव दर्शन के प्रवर्तक आचार्य, जिन्होंने 74 सिंहासनाधिपतियों की स्थापना की और श्रीरंगम मंदिर कैङ्कर्य श्री मुदलियांडान एवं श्री कंधाडै आंडान को सौंपा।' },
+  { gen: 2, eraGroup: 'era1', name_en: 'Sri Mudaliyaandan (Sri Dasarathi Swami)', name_iast: 'Śrī Mudaliyāṇḍān (Śrī Dāśarathi Svāmī)', name_ta: 'ஸ்ரீ முதலியாண்டான் (ஸ்ரீ தாசரதி ஸ்வாமி)', name_hi: 'श्री मुदलियांडान (श्री दाशरथि स्वामी)', era_or_star: 'Chithirai Punarpoosam (Punarvasu) • Vadhula Gothram', sthalam: 'Pachai Varanam (Nazharpettai)', bio_en: 'Nephew and foremost disciple of Sri Bhagavad Ramanujacharya, revered as Yatiraja Paduka and Tridandam; progenitor of all Kandadai Acharya Purusha families.', bio_ta: 'எம்பெருமானாரின் மருமகனும் முதன்மை சீடருமான ஸ்ரீ முதலியாண்டான்; யதிராஜ பாதுகா எனப் போற்றப்படுபவர்.', bio_hi: 'श्री भगवद् रामानुजाचार्य के भांजे एवं प्रमुख शिष्य, जिन्हें यतिराज पादुका कहा जाता है।' },
+  { gen: 3, eraGroup: 'era1', name_en: 'Sri Kandadai Aandan Swami', name_iast: 'Śrī Kandādai Āṇḍān Svāmī', name_ta: 'ஸ்ரீ கந்தாடையாண்டான் ஸ்வாமி', name_hi: 'श्री कंधाडै आंडान स्वामी', era_or_star: 'Maasi Punarpoosam (Punarvasu)', sthalam: 'Srirangam', bio_en: 'Illustrious son of Sri Mudaliyaandan, appointed by Sri Bhagavad Ramanujacharya to oversee Srirangam ("Kovil") administration, earning the sacred title "Kovil Kandadai".', bio_ta: 'ஸ்ரீ முதலியாண்டானின் திருக்குமாரர்; ஸ்ரீரங்கம் திருக்கோயில் நிர்வாகப் பொறுப்பேற்றதால் கோவில் கந்தாடை எனப் பெயர் பெற்றவர்.', bio_hi: 'श्री मुदलियांडान के सुपुत्र, जिन्हें श्रीरंगम मंदिर प्रशासन का दायित्व प्राप्त होने पर "कोविल कंधाडै" की उपाधि मिली।' },
+  { gen: 4, eraGroup: 'era1', name_en: 'Sri Thunnupugazh Kandadai Thozhappar Swami', name_iast: 'Śrī Tunnupugaḻ Kandādai Tōḻappar Svāmī', name_ta: 'ஸ்ரீ துன்னுபுகழ் கந்தாடைத் தோழப்பர் ஸ்வாமி', name_hi: 'श्री तुन्नुपुगळ कंधाडै तोळप्पर स्वामी', era_or_star: 'Aadi Poorattathi (Pūraṭṭādi)', sthalam: 'Srirangam' },
+  { gen: 5, eraGroup: 'era1', name_en: 'Sri Eeyan Ramanujacharya Swami', name_iast: 'Śrī Īyan Rāmānujācārya Svāmī', name_ta: 'ஸ்ரீ ஈயான் ராமாநுஜாசாரியர் ஸ்வாமி', name_hi: 'श्री ईयान रामानुजाचार्य स्वामी', era_or_star: 'Purattasi Thiruvonam (Tiruvōṇam)', sthalam: 'Srirangam' },
+  { gen: 6, eraGroup: 'era1', name_en: 'Sri Thirukkopurathu Nayinar Swami', name_iast: 'Śrī Tirukkōpurattu Nāyinār Svāmī', name_ta: 'ஸ்ரீ திருக்கோபுரத்து நயினார் ஸ்வாமி', name_hi: 'श्री तिरुक्कोपुरत्तु नयिनार स्वामी', era_or_star: 'Maasi Kettai (Kēṭṭai)', sthalam: 'Srirangam' },
+  { gen: 7, eraGroup: 'era1', name_en: 'Sri Deivangal Perumal Swami', name_iast: 'Śrī Deyvaṅgaḷ Perumāḷ Svāmī', name_ta: 'ஸ்ரீ தெய்வங்கள் பெருமாள் ஸ்வாமி', name_hi: 'श्री दैवंगल पेरुमाळ स्वामी', era_or_star: 'Avani Thiruvonam (Tiruvōṇam)', sthalam: 'Srirangam' },
+  { gen: 8, eraGroup: 'era1', name_en: 'Sri Devaraja Thozhappar Swami', name_iast: 'Śrī Devarāja Tōḻappar Svāmī', name_ta: 'ஸ்ரீ தேவராஜ தோழப்பர் ஸ்வாமி', name_hi: 'श्री देवराज तोळप्पर स्वामी', era_or_star: 'Chithirai Hastham', sthalam: 'Srirangam', bio_en: 'Revered father of Sri Kovil Kandadai Annan Swami and Sri Kovil Kandadai Appan Swami.', bio_ta: 'ஸ்ரீ கோவில் கந்தாடை அண்ணன் மற்றும் ஸ்ரீ கோவில் கந்தாடை அப்பன் ஸ்வாமிகளின் திருத்தகப்பனார்.', bio_hi: 'श्री कोविल कंधाडै अण्णन एवं श्री कोविल कंधाडै अप्पन स्वामी के पूज्य पिता।' },
+  { gen: 9, eraGroup: 'era2', name_en: 'Sri Kovil Kandadai Annan Swami', name_iast: 'Śrī Kōyil Kandādai Aṇṇan (Śrī Varadanārāyaṇa Guru)', name_ta: 'ஸ்ரீ கோயில் கந்தாடை அண்ணன் ஸ்வாமி', name_hi: 'श्री कोविल कंधाडै अण्णन स्वामी', era_or_star: 'Purattasi Poorattathi (Pūraṭṭādi)', sthalam: 'Srirangam', bio_en: 'Elder brother of Sri Kovil Kandadai Appan Swami and foremost among the Ashtadiggajas of Sri Manavala Mamunigal.', bio_ta: 'ஸ்ரீ மணவாள மாமுனிகளின் அஷ்டதிக்கஜங்களில் முதன்மையானவர்.', bio_hi: 'श्री मणवाळ मामुनिगल के अष्टदिग्गजों में प्रमुख।' },
+  { gen: 10, eraGroup: 'era2', name_en: 'Sri Periya Kovil Kandadai Appan Swami (Sri Srinivasa Desikan)', name_iast: 'Śrī Periya Kōyil Kandādai Appan (Śrī Śrīnivāsa Deśikan)', name_ta: 'ஸ்ரீ பெரியகோயில் கந்தாடையப்பன் ஸ்வாமி', name_hi: 'श्री पेरिय कोविल कंधाडै अप्पन स्वामी', era_or_star: 'Purattasi Magam • Theertham: Karthigai Shukla Panchami', sthalam: 'Srirangam & Kanchipuram', bio_en: 'Cherished disciple of Sri Manavala Mamunigal, renowned for charama parva nishthai, author of Varavaramuni Vaibhava Vijayam, and founder of the Kanchipuram Appan Swami Thirumaligai.', bio_ta: 'ஸ்ரீ மணவாள மாமுனிகளின் அபிமான சிஷ்யர்; வரவரமுனி வைபவ விஜயம் இயற்றியவரும் காஞ்சிபுரம் அப்பன் ஸ்வாமி திருமாளிகையை நிறுவியவரும் ஆவார்.', bio_hi: 'श्री मणवाळ मामुनिगल के प्रिय शिष्य, वरवरमुनि वैभव विजयम के रचयिता एवं कांचीपुरम अप्पन स्वामी तिरुमालिगै के संस्थापक।' },
+  { gen: 11, eraGroup: 'era2', name_en: 'Sri Appu Iyengar Swami', name_iast: 'Śrī Appu Ayyaṅgār Svāmī', name_ta: 'ஸ்ரீ அப்புவய்யங்கார் ஸ்வாமி', name_hi: 'श्री अप्पु अय्यंगार स्वामी', era_or_star: 'Vaikasi Thiruvonam • Theertham: Margazhi Krishnashtami', sthalam: 'Kanchipuram' },
+  { gen: 12, eraGroup: 'era2', name_en: 'Sri Appuvinannan Varadacharya Swami', name_iast: 'Śrī Appuvinaṇṇan Varadācārya Svāmī', name_ta: 'ஸ்ரீ அப்பூவினண்ணன் வரதாசாரியர் ஸ்வாமி', name_hi: 'श्री अप्पूविनण्णन वरदाचार्य स्वामी', era_or_star: 'Chithirai Moolam • Theertham: Maasi Krishna Dwitiyai', sthalam: 'Kanchipuram' },
+  { gen: 13, eraGroup: 'era2', name_en: 'Sri Appuvinannan Venkatacharya Swami', name_iast: 'Śrī Appuvinaṇṇan Veṅkaṭācārya Svāmī', name_ta: 'ஸ்ரீ அப்பூவினண்ணன் வேங்கடாசாரியர் ஸ்வாமி', name_hi: 'श्री अप्पूविनण्णन वेंकटाचार्य स्वामी', era_or_star: 'Chithirai Visakam (Viśākham)', sthalam: 'Kanchipuram' },
+  { gen: 14, eraGroup: 'era2', name_en: 'Sri Shariraka Darpanam Annan Varadacharya Swami', name_iast: 'Śrī Śārīraka Darpaṇam Aṇṇan Varadācārya Svāmī', name_ta: 'ஸ்ரீ சாரீரக தர்ப்பணம் அண்ணன் வரதாசாரியர் ஸ்வாமி', name_hi: 'श्री शारीरक दर्पणम अण्णन वरदाचार्य स्वामी', era_or_star: 'Aani Swathi', sthalam: 'Kanchipuram', bio_en: 'Celebrated Vedantic preceptor and expounder of Shariraka Darpanam.', bio_ta: 'சாரீரக தர்ப்பணம் அருளிய வேதாந்த ஆசார்யர்.', bio_hi: 'शारीरक दर्पणम के प्रसिद्ध वेदांत आचार्य।' },
+  { gen: 15, eraGroup: 'era3', name_en: 'Sri Pranatharthiharacharya Swami', name_iast: 'Śrī Praṇatārtiharācārya Svāmī', name_ta: 'ஸ்ரீ பிரணதார்த்தி ஹராசாரியர் ஸ்வாமி', name_hi: 'श्री प्रणतार्तिहराचार्य स्वामी', era_or_star: '15th Acharya', sthalam: 'Kanchipuram' },
+  { gen: 16, eraGroup: 'era3', name_en: 'Sri Venkatacharya Swami', name_iast: 'Śrī Veṅkaṭācārya Svāmī', name_ta: 'ஸ்ரீ வேங்கடாசாரியர் ஸ்வாமி', name_hi: 'श्री वेंकटाचार्य स्वामी', era_or_star: '16th Acharya', sthalam: 'Kanchipuram' },
+  { gen: 17, eraGroup: 'era3', name_en: 'Sri Apurna Appangar Venkatacharya Swami', name_iast: 'Śrī Apūrṇa Appaṅgār Veṅkaṭācārya Svāmī', name_ta: 'ஸ்ரீ அப்பூர்ண அப்பங்கார் வேங்கடாசாரியர் ஸ்வாமி', name_hi: 'श्री अपूर्ण अप्पंगार वेंकटाचार्य स्वामी', era_or_star: 'Aani Anusham (Anuṣam)', sthalam: 'Kanchipuram' },
+  { gen: 18, eraGroup: 'era3', name_en: 'Sri Apurna Appangar Varadacharya Swami', name_iast: 'Śrī Apūrṇa Appaṅgār Varadācārya Svāmī', name_ta: 'ஸ்ரீ அப்பூர்ண அப்பங்கார் வரதாசாரியர் ஸ்வாமி', name_hi: 'श्री अपूर्ण अप्पंगार वरदाचार्य स्वामी', era_or_star: '18th Acharya', sthalam: 'Kanchipuram' },
+  { gen: 19, eraGroup: 'era3', name_en: 'Sri Pranatharthiharacharya Swami', name_iast: 'Śrī Praṇatārtiharācārya Svāmī', name_ta: 'ஸ்ரீ பிரணதார்த்தி ஹராசாரியர் ஸ்வாமி', name_hi: 'श्री प्रणतार्तिहराचार्य स्वामी', era_or_star: 'Maasi Swathi', sthalam: 'Kanchipuram' },
+  { gen: 20, eraGroup: 'era3', name_en: 'Sri Varadacharya Swami', name_iast: 'Śrī Varadācārya Svāmī', name_ta: 'ஸ்ரீ வரதாசாரியர் ஸ்வாமி', name_hi: 'श्री वरदाचार्य स्वामी', era_or_star: '20th Acharya', sthalam: 'Kanchipuram' },
+  { gen: 21, eraGroup: 'era3', name_en: 'Sri Venkatacharya Swami', name_iast: 'Śrī Veṅkaṭācārya Svāmī', name_ta: 'ஸ்ரீ வேங்கடாசாரியர் ஸ்வாமி', name_hi: 'श्री वेंकटाचार्य स्वामी', era_or_star: '21st Acharya', sthalam: 'Kanchipuram' },
+  { gen: 22, eraGroup: 'era3', name_en: 'Sri Varadacharya Swami', name_iast: 'Śrī Varadācārya Svāmī', name_ta: 'ஸ்ரீ வரதாசாரியர் ஸ்வாமி', name_hi: 'श्री वरदाचार्य स्वामी', era_or_star: '22nd Acharya', sthalam: 'Kanchipuram' },
+  { gen: 23, eraGroup: 'era3', name_en: 'Sri Pranatharthiharacharya Swami', name_iast: 'Śrī Praṇatārtiharācārya Svāmī', name_ta: 'ஸ்ரீ பிரணதார்த்தி ஹராசாரியர் ஸ்வாமி', name_hi: 'श्री प्रणतार्तिहराचार्य स्वामी', era_or_star: '23rd Acharya', sthalam: 'Kanchipuram' },
+  { gen: 24, eraGroup: 'era3', name_en: 'Sri Periyappan Venkatacharya Swami', name_iast: 'Śrī Periyappan Veṅkaṭācārya Svāmī', name_ta: 'ஸ்ரீ பெரியப்பன் வேங்கடாசாரியர் ஸ்வாமி', name_hi: 'श्री पेरियप्पन वेंकटाचार्य स्वामी', era_or_star: 'Chithirai Karthigai', sthalam: 'Kanchipuram' },
+  { gen: 25, eraGroup: 'era3', name_en: 'Sri Periyapurna Appangar Varadacharya Swami', name_iast: 'Śrī Periyapūrṇa Appaṅgār Varadācārya Svāmī', name_ta: 'ஸ்ரீ பெரியப்பூர்ண அப்பங்கார் வரதாசாரியர் ஸ்வாமி', name_hi: 'श्री पेरियप्पूर्ण अप्पंगार वरदाचार्य स्वामी', era_or_star: 'Aadi Visakam (Viśākham)', sthalam: 'Kanchipuram' },
+  { gen: 26, eraGroup: 'era3', name_en: 'Sri Venkatacharya Swami', name_iast: 'Śrī Veṅkaṭācārya Svāmī', name_ta: 'ஸ்ரீ வேங்கடாசாரியர் ஸ்வாமி', name_hi: 'श्री वेंकटाचार्य स्वामी', era_or_star: '26th Acharya', sthalam: 'Kanchipuram' },
+  { gen: 27, eraGroup: 'era4', name_en: 'Sri Pranatharthiharacharya Swami', name_iast: 'Śrī Praṇatārtiharācārya Svāmī', name_ta: 'ஸ்ரீ பிரணதார்த்தி ஹராசாரியர் ஸ்வாமி', name_hi: 'श्री प्रणतार्तिहराचार्य स्वामी', era_or_star: 'Panguni Magam', sthalam: 'Sriperumbudur' },
+  { gen: 28, eraGroup: 'era4', name_en: 'Sri Periyaswami Venkatacharya Swami', name_iast: 'Śrī Periyasvāmi Veṅkaṭācārya Svāmī', name_ta: 'ஸ்ரீ பெரியஸ்வாமி வேங்கடாசாரியர் ஸ்வாமி', name_hi: 'श्री पेरियस्वामी वेंकटाचार्य स्वामी', era_or_star: 'Aani Rohini', sthalam: 'Sriperumbudur' },
+  { gen: 29, eraGroup: 'era4', name_en: 'Sri Pranatharthiharacharya Swami', name_iast: 'Śrī Praṇatārtiharācārya Svāmī', name_ta: 'ஸ்ரீ பிரணதார்த்தி ஹராசாரியர் ஸ்வாமி', name_hi: 'श्री प्रणतार्तिहराचार्य स्वामी', era_or_star: 'Avani Uthirattathi (Uttiraṭṭādi) • Theertham: Margazhi Shukla Prathamai', sthalam: 'Sriperumbudur' },
+  { gen: 30, eraGroup: 'era4', name_en: 'Sri U.Ve. Varadacharya Swami', name_iast: 'Śrī U.Ve. Varadācārya Svāmī', name_ta: 'ஸ்ரீ உ.வே. வரதாசாரியர் ஸ்வாமி', name_hi: 'श्री उ.वे. वरदाचार्य स्वामी', era_or_star: 'Maasi Moolam • Theertham: Purattasi Shukla Dashami', sthalam: 'Sriperumbudur', bio_en: 'Revered grandfather of the Varthamana Acharya.', bio_ta: 'வர்த்தமான ஸ்வாமியின் பிதாமஹர்.', bio_hi: 'वर्तमान स्वामी के पूज्य पितामह।' },
+  { gen: 31, eraGroup: 'era4', name_en: 'Sri U.Ve. Appan Ramanujacharya Swami', name_iast: 'Śrī U.Ve. Appan Rāmānujācārya Svāmī', name_ta: 'ஸ்ரீ உ.வே. அப்பன் ராமானுஜாசாரியர் ஸ்வாமி', name_hi: 'श्री उ.वे. अप्पन रामानुजाचार्य स्वामी', era_or_star: 'Margazhi Moolam • Avatharam: Thiruvallikeni', sthalam: 'Sriperumbudur', bio_en: 'Born at Kairavini (Thiruvallikeni) in Yuva Varusham; Ubhaya Vedanta scholar and revered father of the Varthamana Acharya.', bio_ta: 'திருவல்லிக்கேணியில் அவதரித்த உபய வேதாந்த வித்வான்; வர்த்தமான ஸ்வாமியின் திருத்தகப்பனார்.', bio_hi: 'तिरुवल्लिकेणी में अवतरित उभय वेदांत विद्वान; वर्तमान स्वामी के पूज्य पिता।' },
+  { gen: 32, eraGroup: 'era4', name_en: 'Sri U.Ve. Sriperumbudur Kovil Kandadai Appan Pranatharthiharacharya Swami', name_iast: 'Śrī U.Ve. Śrīperumbūdūr Kōyil Kandādai Appan Praṇatārtiharācārya Svāmī', name_ta: 'ஸ்ரீ உ.வே. ஸ்ரீபெரும்பூதூர் கோயில் கந்தாடை அப்பன் ப்ரணதார்த்திஹராசார்ய ஸ்வாமி', name_hi: 'श्री उ.वे. श्रीपेरुम्बुदूर कोविल कंधाडै अप्पन प्रणतार्तिहराचार्य स्वामी', era_or_star: 'Margazhi Visakam (Viśākham) • Varthamana Acharya', sthalam: 'Lakshmi Bhavanam, Sriperumbudur', bio_en: '32nd & Varthamana Acharya presiding at Lakshmi Bhavanam, 18 North Mada Street, Sriperumbudur, guiding shishyas in Samashrayanam and Nithya Thiruvaradhanam.', bio_ta: 'லக்ஷ்மி பவனம், 18 வடக்குமாட வீதி, ஸ்ரீபெரும்பூதூரில் எழுந்தருளியுள்ள தற்போதைய வர்த்தமான ஆசார்யர்.', bio_hi: 'लक्ष्मी भवनम, 18 उत्तर माड वीथी, श्रीपेरुम्बुदूर में विराजमान वर्तमान आचार्य।' }
 ];
 
 let cache = { events: [], thaniyans: DEFAULT_THANIYANS, lineage: DEFAULT_LINEAGE, content: [] };
@@ -590,23 +692,23 @@ const SACRED_VERSES = [
   {
     sanskrit: 'वरदगुरु चरणं वरवरमुनिवर्य घनकृपा पात्रम् । प्रवरगुण रत्न जलधिं प्रणमामि श्रीनिवास गुरुवर्यम् ॥',
     tamil: 'வரதகுரு சரணம் வரவரமுநிவர்ய கநக்ருபா பாத்ரம் | ப்ரவரகுண ரத்ந ஜலதிம் ப்ரணமாமி ஸ்ரீநிவாஸ குருவர்யம் ||',
-    meaning_en: 'Thaniyan of Sri Kovil Kandadai Appan (Srinivasa Guru), recipient of Sri Manavala Mamunigal’s grace.',
-    meaning_ta: 'ஸ்ரீ மணவாள மாமுனிகளின் கிருபைக்குப் பாத்திரமான கோவில் கந்தாடை அப்பன் தனியன்.',
-    meaning_hi: 'श्री मणवाळ मामुनिगल की कृपा के पात्र कोविल कंधाडै अप्पन स्वामी का तनियन।'
+    meaning_en: 'Thaniyan of Sri Kovil Kandadai Appan Swami (Sri Srinivasa Guru), recipient of Sri Manavala Mamunigal’s grace.',
+    meaning_ta: 'ஸ்ரீ மணவாள மாமுனிகளின் கிருபைக்குப் பாத்திரமான ஸ்ரீ கோவில் கந்தாடை அப்பன் ஸ்வாமியின் தனியன்.',
+    meaning_hi: 'श्री मणवाळ मामुनिगल की कृपा के पात्र श्री कोविल कंधाडै अप्पन स्वामी का तनियन।'
   },
   {
     sanskrit: 'वाधूलान्वय वार्धीन्दुं रामानुजगुरोः सुतम् । तत्प्राप्तोभयवेदान्तं प्रणतार्ति हरं भजे ॥',
     tamil: 'வாதூலான்வய வார்தீந்தும் ராமானுஜகுரோ: ஸுதம் | தத்ப்ராப் தோபயவேதாந்தம் ப்ரணதார்த்தி ஹரம் பஜே ||',
-    meaning_en: 'Thaniyan of Varthamana Swami Sri U.Ve. Pranatharthiharacharya Swami.',
+    meaning_en: 'Thaniyan of Varthamana Acharya Sri U.Ve. Pranatharthiharacharya Swami.',
     meaning_ta: 'வர்த்தமான ஸ்வாமி ஸ்ரீ உ.வே. ப்ரணதார்த்திஹராசார்ய ஸ்வாமி தனியன்.',
     meaning_hi: 'वर्तमान स्वामी श्री उ.वे. प्रणतार्तिहराचार्य स्वामी का तनियन।'
   },
   {
     sanskrit: 'पार्श्वतः पाणिपद्माभ्यां परिगृह्य भवत्प्रियौ । विन्यस्यन्तं शनैरङ्घ्री मृदुलौ मेदिनीतले ॥',
     tamil: 'பார்ச்வத: பாணிபத்மாப்யாம் பரிக்ருஹ்ய பவத்ப்ரியௌ | விந்யஸ்யந்தம் சநைர் அங்க்ரீ ம்ருதுலௌ மேதிநீதலே ||',
-    meaning_en: 'From Varavaramuni Dinacharyai — Kovil Kandadai Appan gently guiding Sri Manavala Mamunigal’s lotus feet.',
-    meaning_ta: 'வரவரமுனி தினசர்யை — ஸ்ரீ மணவாள மாமுனிகளின் திருவடிகளை கோவில் கந்தாடை அப்பன் தாங்கி நடத்திச் செல்லும் வைபவம்.',
-    meaning_hi: 'वरवरमुनि दिनचर्या — श्री मणवाळ मामुनिगल के चरणकमलों को संभालते हुए कोविल कंधाडै अप्पन।'
+    meaning_en: 'From Varavaramuni Dinacharyai — Sri Kovil Kandadai Appan Swami gently guiding Sri Manavala Mamunigal’s lotus feet.',
+    meaning_ta: 'வரவரமுனி தினசர்யை — ஸ்ரீ மணவாள மாமுனிகளின் திருவடிகளை ஸ்ரீ கோவில் கந்தாடை அப்பன் ஸ்வாமி தாங்கி நடத்திச் செல்லும் வைபவம்.',
+    meaning_hi: 'वरवरमुनि दिनचर्या — श्री मणवाळ मामुनिगल के चरणकमलों को संभालते हुए श्री कोविल कंधाडै अप्पन स्वामी।'
   }
 ];
 
@@ -639,7 +741,7 @@ const I18N = {
     btnMoreEvents: 'View All →',
     homeThaniyanTitle: 'Samashrayana & Acharya Thaniyans',
     btnMoreThaniyans: 'All Thaniyans →',
-    homeVaibhavamTitle: 'Thirumaligai Heritage & Varthamana Swami',
+    homeVaibhavamTitle: 'Thirumaligai Heritage & Varthamana Acharya',
     btnMoreVaibhavam: 'Read Full History →',
     verseTag: 'Nithya Anusandhanam',
     nextVerse: 'Next ↻',
@@ -655,9 +757,9 @@ const I18N = {
     pillPurva: 'Purvacharyas',
     lineageKicker: 'Sri Vadhula Gothra Acharya Parampara',
     fullLineageTitle: 'Thirumudi Vargam (32 Generations)',
-    fullLineageSub: 'The spiritual and hereditary Acharya succession descending from Bhagavad Ramanuja and Mudaliandan (Yatiraja Paduka), through Periya Kovil Kandadai Appan, down to the Varthamana Acharya.',
+    fullLineageSub: 'The spiritual and hereditary Acharya succession descending from Emperumanar (Sri Bhagavad Ramanujacharya) and Sri Mudaliyaandan (Yatiraja Paduka), through Sri Periya Kovil Kandadai Appan Swami, down to the Varthamana Acharya.',
     searchPlaceholder: 'Search Acharya or Nakshatram...',
-    fullVaibhavamTitle: 'Kovil Kandadai Appan & Thirumaligai Vaibhavam',
+    fullVaibhavamTitle: 'Sri Kovil Kandadai Appan Swami & Thirumaligai Vaibhavam',
     fullVaibhavamSub: 'Historical Chronicles, Sacred Deities & Sampradaya Traditions',
     backHome: '← Back to Home',
     noEvents: 'No upcoming sancharam announcements posted yet.',
@@ -712,9 +814,9 @@ const I18N = {
     pillPurva: 'பூர்வாசார்யர்கள்',
     lineageKicker: 'ஸ்ரீ வாதூல கோத்ர ஆசார்ய பரம்பரை',
     fullLineageTitle: 'திருமுடிவர்க்கம் (32 தலைமுறைகள்)',
-    fullLineageSub: 'பகவத் ராமாநுஜர் மற்றும் முதலியாண்டான் தொடங்கி, பெரிய கோவில் கந்தாடை அப்பன் வழியாக வர்த்தமான ஆசார்யர் வரை தொடரும் குரு பரம்பரை.',
+    fullLineageSub: 'எம்பெருமானார் (ஸ்ரீ பகவத் ராமாநுஜர்) மற்றும் ஸ்ரீ முதலியாண்டான் தொடங்கி, ஸ்ரீ பெரிய கோவில் கந்தாடை அப்பன் ஸ்வாமி வழியாக வர்த்தமான ஆசார்யர் வரை தொடரும் குரு பரம்பரை.',
     searchPlaceholder: 'ஆசார்யர் அல்லது நட்சத்திரம் தேடுக...',
-    fullVaibhavamTitle: 'கோவில் கந்தாடை அப்பன் & திருமாளிகை வைபவம்',
+    fullVaibhavamTitle: 'ஸ்ரீ கோவில் கந்தாடை அப்பன் ஸ்வாமி & திருமாளிகை வைபவம்',
     fullVaibhavamSub: 'வரலாற்றுச் சிறப்புகள், திருவாராதன மூர்த்திகள் & ஸம்ப்ரதாயம்',
     backHome: '← முகப்புக்குத் திரும்பு',
     noEvents: 'தற்போது புதிய சஞ்சார அறிவிப்புகள் எதுவும் பதிவிடப்படவில்லை.',
@@ -769,9 +871,9 @@ const I18N = {
     pillPurva: 'पूर्वाचार्य',
     lineageKicker: 'श्री वाधूल गोत्र आचार्य परंपरा',
     fullLineageTitle: 'तिरुमुडिवर्गम (32 पीढ़ियां)',
-    fullLineageSub: 'भगवद् रामानुजाचार्य एवं मुदलियांडान (यतिराज पादुका) से आरंभ होकर पेरिय कोविल कंधाडै अप्पन से वर्तमान आचार्य तक की गुरु परंपरा।',
+    fullLineageSub: 'एम्पेरुमानार (श्री भगवद् रामानुजाचार्य) एवं श्री मुदलियांडान (यतिराज पादुका) से आरंभ होकर श्री पेरिय कोविल कंधाडै अप्पन स्वामी से वर्तमान आचार्य तक की गुरु परंपरा।',
     searchPlaceholder: 'आचार्य या नक्षत्र खोजें...',
-    fullVaibhavamTitle: 'कोविल कंधाडै अप्पन एवं तिरुमालिगै वैभव',
+    fullVaibhavamTitle: 'श्री कोविल कंधाडै अप्पन स्वामी एवं तिरुमालिगै वैभव',
     fullVaibhavamSub: 'ऐतिहासिक विवरण, तिरुवाराधन पेरुमाळ एवं संप्रदाय परंपरा',
     backHome: '← मुख्य पृष्ठ',
     noEvents: 'अभी कोई नई संचारम सूचना उपलब्ध नहीं है।',
@@ -884,7 +986,7 @@ function setLang(newLang, opts = {}) {
   if (langSearchInput) langSearchInput.placeholder = t.langSearchPlaceholder;
 
   updateOtherLangButtonUI();
-  renderPanchangam();
+  renderPanchangam(false);
   renderVerse();
   renderAll();
 }
@@ -1012,22 +1114,22 @@ function renderFullLineageTree() {
     {
       id: 'era1',
       badge: lang === 'ta' ? 'தலைமுறைகள் 01 – 08' : lang === 'hi' ? 'पीढ़ी 01 – 08' : 'Generations 01 – 08',
-      title: lang === 'ta' ? 'எம்பெருமானார் & முதலியாண்டான் காலம் (ஸ்ரீரங்கம்)' : lang === 'hi' ? 'भगवद् रामानुज एवं मुदलियांडान काल (श्रीरंगम)' : 'Bhagavad Ramanuja & Mudaliandan Era (Srirangam)',
+      title: lang === 'ta' ? 'எம்பெருமானார் & ஸ்ரீ முதலியாண்டான் காலம் (ஸ்ரீரங்கம்)' : lang === 'hi' ? 'श्री भगवद् रामानुजाचार्य एवं श्री मुदलियांडान काल (श्रीरंगम)' : 'Emperumanar & Sri Mudaliyaandan Era (Srirangam)',
       desc: lang === 'ta'
-        ? 'பகவத் ராமாநுஜரின் திருவடி சம்பந்தம் பெற்ற முதலியாண்டான் (வாதூல கோத்ரம்) மற்றும் ஸ்ரீரங்கம் திருக்கோயில் நிர்வாகப் பொறுப்பேற்ற கந்தாடை ஆண்டான் பரம்பரை.'
+        ? 'ஸ்ரீ பகவத் ராமாநுஜரின் திருவடி சம்பந்தம் பெற்ற ஸ்ரீ முதலியாண்டான் (வாதூல கோத்ரம்) மற்றும் ஸ்ரீரங்கம் திருக்கோயில் நிர்வாகப் பொறுப்பேற்ற ஸ்ரீ கந்தாடையாண்டான் பரம்பரை.'
         : lang === 'hi'
-          ? 'भगवद् रामानुज से संबंधित मुदलियांडान (वाधूल गोत्र) एवं श्रीरंगम मंदिर प्रशासन संभालने वाले कंधाडै आंडान की परंपरा।'
-          : 'Foundational Vadhula Gothra lineage descending from Mudaliandan (Yatiraja Paduka) and Kandadai Andan in Srirangam.'
+          ? 'श्री भगवद् रामानुजाचार्य से संबंधित श्री मुदलियांडान (वाधूल गोत्र) एवं श्रीरंगम मंदिर प्रशासन संभालने वाले श्री कंधाडै आंडान की परंपरा।'
+          : 'Foundational Vadhula Gothra lineage descending from Sri Mudaliyaandan (Yatiraja Paduka) and Sri Kandadai Aandan Swami in Srirangam.'
     },
     {
       id: 'era2',
       badge: lang === 'ta' ? 'தலைமுறைகள் 09 – 14' : lang === 'hi' ? 'पीढ़ी 09 – 14' : 'Generations 09 – 14',
-      title: lang === 'ta' ? 'மணவாள மாமுனிகள் & பெரிய கோயில் கந்தாடையப்பன் காலம்' : lang === 'hi' ? 'श्री मणवाळ मामुनिगल एवं कोविल कंधाडै अप्पन काल' : 'Sri Manavala Mamunigal & Ashtadiggaja Era (Kanchipuram)',
+      title: lang === 'ta' ? 'ஸ்ரீ மணவாள மாமுனிகள் & ஸ்ரீ பெரிய கோயில் கந்தாடையப்பன் காலம்' : lang === 'hi' ? 'श्री मणवाळ मामुनिगल एवं श्री कोविल कंधाडै अप्पन स्वामी काल' : 'Sri Manavala Mamunigal & Ashtadiggaja Era (Kanchipuram)',
       desc: lang === 'ta'
-        ? 'ஸ்ரீ மணவாள மாமுனிகளின் அஷ்டதிக்கஜங்களான கோவில் கந்தாடை அண்ணன் மற்றும் பெரிய கோவில் கந்தாடை அப்பன் (புரட்டாசி மகம்) காஞ்சிபுரத்தில் திருமாளிகை நிறுவிய காலம்.'
+        ? 'ஸ்ரீ மணவாள மாமுனிகளின் அஷ்டதிக்கஜங்களான ஸ்ரீ கோவில் கந்தாடை அண்ணன் மற்றும் ஸ்ரீ பெரிய கோவில் கந்தாடை அப்பன் ஸ்வாமி (புரட்டாசி மகம்) காஞ்சிபுரத்தில் திருமாளிகை நிறுவிய காலம்.'
         : lang === 'hi'
-          ? 'श्री मणवाळ मामुनिगल के अष्टदिग्गज कोविल कंधाडै अण्णन एवं पेरिय कोविल कंधाडै अप्पन द्वारा कांचीपुरम तिरुमालिगै की स्थापना।'
-          : 'Era of Kovil Kandadai Annan and Periya Kovil Kandadai Appan (Purattasi Magam), establishment of the Kanchipuram Thirumaligai, and Shariraka Darpanam scholarship.'
+          ? 'श्री मणवाळ मामुनिगल के अष्टदिग्गज श्री कोविल कंधाडै अण्णन एवं श्री पेरिय कोविल कंधाडै अप्पन स्वामी द्वारा कांचीपुरम तिरुमालिगै की स्थापना।'
+          : 'Era of Sri Kovil Kandadai Annan Swami and Sri Periya Kovil Kandadai Appan Swami (Purattasi Magam), establishment of the Kanchipuram Thirumaligai, and Sri Shariraka Darpanam Annan Varadacharya Swami.'
     },
     {
       id: 'era3',
@@ -1047,7 +1149,7 @@ function renderFullLineageTree() {
         ? 'ஸ்ரீபெரும்பூதூர் லக்ஷ்மி பவனத்தில் எழுந்தருளியுள்ள ஆசார்யர்கள் மற்றும் தற்போதைய வர்த்தமான ஸ்வாமி ஸ்ரீ உ.வே. ப்ரணதார்த்திஹராசார்ய ஸ்வாமி.'
         : lang === 'hi'
           ? 'श्रीपेरुम्बुदूर लक्ष्मी भवनम में विराजमान आचार्य एवं वर्तमान स्वामी श्री उ.वे. प्रणतार्तिहराचार्य स्वामी।'
-          : 'Modern Acharya lineage centered at Lakshmi Bhavanam, 18 North Mada Street, Sriperumbudur, down to Varthamana Swami Sri U.Ve. Pranatharthiharacharya Swami.'
+          : 'Modern Acharya lineage centered at Lakshmi Bhavanam, 18 North Mada Street, Sriperumbudur, down to Varthamana Acharya Sri U.Ve. Pranatharthiharacharya Swami.'
     }
   ];
 
@@ -1115,10 +1217,10 @@ function renderVaibhavam(customText) {
         <p><strong>Varthamana Acharya:</strong> Sri U.Ve. Sriperumbudur Kovil Kandadai Appan Pranatharthiharacharya Swami (Margazhi Visakam).</p>
         <p class="mt-2"><strong>Thirumaligai Seats:</strong> Lakshmi Bhavanam, 18 North Mada Street, Sriperumbudur &amp; Appan Swami Thirumaligai, Kanchipuram.</p>`,
       cards: [
-        { k: 'Foundational Acharya', h: 'Sri Kovil Kandadai Appan (Srinivasa Guru)', bg: 'bg-[#EEF2FF]/70 border-[#C7D2FE]', kc: 'text-[#4338CA]', hc: 'text-[#312E81]', p: 'Born in Srirangam in the Vadhula Gothra lineage of Mudaliandan as the younger brother of Kovil Kandadai Annan, Sri Kovil Kandadai Appan (<strong>Purattasi Magam</strong>) was cherished by <strong>Sri Manavala Mamunigal</strong> for his exemplary <em>charama parva nishthai</em> and composed <em>Varavaramuni Vaibhava Vijayam</em>.' },
-        { k: 'Thiruvaradhana Perumal', h: 'Sri Kalyana Ramar & Nithya Thiruvaradhanam', bg: 'bg-[#FFFBEB]/80 border-[#FDE68A]', kc: 'text-[#B45309]', hc: 'text-[#78350F]', p: 'At the Kanchipuram Appan Swami Thirumaligai, the <em>Thiruvaradhana</em> deities originally worshipped by Swami Erumbiyappa—<strong>Sri Kalyana Ramar</strong> with Thayar, Sri Lakshmanan, and Sri Thiruvadi—are worshipped daily, with <em>Thirukalyanam</em> celebrated every Purattasi Magam.' },
+        { k: 'Foundational Acharya', h: 'Sri Kovil Kandadai Appan Swami (Sri Srinivasa Desikan)', bg: 'bg-[#EEF2FF]/70 border-[#C7D2FE]', kc: 'text-[#4338CA]', hc: 'text-[#312E81]', p: 'Born in Srirangam in the Vadhula Gothra lineage of Sri Mudaliyaandan as the younger brother of Sri Kovil Kandadai Annan Swami, <strong>Sri Kovil Kandadai Appan Swami</strong> (<strong>Purattasi Magam</strong>) was cherished by <strong>Sri Manavala Mamunigal</strong> for his exemplary <em>charama parva nishthai</em> and composed <em>Varavaramuni Vaibhava Vijayam</em>.' },
+        { k: 'Thiruvaradhana Perumal', h: 'Sri Kalyana Ramar & Nithya Thiruvaradhanam', bg: 'bg-[#FFFBEB]/80 border-[#FDE68A]', kc: 'text-[#B45309]', hc: 'text-[#78350F]', p: 'At the Kanchipuram Appan Swami Thirumaligai, the <em>Thiruvaradhana</em> deities originally worshipped by Sri Erumbiyappa Swami—<strong>Sri Kalyana Ramar</strong> with Thayar, Sri Lakshmanan, and Sri Thiruvadi—are worshipped daily, with <em>Thirukalyanam</em> celebrated every Purattasi Magam.' },
         { k: 'Present Acharya & Seat', h: 'Sriperumbudur Thirumaligai (Lakshmi Bhavanam)', bg: 'bg-[#F0FDFA]/80 border-[#99F6E4]', kc: 'text-[#0F766E]', hc: 'text-[#115E59]', p: 'Presided over by the 32nd Acharya in the Thirumudi Vargam, <strong>Sri U.Ve. Sriperumbudur Kovil Kandadai Appan Pranatharthiharacharya Swami</strong> (Margazhi Visakam), at <strong>Lakshmi Bhavanam, 18 North Mada Street, Sriperumbudur</strong>.' },
-        { k: 'Sampradaya Observances', h: 'Key Annual Thirunakshatrams', bg: 'bg-[#FFF1F2]/70 border-[#FECDD3]', kc: 'text-[#BE123C]', hc: 'text-[#881337]', p: '• <strong>Purattasi Magam:</strong> Periya Kovil Kandadai Appan<br/>• <strong>Aippasi Moolam:</strong> Sri Manavala Mamunigal<br/>• <strong>Margazhi Moolam:</strong> Sri Appan Ramanujacharya Swami<br/>• <strong>Margazhi Visakam:</strong> Varthamana Swami<br/>• <strong>Chithirai Punarpoosam &amp; Thiruvadirai:</strong> Mudaliandan &amp; Emperumanar' }
+        { k: 'Sampradaya Observances', h: 'Key Annual Thirunakshatrams', bg: 'bg-[#FFF1F2]/70 border-[#FECDD3]', kc: 'text-[#BE123C]', hc: 'text-[#881337]', p: '• <strong>Purattasi Magam:</strong> Sri Periya Kovil Kandadai Appan Swami<br/>• <strong>Aippasi Moolam:</strong> Sri Manavala Mamunigal<br/>• <strong>Margazhi Moolam:</strong> Sri U.Ve. Appan Ramanujacharya Swami<br/>• <strong>Margazhi Visakam:</strong> Varthamana Acharya<br/>• <strong>Chithirai Punarpoosam &amp; Thiruvadirai:</strong> Sri Mudaliyaandan &amp; Emperumanar' }
       ]
     },
     ta: {
@@ -1126,10 +1228,10 @@ function renderVaibhavam(customText) {
         <p><strong>வர்த்தமான ஸ்வாமி:</strong> ஸ்ரீ உ.வே. ஸ்ரீபெரும்பூதூர் கோயில் கந்தாடை அப்பன் ப்ரணதார்த்திஹராசார்ய ஸ்வாமி (திருநட்சத்திரம்: மார்கழி விசாகம்).</p>
         <p class="mt-2"><strong>திருமாளிகை இருப்பிடம்:</strong> லக்ஷ்மி பவனம், 18 வடக்குமாட வீதி, ஸ்ரீபெரும்பூதூர் &amp; காஞ்சிபுரம் அப்பன் ஸ்வாமி திருமாளிகை.</p>`,
       cards: [
-        { k: 'மூல ஆசார்யர்', h: 'ஸ்ரீ கோயில் கந்தாடை அப்பன் ஸ்வாமி', bg: 'bg-[#EEF2FF]/70 border-[#C7D2FE]', kc: 'text-[#4338CA]', hc: 'text-[#312E81]', p: 'முதலியாண்டான் திருவம்சத்தில் (வாதூல கோத்ரம்) ஸ்ரீரங்கத்தில் அவதரித்த <strong>கோயில் கந்தாடை அப்பன்</strong> (<strong>புரட்டாசி மகம்</strong>), ஸ்ரீ மணவாள மாமுனிகளின் அபிமான சிஷ்யராகவும், <em>வரவரமுனி வைபவ விஜயம்</em> அருளிய ஆசார்யராகவும் போற்றப்படுகிறார்.' },
-        { k: 'திருவாராதனப் பெருமாள்', h: 'ஸ்ரீ கல்யாண ராமர் & நித்ய திருவாராதனம்', bg: 'bg-[#FFFBEB]/80 border-[#FDE68A]', kc: 'text-[#B45309]', hc: 'text-[#78350F]', p: 'காஞ்சிபுரம் அப்பன் ஸ்வாமி திருமாளிகையில் எறும்பியப்பா ஆராதித்த <strong>ஸ்ரீ கல்யாண ராமர்</strong>, சீதா பிராட்டி, லக்ஷ்மணன் மற்றும் திருவடி ஆகிய திருவாராதன மூர்த்திகளுக்கு நித்ய ஆராதனையும், ஒவ்வொரு புரட்டாசி மகத்திலும் திருக்கல்யாண உற்சவமும் நடைபெறுகிறது.' },
+        { k: 'மூல ஆசார்யர்', h: 'ஸ்ரீ கோயில் கந்தாடை அப்பன் ஸ்வாமி', bg: 'bg-[#EEF2FF]/70 border-[#C7D2FE]', kc: 'text-[#4338CA]', hc: 'text-[#312E81]', p: 'ஸ்ரீ முதலியாண்டான் திருவம்சத்தில் (வாதூல கோத்ரம்) ஸ்ரீரங்கத்தில் அவதரித்த <strong>ஸ்ரீ கோயில் கந்தாடை அப்பன் ஸ்வாமி</strong> (<strong>புரட்டாசி மகம்</strong>), ஸ்ரீ மணவாள மாமுனிகளின் அபிமான சிஷ்யராகவும், <em>வரவரமுனி வைபவ விஜயம்</em> அருளிய ஆசார்யராகவும் போற்றப்படுகிறார்.' },
+        { k: 'திருவாராதனப் பெருமாள்', h: 'ஸ்ரீ கல்யாண ராமர் & நித்ய திருவாராதனம்', bg: 'bg-[#FFFBEB]/80 border-[#FDE68A]', kc: 'text-[#B45309]', hc: 'text-[#78350F]', p: 'காஞ்சிபுரம் அப்பன் ஸ்வாமி திருமாளிகையில் ஸ்ரீ எறும்பியப்பா ஸ்வாமி ஆராதித்த <strong>ஸ்ரீ கல்யாண ராமர்</strong>, சீதா பிராட்டி, லக்ஷ்மணன் மற்றும் திருவடி ஆகிய திருவாராதன மூர்த்திகளுக்கு நித்ய ஆராதனையும், ஒவ்வொரு புரட்டாசி மகத்திலும் திருக்கல்யாண உற்சவமும் நடைபெறுகிறது.' },
         { k: 'வர்த்தமான ஸ்வாமி & இருப்பிடம்', h: 'ஸ்ரீபெரும்பூதூர் திருமாளிகை (லக்ஷ்மி பவனம்)', bg: 'bg-[#F0FDFA]/80 border-[#99F6E4]', kc: 'text-[#0F766E]', hc: 'text-[#115E59]', p: 'திருமுடிவர்க்கத்தின் 32-வது ஆசார்யரான <strong>ஸ்ரீ உ.வே. ஸ்ரீபெரும்பூதூர் கோயில் கந்தாடை அப்பன் ப்ரணதார்த்திஹராசார்ய ஸ்வாமி</strong> (மார்கழி விசாகம்) <strong>லக்ஷ்மி பவனம், 18 வடக்குமாட வீதி, ஸ்ரீபெரும்பூதூரில்</strong> எழுந்தருளியுள்ளார்.' },
-        { k: 'முக்கிய திருநட்சத்திரங்கள்', h: 'வருடாந்திர திருநட்சத்திர உற்சவங்கள்', bg: 'bg-[#FFF1F2]/70 border-[#FECDD3]', kc: 'text-[#BE123C]', hc: 'text-[#881337]', p: '• <strong>புரட்டாசி மகம்:</strong> பெரிய கோயில் கந்தாடை அப்பன்<br/>• <strong>ஐப்பசி மூலம்:</strong> ஸ்ரீ மணவாள மாமுனிகள்<br/>• <strong>மார்கழி மூலம்:</strong> ஸ்ரீ அப்பன் ராமானுஜாசாரியர் ஸ்வாமி<br/>• <strong>மார்கழி விசாகம்:</strong> வர்த்தமான ஸ்வாமி<br/>• <strong>சித்திரை புனர்பூசம் &amp; திருவாதிரை:</strong> முதலியாண்டான் &amp; எம்பெருமானார்' }
+        { k: 'முக்கிய திருநட்சத்திரங்கள்', h: 'வருடாந்திர திருநட்சத்திர உற்சவங்கள்', bg: 'bg-[#FFF1F2]/70 border-[#FECDD3]', kc: 'text-[#BE123C]', hc: 'text-[#881337]', p: '• <strong>புரட்டாசி மகம்:</strong> ஸ்ரீ பெரிய கோயில் கந்தாடை அப்பன் ஸ்வாமி<br/>• <strong>ஐப்பசி மூலம்:</strong> ஸ்ரீ மணவாள மாமுனிகள்<br/>• <strong>மார்கழி மூலம்:</strong> ஸ்ரீ உ.வே. அப்பன் ராமானுஜாசாரியர் ஸ்வாமி<br/>• <strong>மார்கழி விசாகம்:</strong> வர்த்தமான ஸ்வாமி<br/>• <strong>சித்திரை புனர்பூசம் &amp; திருவாதிரை:</strong> ஸ்ரீ முதலியாண்டான் &amp; எம்பெருமானார்' }
       ]
     },
     hi: {
@@ -1137,10 +1239,10 @@ function renderVaibhavam(customText) {
         <p><strong>वर्तमान स्वामी:</strong> श्री उ.वे. श्रीपेरुम्बुदूर कोविल कंधाडै अप्पन प्रणतार्तिहराचार्य स्वामी (मार्गशीर्ष विशाखा)।</p>
         <p class="mt-2"><strong>तिरुमालिगै स्थान:</strong> लक्ष्मी भवनम, 18 उत्तर माड वीथी, श्रीपेरुम्बुदूर एवं कांचीपुरम।</p>`,
       cards: [
-        { k: 'मूल आचार्य', h: 'श्री कोविल कंधाडै अप्पन स्वामी', bg: 'bg-[#EEF2FF]/70 border-[#C7D2FE]', kc: 'text-[#4338CA]', hc: 'text-[#312E81]', p: 'मुदलियांडान की वाधूल गोत्र परंपरा में श्रीरंगम में अवतरित <strong>कोविल कंधाडै अप्पन</strong> (<strong>पुरट्टासि मघम</strong>) श्री मणवाळ मामुनिगल के प्रिय शिष्य तथा <em>वरवरमुनि वैभव विजयम</em> के रचयिता हैं।' },
-        { k: 'तिरुवाराधन पेरुमाळ', h: 'श्री कल्याण रामर एवं नित्य तिरुवाराधनम', bg: 'bg-[#FFFBEB]/80 border-[#FDE68A]', kc: 'text-[#B45309]', hc: 'text-[#78350F]', p: 'कांचीपुरम अप्पन स्वामी तिरुमालिगै में स्वामी एरुम्बियप्पा द्वारा आराधित <strong>श्री कल्याण रामर</strong>, सीता देवी, लक्ष्मण एवं हनुमान जी की नित्य पूजा होती है तथा प्रतिवर्ष पुरट्टासि मघम में तिरुकल्याण उत्सव मनाया जाता है।' },
+        { k: 'मूल आचार्य', h: 'श्री कोविल कंधाडै अप्पन स्वामी', bg: 'bg-[#EEF2FF]/70 border-[#C7D2FE]', kc: 'text-[#4338CA]', hc: 'text-[#312E81]', p: 'श्री मुदलियांडान की वाधूल गोत्र परंपरा में श्रीरंगम में अवतरित <strong>श्री कोविल कंधाडै अप्पन स्वामी</strong> (<strong>पुरट्टासि मघम</strong>) श्री मणवाळ मामुनिगल के प्रिय शिष्य तथा <em>वरवरमुनि वैभव विजयम</em> के रचयिता हैं।' },
+        { k: 'तिरुवाराधन पेरुमाळ', h: 'श्री कल्याण रामर एवं नित्य तिरुवाराधनम', bg: 'bg-[#FFFBEB]/80 border-[#FDE68A]', kc: 'text-[#B45309]', hc: 'text-[#78350F]', p: 'कांचीपुरम अप्पन स्वामी तिरुमालिगै में श्री एरुम्बियप्पा स्वामी द्वारा आराधित <strong>श्री कल्याण रामर</strong>, सीता देवी, लक्ष्मण एवं हनुमान जी की नित्य पूजा होती है तथा प्रतिवर्ष पुरट्टासि मघम में तिरुकल्याण उत्सव मनाया जाता है।' },
         { k: 'वर्तमान आचार्य एवं स्थान', h: 'श्रीपेरुम्बुदूर तिरुमालिगै (लक्ष्मी भवनम)', bg: 'bg-[#F0FDFA]/80 border-[#99F6E4]', kc: 'text-[#0F766E]', hc: 'text-[#115E59]', p: 'तिरुमुडिवर्गम के 32वें एवं वर्तमान आचार्य <strong>श्री उ.वे. श्रीपेरुम्बुदूर कोविल कंधाडै अप्पन प्रणतार्तिहराचार्य स्वामी</strong> (मार्गशीर्ष विशाखा) <strong>लक्ष्मी भवनम, 18 उत्तर माड वीथी, श्रीपेरुम्बुदूर</strong> में विराजमान हैं।' },
-        { k: 'प्रमुख तिरुनक्षत्र', h: 'वार्षिक आचार्य उत्सव', bg: 'bg-[#FFF1F2]/70 border-[#FECDD3]', kc: 'text-[#BE123C]', hc: 'text-[#881337]', p: '• <strong>पुरट्टासि मघम:</strong> पेरिय कोविल कंधाडै अप्पन<br/>• <strong>ऐप्पसि मूलम:</strong> श्री मणवाळ मामुनिगल<br/>• <strong>मार्गशीर्ष मूलम:</strong> श्री अप्पन रामानुजाचार्य स्वामी<br/>• <strong>मार्गशीर्ष विशाखा:</strong> वर्तमान स्वामी<br/>• <strong>चित्तिरै पुनर्वसु एवं आर्द्रा:</strong> मुदलियांडान एवं एम्पेरुमानार' }
+        { k: 'प्रमुख तिरुनक्षत्र', h: 'वार्षिक आचार्य उत्सव', bg: 'bg-[#FFF1F2]/70 border-[#FECDD3]', kc: 'text-[#BE123C]', hc: 'text-[#881337]', p: '• <strong>पुरट्टासि मघम:</strong> श्री पेरिय कोविल कंधाडै अप्पन स्वामी<br/>• <strong>ऐप्पसि मूलम:</strong> श्री मणवाळ मामुनिगल<br/>• <strong>मार्गशीर्ष मूलम:</strong> श्री उ.वे. अप्पन रामानुजाचार्य स्वामी<br/>• <strong>मार्गशीर्ष विशाखा:</strong> वर्तमान स्वामी<br/>• <strong>चित्तिरै पुनर्वसु एवं आर्द्रा:</strong> श्री मुदलियांडान एवं एम्पेरुमानार' }
       ]
     }
   };
@@ -1214,6 +1316,13 @@ function normalizeLineageRow(n, idx) {
 }
 
 async function initApp() {
+  try {
+    const savedTz = localStorage.getItem('preferredTz');
+    if (savedTz) selectedTz = resolveTimeZone(savedTz);
+  } catch {}
+  updateTzButtonUI();
+  renderTzMenu();
+
   const activeGoog = getGoogTransTarget();
   let preferred = 'en';
   try {
@@ -1238,17 +1347,24 @@ async function initApp() {
   renderLangMenu();
 
   if (!panchangTimer) {
-    panchangTimer = setInterval(renderPanchangam, 60000);
+    panchangTimer = setInterval(() => renderPanchangam(false), 60000);
   }
 
   document.addEventListener('click', (e) => {
-    const wrap = document.getElementById('lang-dropdown-wrap');
-    if (wrap && !wrap.contains(e.target)) {
+    const langWrap = document.getElementById('lang-dropdown-wrap');
+    if (langWrap && !langWrap.contains(e.target)) {
       toggleMoreLangs(false);
+    }
+    const tzWrap = document.getElementById('tz-dropdown-wrap');
+    if (tzWrap && !tzWrap.contains(e.target)) {
+      toggleTzMenu(false);
     }
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') toggleMoreLangs(false);
+    if (e.key === 'Escape') {
+      toggleMoreLangs(false);
+      toggleTzMenu(false);
+    }
   });
 
   const client = (typeof sb !== 'undefined' && sb) ? sb : window.sb;
@@ -1292,6 +1408,9 @@ window.toggleTranslate = toggleMoreLangs;
 window.renderLangMenu = renderLangMenu;
 window.selectExternalLanguage = selectExternalLanguage;
 window.resetExternalTranslation = resetExternalTranslation;
+window.toggleTzMenu = toggleTzMenu;
+window.renderTzMenu = renderTzMenu;
+window.selectTimeZone = selectTimeZone;
 window.setThaniyanCat = setThaniyanCat;
 window.filterThaniyans = setThaniyanCat;
 window.renderPanchangam = renderPanchangam;
