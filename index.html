@@ -7,8 +7,9 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23F59E0B'/%3E%3Cstop offset='100%25' stop-color='%239A3412'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36' fill='%23FFFBEB' font-family='serif'%3E%E0%A5%90%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Plus Jakarta Sans', 'Noto Serif Tamil', 'Noto Sans Devanagari', sans-serif;
@@ -18,6 +19,7 @@
         radial-gradient(at 100% 10%, rgba(244, 63, 94, 0.08) 0px, transparent 40%),
         radial-gradient(at 50% 100%, rgba(20, 184, 166, 0.08) 0px, transparent 50%);
       color: #261E1B;
+      top: 0 !important;
     }
     .font-editorial { font-family: 'Newsreader', 'Noto Serif Tamil', 'Noto Sans Devanagari', serif; }
     .font-heritage { font-family: 'Cinzel', 'Noto Serif Tamil', 'Noto Sans Devanagari', serif; }
@@ -46,7 +48,7 @@
     }
 
     .glass-panel {
-      background: rgba(255, 253, 249, 0.9);
+      background-color: rgba(255, 253, 249, 0.9);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-radius: 18px;
@@ -62,11 +64,15 @@
 
     /* Clean styling for Google Translate fallback widget */
     .goog-te-banner-frame { display: none !important; }
-    body { top: 0 !important; }
     .goog-te-gadget { font-family: inherit !important; font-size: 11px !important; color: #6E2614 !important; }
     .goog-te-gadget select {
-      background: #FFFDF9; border: 1px solid #E5D5BC; border-radius: 8px;
-      padding: 4px 8px; font-weight: 600; color: #431407; outline: none;
+      background: #FFFDF9;
+      border: 1px solid #E5D5BC;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-weight: 600;
+      color: #431407;
+      outline: none;
     }
   </style>
 </head>
@@ -132,24 +138,25 @@
       <img
         src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Varadharaja_Perumal_Temple_Kanchipuram_%2822%29.jpg/1280px-Varadharaja_Perumal_Temple_Kanchipuram_%2822%29.jpg"
         alt="Temple Heritage"
+        onerror="this.style.display='none'"
         class="absolute inset-0 w-full h-full object-cover object-center opacity-35"
       />
       <div class="absolute inset-0 bg-gradient-to-r from-[#FDF8F0]/90 via-[#FAF0DF]/82 to-[#FDF8F0]/90 backdrop-blur-[3px]"></div>
 
       <nav class="relative max-w-7xl mx-auto px-4 py-2.5 flex items-center gap-2 overflow-x-auto text-xs font-bold">
-        <button type="button" onclick="switchView('home')" id="nav-home" class="nav-pill cursor-pointer px-4 py-2 rounded-xl bg-[#9A3412] text-white shadow-md whitespace-nowrap transition">
+        <button type="button" onclick="switchView('home')" id="nav-home" class="nav-pill cursor-pointer px-4 py-2 rounded-xl border border-transparent bg-[#9A3412] text-white shadow-md whitespace-nowrap transition">
           Home
         </button>
-        <button type="button" onclick="switchView('events')" id="nav-events" class="nav-pill cursor-pointer px-4 py-2 rounded-xl bg-white/85 backdrop-blur-md text-[#9A3412] border border-[#FED7AA] hover:bg-white shadow-sm whitespace-nowrap transition">
+        <button type="button" onclick="switchView('events')" id="nav-events" class="nav-pill cursor-pointer px-4 py-2 rounded-xl border border-[#E5D5BC] bg-white/85 hover:bg-white backdrop-blur-md text-stone-800 shadow-sm whitespace-nowrap transition">
           Sancharam &amp; Notices
         </button>
-        <button type="button" onclick="switchView('thaniyans')" id="nav-thaniyans" class="nav-pill cursor-pointer px-4 py-2 rounded-xl bg-white/85 backdrop-blur-md text-[#9F1239] border border-[#FECDD3] hover:bg-white shadow-sm whitespace-nowrap transition">
+        <button type="button" onclick="switchView('thaniyans')" id="nav-thaniyans" class="nav-pill cursor-pointer px-4 py-2 rounded-xl border border-[#E5D5BC] bg-white/85 hover:bg-white backdrop-blur-md text-stone-800 shadow-sm whitespace-nowrap transition">
           Thaniyans
         </button>
-        <button type="button" onclick="switchView('lineage')" id="nav-lineage" class="nav-pill cursor-pointer px-4 py-2 rounded-xl bg-white/85 backdrop-blur-md text-[#0F766E] border border-[#99F6E4] hover:bg-white shadow-sm whitespace-nowrap transition">
+        <button type="button" onclick="switchView('lineage')" id="nav-lineage" class="nav-pill cursor-pointer px-4 py-2 rounded-xl border border-[#E5D5BC] bg-white/85 hover:bg-white backdrop-blur-md text-stone-800 shadow-sm whitespace-nowrap transition">
           Guru Parampara
         </button>
-        <button type="button" onclick="switchView('vaibhavam')" id="nav-vaibhavam" class="nav-pill cursor-pointer px-4 py-2 rounded-xl bg-white/85 backdrop-blur-md text-[#3730A3] border border-[#C7D2FE] hover:bg-white shadow-sm whitespace-nowrap transition">
+        <button type="button" onclick="switchView('vaibhavam')" id="nav-vaibhavam" class="nav-pill cursor-pointer px-4 py-2 rounded-xl border border-[#E5D5BC] bg-white/85 hover:bg-white backdrop-blur-md text-stone-800 shadow-sm whitespace-nowrap transition">
           Thirumaligai Vaibhavam
         </button>
       </nav>
@@ -163,16 +170,16 @@
     <!-- VIEW 1: HOME                                              -->
     <!-- ========================================================= -->
     <div id="view-home" class="space-y-6 view-animate">
-      
+
       <!-- Dedicated Panchangam & Daily Timings Section with Time Zone Selector -->
       <section class="glass-panel border border-[#FDE68A] overflow-hidden">
         <div class="bg-gradient-to-r from-[#FFFBEB] via-[#FEF3C7] to-[#FFEDD5] px-5 py-3.5 border-b border-[#FDE68A] flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
+          <div class="flex flex-wrap items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-[#D97706]"></span>
             <h2 class="font-heritage text-sm sm:text-base font-bold text-[#78350F]" id="panchang-section-title">
               Daily Panchangam &amp; Sacred Timings
             </h2>
-            <span class="text-xs font-semibold text-[#92400E] hidden sm:inline" id="panchang-gregorian"></span>
+            <span class="text-xs font-semibold text-[#92400E]" id="panchang-gregorian"></span>
           </div>
 
           <!-- Time Zone Selector (Defaults to IST) -->
@@ -289,7 +296,7 @@
         <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-32">
 
           <!-- Nithya Anusandhanam Sloka Reader -->
-          <div class="glass-panel bg-gradient-to-br from-[#9A3412] via-[#B45309] to-[#92400E] text-amber-50 border border-[#F59E0B]/50 overflow-hidden shadow-md">
+          <div class="rounded-[18px] bg-gradient-to-br from-[#9A3412] via-[#B45309] to-[#92400E] text-amber-50 border border-[#F59E0B]/50 overflow-hidden shadow-md">
             <div class="bg-black/20 px-4 py-3 border-b border-amber-200/20 flex items-center justify-between">
               <span class="text-xs font-bold tracking-wide text-amber-100" id="verse-tag">
                 Nithya Anusandhanam
@@ -347,7 +354,7 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- VIEW 3: FULL THANIYANS & STOTRAS PAGE (Casual Inbuilt Pills) -->
+    <!-- VIEW 3: FULL THANIYANS & STOTRAS PAGE                     -->
     <!-- ========================================================= -->
     <div id="view-thaniyans" class="hidden space-y-6 view-animate">
       <div class="glass-panel border border-[#FECDD3] overflow-hidden">
@@ -364,18 +371,18 @@
             </button>
           </div>
 
-          <!-- Casual Inbuilt Filter Pills -->
+          <!-- Filter Pills -->
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button type="button" onclick="setThaniyanCat('all')" id="th-pill-all" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full bg-[#9F1239] text-white shadow-sm transition">
+            <button type="button" onclick="setThaniyanCat('all')" id="th-pill-all" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full border border-[#9F1239] bg-[#9F1239] text-white shadow-sm transition">
               All Verses
             </button>
-            <button type="button" onclick="setThaniyanCat('thaniyan')" id="th-pill-thaniyan" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full bg-white text-[#9F1239] border border-[#FECDD3] hover:bg-[#FFF1F2] transition">
+            <button type="button" onclick="setThaniyanCat('thaniyan')" id="th-pill-thaniyan" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full border border-[#FECDD3] bg-white hover:bg-[#FFF1F2] text-[#9F1239] transition">
               Acharya Thaniyans
             </button>
-            <button type="button" onclick="setThaniyanCat('vazhi')" id="th-pill-vazhi" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full bg-white text-[#9F1239] border border-[#FECDD3] hover:bg-[#FFF1F2] transition">
-              Vazhi Thirunamam &amp; Naal Paattu
+            <button type="button" onclick="setThaniyanCat('vazhi')" id="th-pill-vazhi" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full border border-[#FECDD3] bg-white hover:bg-[#FFF1F2] text-[#9F1239] transition">
+              Vazhi Thirunamam
             </button>
-            <button type="button" onclick="setThaniyanCat('purvacharya')" id="th-pill-purvacharya" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full bg-white text-[#9F1239] border border-[#FECDD3] hover:bg-[#FFF1F2] transition">
+            <button type="button" onclick="setThaniyanCat('purvacharya')" id="th-pill-purvacharya" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full border border-[#FECDD3] bg-white hover:bg-[#FFF1F2] text-[#9F1239] transition">
               Purvacharyas
             </button>
           </div>
@@ -396,14 +403,14 @@
               Thirumudi Vargam (32 Generations)
             </h2>
             <p class="text-xs sm:text-sm text-stone-600 mt-1 max-w-3xl" id="full-lineage-sub">
-              The spiritual and hereditary Acharya succession descending from Bhagavad Ramanuja and Mudaliandan (Yatiraja Paduka), through Sri Manavala Mamunigal’s disciple Periya Kovil Kandhadai Appan, down to the Varthamana Acharya.
+              The spiritual and hereditary Acharya succession descending from Bhagavad Ramanuja and Mudaliandan (Yatiraja Paduka), through Periya Kovil Kandhadai Appan, down to the Varthamana Acharya.
             </p>
           </div>
           <div class="flex items-center gap-2 w-full sm:w-auto">
             <input type="text" id="lineage-search" oninput="renderFullLineageTree()" placeholder="Search Acharya or Nakshatram..."
               class="w-full sm:w-64 text-xs bg-white border border-[#5EEAD4] rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#0D9488]" />
             <button type="button" onclick="switchView('home')" class="cursor-pointer shrink-0 text-xs font-bold bg-white text-[#0F766E] border border-[#99F6E4] px-3.5 py-2 rounded-xl hover:bg-[#F0FDFA] transition" id="back-home-3">
-              ← Home
+              ← Back to Home
             </button>
           </div>
         </div>
@@ -462,14 +469,16 @@
   <!-- Google Translate Script for Additional Languages -->
   <script>
     function googleTranslateElementInit() {
-      new google.translate.TranslateElement({
-        pageLanguage: 'en',
-        includedLanguages: 'te,kn,ml,mr,gu,bn,or,pa,sa,en,ta,hi',
-        autoDisplay: false
-      }, 'google_translate_element');
+      if (window.google && google.translate && google.translate.TranslateElement) {
+        new google.translate.TranslateElement({
+          pageLanguage: 'en',
+          includedLanguages: 'te,kn,ml,mr,gu,bn,or,pa,sa,en,ta,hi',
+          autoDisplay: false
+        }, 'google_translate_element');
+      }
     }
   </script>
-  <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
   <script src="config.js" onerror="console.log('config.js skipped')"></script>
   <script src="app.js"></script>
