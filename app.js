@@ -3,6 +3,37 @@ let verseIdx = 0;
 let currentView = 'home';
 let currentThaniyanCat = 'all';
 
+const setText = (id, val) => {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+};
+
+const setHTML = (id, val) => {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = val;
+};
+
+function resolveTimeZone(raw) {
+  const map = {
+    IST: 'Asia/Kolkata',
+    SGT: 'Asia/Singapore',
+    GST: 'Asia/Dubai',
+    GMT: 'Europe/London',
+    BST: 'Europe/London',
+    EST: 'America/New_York',
+    EDT: 'America/New_York',
+    PST: 'America/Los_Angeles',
+    PDT: 'America/Los_Angeles'
+  };
+  const tz = map[raw] || raw || 'Asia/Kolkata';
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: tz }).format(new Date());
+    return tz;
+  } catch {
+    return 'Asia/Kolkata';
+  }
+}
+
 function toggleMoreLangs() {
   const box = document.getElementById('google_translate_element');
   if (box) box.classList.toggle('hidden');
@@ -43,8 +74,9 @@ function setThaniyanCat(cat) {
   renderFullThaniyans();
 }
 
-function computePanchangam() {
-  const tz = document.getElementById('tz-select')?.value || 'Asia/Kolkata';
+function renderPanchangam() {
+  const tzSelect = document.getElementById('tz-select');
+  const tz = resolveTimeZone(tzSelect ? tzSelect.value : 'Asia/Kolkata');
   const now = new Date();
 
   const localStr = now.toLocaleTimeString('en-US', {
@@ -53,12 +85,12 @@ function computePanchangam() {
   const dateStr = now.toLocaleDateString('en-IN', {
     timeZone: tz, day: '2-digit', month: 'short', year: 'numeric'
   });
-  const weekdayName = now.toLocaleDateString('en-US', { timeZone: tz, weekday: 'long' });
-  const dayIndex = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].indexOf(weekdayName);
+  const weekdayEn = now.toLocaleDateString('en-US', { timeZone: tz, weekday: 'long' });
+  const dayIndex = Math.max(0, ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].indexOf(weekdayEn));
 
+  // Sidereal Sun & Moon longitudes (Lahiri Ayanamsa)
   const jd = (now.getTime() / 86400000) + 2440587.5;
   const d = jd - 2451545.0;
-
   const g = (357.529 + 0.98560028 * d) * Math.PI / 180;
   const q = 280.459 + 0.98564736 * d;
   const sunTrop = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) % 360;
@@ -80,8 +112,7 @@ function computePanchangam() {
   const sunSid = (sunTrop - ayanamsa + 720) % 360;
   const moonSid = (moonTrop - ayanamsa + 720) % 360;
 
-  const diff = (moonSid - sunSid + 360) % 360;
-  const tithiNum = Math.floor(diff / 12) + 1;
+  const tithiNum = Math.floor(((moonSid - sunSid + 360) % 360) / 12) + 1;
   const nakNum = Math.floor(moonSid / (360 / 27));
   const masaNum = Math.floor(sunSid / 30);
 
@@ -106,7 +137,7 @@ function computePanchangam() {
     hi: ['अश्विनी', 'भरणी', 'कृत्तिका', 'रोहिणी', 'मृगशिरा', 'आर्द्रा', 'पुनर्वसु', 'पुष्य', 'आश्लेषा', 'मघा', 'पूर्वाफाल्गुनी', 'उत्तराफाल्गुनी', 'हस्त', 'चित्रा', 'स्वाति', 'विशाखा', 'अनुराधा', 'ज्येष्ठा', 'मूल', 'पूर्वाषाढ़ा', 'उत्तराषाढ़ा', 'श्रवण', 'धनिष्ठा', 'शतभिषा', 'पूर्वभाद्रपद', 'उत्तरभाद्रपद', 'रेवती']
   };
 
-  const WEEKDAYS = {
+  const DAYS = {
     en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     ta: ['ஞாயிறு', 'திங்கள்', 'செவ்வாய்', 'புதன்', 'வியாழன்', 'வெள்ளி', 'சனி'],
     hi: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार']
@@ -117,23 +148,23 @@ function computePanchangam() {
   const KULI = ['3:00 PM – 4:30 PM', '1:30 PM – 3:00 PM', '12:00 PM – 1:30 PM', '10:30 AM – 12:00 PM', '9:00 AM – 10:30 AM', '7:30 AM – 9:00 AM', '6:00 AM – 7:30 AM'];
 
   const isShukla = tithiNum <= 15;
-  const pakshaText = lang === 'ta'
+  const paksha = lang === 'ta'
     ? (isShukla ? 'சுக்ல பக்ஷம்' : 'கிருஷ்ண பக்ஷம்')
     : lang === 'hi'
       ? (isShukla ? 'शुक्ल पक्ष' : 'कृष्ण पक्ष')
       : (isShukla ? 'Shukla Paksham' : 'Krishna Paksham');
 
-  const safeIdx = dayIndex >= 0 ? dayIndex : 0;
-  document.getElementById('panchang-gregorian').textContent = dateStr;
-  document.getElementById('val-masa').textContent = MASAS[lang][masaNum];
-  document.getElementById('val-paksha').textContent = pakshaText;
-  document.getElementById('val-tithi').textContent = TITHIS[lang][tithiNum - 1];
-  document.getElementById('val-local-time').textContent = localStr;
-  document.getElementById('val-nakshatra').textContent = NAKS[lang][nakNum];
-  document.getElementById('val-weekday').textContent = WEEKDAYS[lang][safeIdx];
-  document.getElementById('val-rahu').textContent = RAHU[safeIdx];
-  document.getElementById('val-yama').textContent = YAMA[safeIdx];
-  document.getElementById('val-kuligai').textContent = KULI[safeIdx];
+  setText('panchang-gregorian', dateStr);
+  setText('panchang-date', dateStr);
+  setText('val-masa', MASAS[lang][masaNum]);
+  setText('val-paksha', paksha);
+  setText('val-tithi', TITHIS[lang][tithiNum - 1]);
+  setText('val-local-time', localStr);
+  setText('val-nakshatra', NAKS[lang][nakNum]);
+  setText('val-weekday', DAYS[lang][dayIndex]);
+  setText('val-rahu', RAHU[dayIndex]);
+  setText('val-yama', YAMA[dayIndex]);
+  setText('val-kuligai', KULI[dayIndex]);
 }
 
 const DEFAULT_THANIYANS = [
@@ -163,23 +194,23 @@ const DEFAULT_THANIYANS = [
   },
   {
     category: 'thaniyan',
-    title_en: 'Sri Appan Ramanujachariar Swami Avathara Sloka & Thaniyan',
-    title_ta: 'ஸ்ரீ அப்பன் ராமானுஜாசாரியார் ஸ்வாமி தனியன்',
-    title_hi: 'श्री अप्पन रामानुजाचार्य स्वामी तनियन',
+    title_en: 'Sri Appan Ramanujachariar Swami Thaniyan & Avathara Sloka',
+    title_ta: 'ஸ்ரீ அப்பன் ராமானுஜாசாரியார் ஸ்வாமி தனியன் & அவதார ஸ்லோகம்',
+    title_hi: 'श्री अप्पन रामानुजाचार्य स्वामी तनियन एवं अवतार श्लोक',
     sanskrit_text: 'श्रीमद्वाधूलवरदार्यगुरोस्तनूजं श्रीवाससूरि पदपङ्कज राजहंसम् ।\nश्रीमन्नतार्तिहरदेशिक पौत्ररत्नं रामानुजं गुरुवरं शरणं प्रपद्ये ॥',
     tamil_text: 'ஸ்ரீமத் வதூலவர தார்யகுரோஸ் தனூஜம் ஸ்ரீவாஸஸூரி பதபங்கஜ ராஜ ஹம்ஸம் |\nஸ்ரீமந் நதார்த்தி ஹரதேசிக பௌத்ர ரத்னம் ராமானுஜம் குருவரம் சரணம் ப்ரபத்யே ||',
     english_iast: 'Śrīmadvādhūlavaradāryagurostanūjaṁ śrīvāsasūri padapaṅkaja rājahaṁsam | Śrīmannatārtiharadeśika pautraratnaṁ rāmānujam guruvaraṁ śaraṇaṁ prapadye ||',
-    meaning_en: 'Born at Thiruvallikeni (Kairavani) on the banks of Pushkarini in Yuva Varusham, Margazhi Moolam.',
+    meaning_en: 'Born at Thiruvallikeni (Kairavani) in Yuva Varusham, Margazhi Moolam; revered father of the present Swami.',
     meaning_ta: 'யுவ வருஷம் மார்கழி மாதம் மூல நட்சத்திரத்தில் திருவல்லிக்கேணியில் அவதரித்த ஆசார்யரின் தனியன்.',
     meaning_hi: 'युव संवत्सर मार्गशीर्ष मूल नक्षत्र में तिरुवल्लिकेणी में अवतरित आचार्य का तनियन।'
   },
   {
     category: 'vazhi',
-    title_en: 'Kovil Kandhadai Appan Vazhi Thirunamam & Naal Paattu',
-    title_ta: 'கோவில் கந்தாடை அப்பன் வாழித் திருநாமம் & நாள் பாட்டு',
+    title_en: 'Kovil Kandhadai Appan Vazhi Thirunamam & Venba',
+    title_ta: 'கோவில் கந்தாடை அப்பன் வாழித் திருநாமம் & வெண்பா',
     title_hi: 'कोविल कंधाडै अप्पन वाळि तिरुनामम',
-    tamil_text: 'எதிராசன் நேராக இங்குதித்தோன் வாழியே\nஎழில் கந்தாடை அண்ணனுக்கு இளையவனார் வாழியே\nமதித்தபுகழ் கன்னி தன்னில் மகத்துதித்தோன் வாழியே\nமணவாளமாமுனிகள் மலரடியோன் வாழியே\nபதிபாரும் நூற்றெட்டும் பணியுமவன் வாழியே\nபதின்மர்கலை அனுதினமும் பகருமவன் வாழியே\nஎதிராசன் பாடியத்திற் கீடுரைப்போன் வாழியே\nஎழிலமர் கந்தாடையப்பன் இணையடிகள் வாழியே.',
-    meaning_en: 'Vazhi Thirunamam celebrating Kovil Kandhadai Appan’s avatharam in Purattasi (Kanni) Magam, his exposition of Sri Bhashyam, and his service to Sri Manavala Mamunigal.',
+    tamil_text: 'எதிராசன் நேராக இங்குதித்தோன் வாழியே\nஎழில் கந்தாடை அண்ணனுக்கு இளையவனார் வாழியே\nமதித்தபுகழ் கன்னி தன்னில் மகத்துதித்தோன் வாழியே\nமணவாளமாமுனிகள் மலரடியோன் வாழியே\nபதிபாரும் நூற்றெட்டும் பணியுமவன் வாழியே\nபதின்மர்கலை அனுதினமும் பகருமவன் வாழியே\nஎதிராசன் பாடியத்திற் கீடுரைப்போன் வாழியே\nஎழிலமர் கந்தாடையப்பன் இணையடிகள் வாழியே.\n\nமந்திரங்கள் வாழ மணவாளமுனி வாழவுயர்\nஎந்தை எதிராசனெழில் வாழ - சந்ததமும்\nமன்னுபுகழ்க் கந்தாடை மன்னனெனுமப்பனே\nஇன்னமொரு நூற்றாண்டிரும்.',
+    meaning_en: 'Vazhi Thirunamam and Venba celebrating Kovil Kandhadai Appan’s birth in Purattasi (Kanni) Magam and devotion to Sri Manavala Mamunigal.',
     meaning_ta: 'புரட்டாசி மகத்தில் அவதரித்து ஸ்ரீபாஷ்யத்திற்கும் அருளிச்செயலுக்கும் வியாக்கியானம் அருளிய கோவில் கந்தாடை அப்பன் வாழித் திருநாமம்.',
     meaning_hi: 'पुरट्टासि मघम में अवतरित श्री कोविल कंधाडै अप्पन स्वामी का वाळि तिरुनामम।'
   },
@@ -203,47 +234,56 @@ const DEFAULT_THANIYANS = [
     sanskrit_text: 'श्रीशैलॆश दयापात्रं धीभक्त्यादि गुणार्णवम् । यतीन्द्र प्रवणं वन्दे रम्यजामातरं मुनिम् ॥\nपादुके यतिराजस्य कथयन्ति यदाख्यया । तस्य दाशरथेः पादौ शिरसा धारयाम्यहम् ॥',
     tamil_text: 'ஸ்ரீசைலேச தயாபாத்ரம் தீபக்த்யாதி குணார்ணவம் | யதீந்த்ர ப்ரவணம் வந்தே ரம்யஜாமாதரம் முநிம் ||\nபாதுகே யதிராஜஸ்ய கதயந்தி யதாக்யயா | தஸ்ய தாசரதே: பாதௌ சிரஸா தாரயாம்யஹம் ||',
     english_iast: 'Śrīśaileśa dayāpātraṁ dhībhaktyādi guṇārṇavam | Yatīndra pravaṇaṁ vande ramyajāmātaraṁ munim ||\nPāduke yatirājasya kathayanti yadākhyayā | Tasya dāśaratheḥ pādau śirasā dhārayāmyaham ||',
-    meaning_en: 'Foundational Purvacharya Thaniyans of Sri Manavala Mamunigal (Aippasi Moolam) and Mudaliandan (Chithirai Punarpoosam).',
+    meaning_en: 'Purvacharya Thaniyans of Sri Manavala Mamunigal (Aippasi Moolam) and Mudaliandan (Chithirai Punarpoosam).',
     meaning_ta: 'பூர்வாசார்யர்களான ஸ்ரீ மணவாள மாமுனிகள் மற்றும் முதலியாண்டான் தனியன்கள்.',
     meaning_hi: 'पूर्वाचार्य श्री मणवाळ मामुनिगल एवं मुदलियांडान के तनियन।'
+  },
+  {
+    category: 'purvacharya',
+    title_en: 'Emperumanar (Sri Bhagavad Ramanuja) Thaniyan',
+    title_ta: 'எம்பெருமானார் தனியன்',
+    title_hi: 'एम्पेरुमानार (श्री रामानुजाचार्य) तनियन',
+    sanskrit_text: 'यो नित्यमच्युतपदाम्बुजयुग्मरुक्म व्यामोहतस्तदितराणि तृणाय मेने ।\nअस्मद्गुरोर्भगवतोऽस्य दयैकसिन्धोः रामानुजस्य चरणौ शरणं प्रपद्ये ॥',
+    tamil_text: 'யோநித்ய மச்யுதபதாம்புஜயுக்மருக்ம வ்யாமோஹத: ததிதராணி த்ருணாய மேனே |\nஅஸ்மத்குரோ: பகவதோஸ்ய தயைகஸிந்தோ: ராமானுஜஸ்ய சரணௌ சரணம் ப்ரபத்யே ||',
+    english_iast: 'Yo nityam acyuta-padāmbuja-yugma-rukma vyāmohataḥ tad-itarāṇi tṛṇāya mene | Asmad-guroḥ bhagavato’sya dayaika-sindhoḥ rāmānujasya caraṇau śaraṇaṁ prapadye ||',
+    meaning_en: 'Composed by Koorathazhwan, taking refuge at the feet of Bhagavad Ramanuja (Chithirai Thiruvadirai).',
+    meaning_ta: 'கூரத்தாழ்வான் அருளிய எம்பெருமானார் தனியன் (சித்திரை திருவாதிரை).',
+    meaning_hi: 'कूरत्ताळ्वान द्वारा रचित श्री भगवद् रामानुजाचार्य का तनियन।'
   }
 ];
 
 const DEFAULT_LINEAGE = [
-  { gen: 1, eraGroup: 'era1', name_en: 'Emperumanar (Bhagavad Ramanuja)', name_ta: 'எம்பெருமானார் (பகவத் ராமாநுஜர்)', name_hi: 'एम्पेरुमानार (भगवद् रामानुजाचार्य)', era_or_star: '1017–1137 CE • Chithirai Thiruvadirai', sthalam: 'Sriperumbudur & Srirangam', bio_en: 'Foundational Acharya of Vishishtadvaita Sri Vaishnavism who established the 74 Simhasanadhipathis and entrusted Srirangam temple administration to Mudaliandan and Kandhadai Andan.', bio_ta: 'விசிஷ்டாத்வைத ஸ்ரீவைஷ்ணவ தரிசனத்தை நிலைநாட்டி, 74 சிம்மாசனாதிபதிகளை நியமித்த எம்பெருமானார்.', bio_hi: 'विशिष्टाद्वैत श्रीवैष्णव दर्शन के प्रवर्तक आचार्य, जिन्होंने 74 सिंहासनाधिपतियों की स्थापना की।' },
-  { gen: 2, eraGroup: 'era1', name_en: 'Mudaliandan (Dasarathi)', name_ta: 'முதலியாண்டான் (தாசரதி)', name_hi: 'मुदलियांडान (दाशरथि)', era_or_star: 'Chithirai Punarpoosam • Vadhula Gothram', sthalam: 'Pachai Varanam', bio_en: 'Nephew and foremost disciple of Bhagavad Ramanuja, revered as Yatiraja Paduka (Ramanuja’s sacred sandals) and Tridandam; progenitor of all Kandhadai Acharya Purusha families.', bio_ta: 'எம்பெருமானாரின் மருமகனும் முதன்மை சீடருமான முதலியாண்டான்; யதிராஜ பாதுகா எனப் போற்றப்படுபவர்.', bio_hi: 'भगवद् रामानुज के भांजे एवं प्रमुख शिष्य, जिन्हें यतिराज पादुका कहा जाता है।' },
-  { gen: 3, eraGroup: 'era1', name_en: 'Kandhadai Andan', name_ta: 'கந்தாடையாண்டான்', name_hi: 'कंधाडै आंडान', era_or_star: 'Maasi Punarpoosam', sthalam: 'Srirangam', bio_en: 'Illustrious son of Mudaliandan, appointed by Bhagavad Ramanuja to oversee Srirangam ("Kovil"), earning the ancestral title "Kovil Kandhadai".', bio_ta: 'முதலியாண்டானின் திருக்குமாரர்; ஸ்ரீரங்கம் திருக்கோயில் நிர்வாகப் பொறுப்பை ஏற்றதால் கோவில் கந்தாடை எனப் பெயர் பெற்றவர்.', bio_hi: 'मुदलियांडान के सुपुत्र, जिन्हें श्रीरंगम मंदिर प्रशासन का दायित्व प्राप्त हुआ।' },
-  { gen: 4, eraGroup: 'era1', name_en: 'Thunnupugazh Kandhadai Thozhappar', name_ta: 'துன்னுபுகழ் கந்தாடைத் தோழப்பர்', name_hi: 'तुन्नुपुगळ कंधाडै तोळप्पर', era_or_star: 'Aadi Poorattathi', sthalam: 'Srirangam', bio_en: '4th Acharya in the Vadhula Kandhadai Thirumudi Vargam.', bio_ta: 'திருமுடிவர்க்கத்தில் 4-வது ஆசார்யர்.', bio_hi: 'तिरुमुडिवर्गम के चौथे आचार्य।' },
-  { gen: 5, eraGroup: 'era1', name_en: 'Eeyan Ramanujachariar', name_ta: 'ஈயான் ராமாநுஜாசாரியர்', name_hi: 'ईयान रामानुजाचार्य', era_or_star: 'Purattasi Thiruvonam', sthalam: 'Srirangam', bio_en: '5th Acharya in the Thirumudi Vargam.', bio_ta: 'திருமுடிவர்க்கத்தில் 5-வது ஆசார்யர்.', bio_hi: 'तिरुमुडिवर्गम के पाँचवें आचार्य।' },
-  { gen: 6, eraGroup: 'era1', name_en: 'Thirukkopurathu Nayinar', name_ta: 'திருக்கோபுரத்து நயினார்', name_hi: 'तिरुक्कोपुरत्तु नयिनार', era_or_star: 'Maasi Kettai', sthalam: 'Srirangam', bio_en: '6th Acharya in the Thirumudi Vargam.', bio_ta: 'திருமுடிவர்க்கத்தில் 6-வது ஆசார்யர்.', bio_hi: 'तिरुमुडिवर्गम के छठे आचार्य।' },
-  { gen: 7, eraGroup: 'era1', name_en: 'Deivangal Perumal', name_ta: 'தெய்வங்கள் பெருமாள்', name_hi: 'दैवंगल पेरुमाळ', era_or_star: 'Avani Thiruvonam', sthalam: 'Srirangam', bio_en: '7th Acharya in the Thirumudi Vargam.', bio_ta: 'திருமுடிவர்க்கத்தில் 7-வது ஆசார்யர்.', bio_hi: 'तिरुमुडिवर्गम के सातवें आचार्य।' },
-  { gen: 8, eraGroup: 'era1', name_en: 'Devaraja Thozhappar', name_ta: 'தேவராஜ தோழப்பர்', name_hi: 'देवराज तोळप्पर', era_or_star: 'Chithirai Hastham', sthalam: 'Srirangam', bio_en: '8th Acharya; revered father of Sri Kovil Kandhadai Annan and Sri Kovil Kandhadai Appan.', bio_ta: 'கோவில் கந்தாடை அண்ணன் மற்றும் அப்பன் ஸ்வாமிகளின் திருத்தகப்பனார்.', bio_hi: 'कोविल कंधाडै अण्णन एवं अप्पन स्वामी के पूज्य पिता।' },
-
+  { gen: 1, eraGroup: 'era1', name_en: 'Emperumanar (Bhagavad Ramanuja)', name_ta: 'எம்பெருமானார் (பகவத் ராமாநுஜர்)', name_hi: 'एम्पेरुमानार (भगवद् रामानुजाचार्य)', era_or_star: '1017–1137 CE • Chithirai Thiruvadirai', sthalam: 'Sriperumbudur & Srirangam', bio_en: 'Foundational Acharya of Vishishtadvaita Sri Vaishnavism who established the 74 Simhasanadhipathis and entrusted Srirangam temple kainkaryam to Mudaliandan and Kandhadai Andan.', bio_ta: 'விசிஷ்டாத்வைத ஸ்ரீவைஷ்ணவ தரிசனத்தை நிலைநாட்டி, 74 சிம்மாசனாதிபதிகளை நியமித்த எம்பெருமானார்.', bio_hi: 'विशिष्टाद्वैत श्रीवैष्णव दर्शन के प्रवर्तक आचार्य, जिन्होंने 74 सिंहासनाधिपतियों की स्थापना की।' },
+  { gen: 2, eraGroup: 'era1', name_en: 'Mudaliandan (Dasarathi)', name_ta: 'முதலியாண்டான் (தாசரதி)', name_hi: 'मुदलियांडान (दाशरथि)', era_or_star: 'Chithirai Punarpoosam • Vadhula Gothram', sthalam: 'Pachai Varanam', bio_en: 'Nephew and foremost disciple of Bhagavad Ramanuja, revered as Yatiraja Paduka and Tridandam; progenitor of all Kandhadai Acharya Purusha families.', bio_ta: 'எம்பெருமானாரின் மருமகனும் முதன்மை சீடருமான முதலியாண்டான்; யதிராஜ பாதுகா எனப் போற்றப்படுபவர்.', bio_hi: 'भगवद् रामानुज के भांजे एवं प्रमुख शिष्य, जिन्हें यतिराज पादुका कहा जाता है।' },
+  { gen: 3, eraGroup: 'era1', name_en: 'Kandhadai Andan', name_ta: 'கந்தாடையாண்டான்', name_hi: 'कंधाडै आंडान', era_or_star: 'Maasi Punarpoosam', sthalam: 'Srirangam', bio_en: 'Son of Mudaliandan, appointed by Bhagavad Ramanuja to oversee Srirangam ("Kovil") administration, earning the title "Kovil Kandhadai".', bio_ta: 'முதலியாண்டானின் திருக்குமாரர்; ஸ்ரீரங்கம் திருக்கோயில் நிர்வாகப் பொறுப்பேற்றதால் கோவில் கந்தாடை எனப் பெயர் பெற்றவர்.', bio_hi: 'मुदलियांडान के सुपुत्र, जिन्हें श्रीरंगम मंदिर प्रशासन का दायित्व प्राप्त हुआ।' },
+  { gen: 4, eraGroup: 'era1', name_en: 'Thunnupugazh Kandhadai Thozhappar', name_ta: 'துன்னுபுகழ் கந்தாடைத் தோழப்பர்', name_hi: 'तुन्नुपुगळ कंधाडै तोळप्पर', era_or_star: 'Aadi Poorattathi', sthalam: 'Srirangam' },
+  { gen: 5, eraGroup: 'era1', name_en: 'Eeyan Ramanujachariar', name_ta: 'ஈயான் ராமாநுஜாசாரியர்', name_hi: 'ईयान रामानुजाचार्य', era_or_star: 'Purattasi Thiruvonam', sthalam: 'Srirangam' },
+  { gen: 6, eraGroup: 'era1', name_en: 'Thirukkopurathu Nayinar', name_ta: 'திருக்கோபுரத்து நயினார்', name_hi: 'तिरुक्कोपुरत्तु नयिनार', era_or_star: 'Maasi Kettai', sthalam: 'Srirangam' },
+  { gen: 7, eraGroup: 'era1', name_en: 'Deivangal Perumal', name_ta: 'தெய்வங்கள் பெருமாள்', name_hi: 'दैवंगल पेरुमाळ', era_or_star: 'Avani Thiruvonam', sthalam: 'Srirangam' },
+  { gen: 8, eraGroup: 'era1', name_en: 'Devaraja Thozhappar', name_ta: 'தேவராஜ தோழப்பர்', name_hi: 'देवराज तोळप्पर', era_or_star: 'Chithirai Hastham', sthalam: 'Srirangam', bio_en: 'Revered father of Sri Kovil Kandhadai Annan and Sri Kovil Kandhadai Appan.', bio_ta: 'கோவில் கந்தாடை அண்ணன் மற்றும் அப்பன் ஸ்வாமிகளின் திருத்தகப்பனார்.', bio_hi: 'कोविल कंधाडै अण्णन एवं अप्पन स्वामी के पूज्य पिता।' },
   { gen: 9, eraGroup: 'era2', name_en: 'Kovil Kandhadai Annan', name_ta: 'கோயில் கந்தாடை அண்ணன்', name_hi: 'कोविल कंधाडै अण्णन', era_or_star: 'Purattasi Poorattathi', sthalam: 'Srirangam', bio_en: 'Elder brother of Appan Swamy and foremost among the Ashtadiggajas of Sri Manavala Mamunigal.', bio_ta: 'ஸ்ரீ மணவாள மாமுனிகளின் அஷ்டதிக்கஜங்களில் முதன்மையானவர்.', bio_hi: 'श्री मणवाळ मामुनिगल के अष्टदिग्गजों में प्रमुख।' },
   { gen: 10, eraGroup: 'era2', name_en: 'Periya Kovil Kandhadai Appan (Srinivasa Guru)', name_ta: 'பெரியகோயில் கந்தாடையப்பன்', name_hi: 'पेरिय कोविल कंधाडै अप्पन', era_or_star: 'Purattasi Magam • Theertham: Karthigai Shukla Panchami', sthalam: 'Srirangam & Kanchipuram', bio_en: 'Cherished disciple of Sri Manavala Mamunigal, renowned for charama parva nishthai, author of Varavaramuni Vaibhava Vijayam, and founder of the Kanchipuram Appan Swamy Thirumaligai.', bio_ta: 'ஸ்ரீ மணவாள மாமுனிகளின் அபிமான சிஷ்யர்; வரவரமுனி வைபவ விஜயம் இயற்றியவரும் காஞ்சிபுரம் அப்பன் ஸ்வாமி திருமாளிகையை நிறுவியவரும் ஆவார்.', bio_hi: 'श्री मणवाळ मामुनिगल के प्रिय शिष्य, वरवरमुनि वैभव विजयम के रचयिता एवं कांचीपुरम अप्पन स्वामी तिरुमालिगै के संस्थापक।' },
-  { gen: 11, eraGroup: 'era2', name_en: 'Appu Ayyangar', name_ta: 'அப்புவய்யங்கார்', name_hi: 'अप्पु अय्यंगार', era_or_star: 'Vaikasi Thiruvonam', sthalam: 'Kanchipuram', bio_en: '11th Acharya in the Thirumudi Vargam.', bio_ta: 'திருமுடிவர்க்கத்தில் 11-வது ஆசார்யர்.', bio_hi: 'तिरुमुडिवर्गम के 11वें आचार्य।' },
-  { gen: 12, eraGroup: 'era2', name_en: 'Appuvinannan Varadachariar', name_ta: 'அப்பூவினண்ணன் வரதாசாரியர்', name_hi: 'अप्पूविनण्णन वरदाचार्य', era_or_star: 'Chithirai Moolam', sthalam: 'Kanchipuram', bio_en: '12th Acharya in the Thirumudi Vargam.', bio_ta: 'திருமுடிவர்க்கத்தில் 12-வது ஆசார்யர்.', bio_hi: 'तिरुमुडिवर्गम के 12वें आचार्य।' },
-  { gen: 13, eraGroup: 'era2', name_en: 'Appuvinannan Venkatachariar', name_ta: 'அப்பூவினண்ணன் வேங்கடாசாரியர்', name_hi: 'अप्पूविनण्णन वेंकटाचार्य', era_or_star: 'Chithirai Visakam', sthalam: 'Kanchipuram', bio_en: '13th Acharya in the Thirumudi Vargam.', bio_ta: 'திருமுடிவர்க்கத்தில் 13-வது ஆசார்யர்.', bio_hi: 'तिरुमुडिवर्गम के 13वें आचार्य।' },
-  { gen: 14, eraGroup: 'era2', name_en: 'Sareeraka Darpanam Annan Varadachariar', name_ta: 'சாரீரக தர்ப்பணம் அண்ணன் வரதாசாரியர்', name_hi: 'शारीरक दर्पणम अण्णन वरदाचार्य', era_or_star: 'Aani Swathi', sthalam: 'Kanchipuram', bio_en: '14th Acharya; celebrated Vedantic preceptor and expounder of Sareeraka Darpanam.', bio_ta: 'சாரீரக தர்ப்பணம் அருளிய வேதாந்த ஆசார்யர்.', bio_hi: 'शारीरक दर्पणम के प्रसिद्ध वेदांत आचार्य।' },
-
-  { gen: 15, eraGroup: 'era3', name_en: 'Pranatharthiharachariar', name_ta: 'பிரணதார்த்தி ஹராசாரியர்', name_hi: 'प्रणतार्तिहराचार्य', era_or_star: '15th Generation', sthalam: 'Kanchipuram', bio_en: '15th Acharya in the Thirumudi Vargam.', bio_ta: '15-வது ஆசார்யர்.', bio_hi: '15वें आचार्य।' },
-  { gen: 16, eraGroup: 'era3', name_en: 'Venkatachariar', name_ta: 'வேங்கடாசாரியர்', name_hi: 'वेंकटाचार्य', era_or_star: '16th Generation', sthalam: 'Kanchipuram', bio_en: '16th Acharya in the Thirumudi Vargam.', bio_ta: '16-வது ஆசார்யர்.', bio_hi: '16वें आचार्य।' },
-  { gen: 17, eraGroup: 'era3', name_en: 'Appoorna Appangar Venkatachariar', name_ta: 'அப்பூர்ண அப்பங்கார் வேங்கடாசாரியர்', name_hi: 'अपूर्ण अप्पंगार वेंकटाचार्य', era_or_star: 'Aani Anusham', sthalam: 'Kanchipuram', bio_en: '17th Acharya in the Thirumudi Vargam.', bio_ta: '17-வது ஆசார்யர்.', bio_hi: '17वें आचार्य।' },
-  { gen: 18, eraGroup: 'era3', name_en: 'Appoorna Appangar Varadachariar', name_ta: 'அப்பூர்ண அப்பங்கார் வரதாசாரியர்', name_hi: 'अपूर्ण अप्पंगार वरदाचार्य', era_or_star: '18th Generation', sthalam: 'Kanchipuram', bio_en: '18th Acharya in the Thirumudi Vargam.', bio_ta: '18-வது ஆசார்யர்.', bio_hi: '18वें आचार्य।' },
-  { gen: 19, eraGroup: 'era3', name_en: 'Pranatharthiharachariar', name_ta: 'பிரணதார்த்தி ஹராசாரியர்', name_hi: 'प्रणतार्तिहराचार्य', era_or_star: 'Maasi Swathi', sthalam: 'Kanchipuram', bio_en: '19th Acharya in the Thirumudi Vargam.', bio_ta: '19-வது ஆசார்யர்.', bio_hi: '19वें आचार्य।' },
-  { gen: 20, eraGroup: 'era3', name_en: 'Varadachariar', name_ta: 'வரதாசாரியர்', name_hi: 'वरदाचार्य', era_or_star: '20th Generation', sthalam: 'Kanchipuram', bio_en: '20th Acharya in the Thirumudi Vargam.', bio_ta: '20-வது ஆசார்யர்.', bio_hi: '20वें आचार्य।' },
-  { gen: 21, eraGroup: 'era3', name_en: 'Venkatachariar', name_ta: 'வேங்கடாசாரியர்', name_hi: 'वेंकटाचार्य', era_or_star: '21st Generation', sthalam: 'Kanchipuram', bio_en: '21st Acharya in the Thirumudi Vargam.', bio_ta: '21-வது ஆசார்யர்.', bio_hi: '21वें आचार्य।' },
-  { gen: 22, eraGroup: 'era3', name_en: 'Varadachariar', name_ta: 'வரதாசாரியர்', name_hi: 'वरदाचार्य', era_or_star: '22nd Generation', sthalam: 'Kanchipuram', bio_en: '22nd Acharya in the Thirumudi Vargam.', bio_ta: '22-வது ஆசார்யர்.', bio_hi: '22वें आचार्य।' },
-  { gen: 23, eraGroup: 'era3', name_en: 'Pranatharthiharachariar', name_ta: 'பிரணதார்த்தி ஹராசாரியர்', name_hi: 'प्रणतार्तिहराचार्य', era_or_star: '23rd Generation', sthalam: 'Kanchipuram', bio_en: '23rd Acharya in the Thirumudi Vargam.', bio_ta: '23-வது ஆசார்யர்.', bio_hi: '23वें आचार्य।' },
-  { gen: 24, eraGroup: 'era3', name_en: 'Periyappan Venkatachariar', name_ta: 'பெரியப்பன் வேங்கடாசாரியர்', name_hi: 'पेरियप्पन वेंकटाचार्य', era_or_star: 'Chithirai Karthigai', sthalam: 'Kanchipuram', bio_en: '24th Acharya in the Thirumudi Vargam.', bio_ta: '24-வது ஆசார்யர்.', bio_hi: '24वें आचार्य।' },
-  { gen: 25, eraGroup: 'era3', name_en: 'Periyappoorna Appangar Varadachariar', name_ta: 'பெரியப்பூர்ண அப்பங்கார் வரதாசாரியர்', name_hi: 'पेरियप्पूर्ण अप्पंगार वरदाचार्य', era_or_star: 'Aadi Visakam', sthalam: 'Kanchipuram', bio_en: '25th Acharya in the Thirumudi Vargam.', bio_ta: '25-வது ஆசார்யர்.', bio_hi: '25वें आचार्य।' },
-  { gen: 26, eraGroup: 'era3', name_en: 'Venkatachariar', name_ta: 'வேங்கடாசாரியர்', name_hi: 'वेंकटाचार्य', era_or_star: '26th Generation', sthalam: 'Kanchipuram', bio_en: '26th Acharya in the Thirumudi Vargam.', bio_ta: '26-வது ஆசார்யர்.', bio_hi: '26वें आचार्य।' },
-
-  { gen: 27, eraGroup: 'era4', name_en: 'Pranatharthiharachariar', name_ta: 'பிரணதார்த்தி ஹராசாரியர்', name_hi: 'प्रणतार्तिहराचार्य', era_or_star: 'Panguni Magam', sthalam: 'Sriperumbudur', bio_en: '27th Acharya in the Thirumudi Vargam.', bio_ta: '27-வது ஆசார்யர்.', bio_hi: '27वें आचार्य।' },
-  { gen: 28, eraGroup: 'era4', name_en: 'Periyaswami Venkatachariar', name_ta: 'பெரியஸ்வாமி வேங்கடாசாரியர்', name_hi: 'पेरियस्वामी वेंकटाचार्य', era_or_star: 'Aani Rohini', sthalam: 'Sriperumbudur', bio_en: '28th Acharya in the Thirumudi Vargam.', bio_ta: '28-வது ஆசார்யர்.', bio_hi: '28वें आचार्य।' },
-  { gen: 29, eraGroup: 'era4', name_en: 'Pranatharthiharachariar', name_ta: 'பிரணதார்த்தி ஹராசாரியர்', name_hi: 'प्रणतार्तिहराचार्य', era_or_star: 'Avani Uthirattathi', sthalam: 'Sriperumbudur', bio_en: '29th Acharya in the Thirumudi Vargam.', bio_ta: '29-வது ஆசார்யர்.', bio_hi: '29वें आचार्य।' },
-  { gen: 30, eraGroup: 'era4', name_en: 'Varadachariar', name_ta: 'வரதாசாரியர்', name_hi: 'वरदाचार्य', era_or_star: 'Maasi Moolam', sthalam: 'Sriperumbudur', bio_en: '30th Acharya; revered grandfather of the Varthamana Swami.', bio_ta: 'வர்த்தமான ஸ்வாமியின் பிதாமஹர்.', bio_hi: 'वर्तमान स्वामी के पूज्य पितामह।' },
-  { gen: 31, eraGroup: 'era4', name_en: 'Appan Ramanujachariar', name_ta: 'அப்பன் ராமானுஜாசாரியர்', name_hi: 'अप्पन रामानुजाचार्य', era_or_star: 'Margazhi Moolam • Avatharam: Thiruvallikeni', sthalam: 'Sriperumbudur', bio_en: '31st Acharya, born at Kairavani (Thiruvallikeni) in Yuva Varusham; Ubhaya Vedanta scholar and father of the present Swami.', bio_ta: 'திருவல்லிக்கேணியில் அவதரித்த உபய வேதாந்த வித்வான்; வர்த்தமான ஸ்வாமியின் திருத்தகப்பனார்.', bio_hi: 'तिरुवल्लिकेणी में अवतरित उभय वेदांत विद्वान; वर्तमान स्वामी के पिता।' },
+  { gen: 11, eraGroup: 'era2', name_en: 'Appu Ayyangar', name_ta: 'அப்புவய்யங்கார்', name_hi: 'अप्पु अय्यंगार', era_or_star: 'Vaikasi Thiruvonam • Theertham: Margazhi Krishnashtami', sthalam: 'Kanchipuram' },
+  { gen: 12, eraGroup: 'era2', name_en: 'Appuvinannan Varadachariar', name_ta: 'அப்பூவினண்ணன் வரதாசாரியர்', name_hi: 'अप्पूविनण्णन वरदाचार्य', era_or_star: 'Chithirai Moolam • Theertham: Maasi Krishna Dwitiyai', sthalam: 'Kanchipuram' },
+  { gen: 13, eraGroup: 'era2', name_en: 'Appuvinannan Venkatachariar', name_ta: 'அப்பூவினண்ணன் வேங்கடாசாரியர்', name_hi: 'अप्पूविनण्णन वेंकटाचार्य', era_or_star: 'Chithirai Visakam', sthalam: 'Kanchipuram' },
+  { gen: 14, eraGroup: 'era2', name_en: 'Sareeraka Darpanam Annan Varadachariar', name_ta: 'சாரீரக தர்ப்பணம் அண்ணன் வரதாசாரியர்', name_hi: 'शारीरक दर्पणम अण्णन वरदाचार्य', era_or_star: 'Aani Swathi', sthalam: 'Kanchipuram', bio_en: 'Celebrated Vedantic preceptor and expounder of Sareeraka Darpanam.', bio_ta: 'சாரீரக தர்ப்பணம் அருளிய வேதாந்த ஆசார்யர்.', bio_hi: 'शारीरक दर्पणम के प्रसिद्ध वेदांत आचार्य।' },
+  { gen: 15, eraGroup: 'era3', name_en: 'Pranatharthiharachariar', name_ta: 'பிரணதார்த்தி ஹராசாரியர்', name_hi: 'प्रणतार्तिहराचार्य', era_or_star: '15th Acharya', sthalam: 'Kanchipuram' },
+  { gen: 16, eraGroup: 'era3', name_en: 'Venkatachariar', name_ta: 'வேங்கடாசாரியர்', name_hi: 'वेंकटाचार्य', era_or_star: '16th Acharya', sthalam: 'Kanchipuram' },
+  { gen: 17, eraGroup: 'era3', name_en: 'Appoorna Appangar Venkatachariar', name_ta: 'அப்பூர்ண அப்பங்கார் வேங்கடாசாரியர்', name_hi: 'अपूर्ण अप्पंगार वेंकटाचार्य', era_or_star: 'Aani Anusham', sthalam: 'Kanchipuram' },
+  { gen: 18, eraGroup: 'era3', name_en: 'Appoorna Appangar Varadachariar', name_ta: 'அப்பூர்ண அப்பங்கார் வரதாசாரியர்', name_hi: 'अपूर्ण अप्पंगार वरदाचार्य', era_or_star: '18th Acharya', sthalam: 'Kanchipuram' },
+  { gen: 19, eraGroup: 'era3', name_en: 'Pranatharthiharachariar', name_ta: 'பிரணதார்த்தி ஹராசாரியர்', name_hi: 'प्रणतार्तिहराचार्य', era_or_star: 'Maasi Swathi', sthalam: 'Kanchipuram' },
+  { gen: 20, eraGroup: 'era3', name_en: 'Varadachariar', name_ta: 'வரதாசாரியர்', name_hi: 'वरदाचार्य', era_or_star: '20th Acharya', sthalam: 'Kanchipuram' },
+  { gen: 21, eraGroup: 'era3', name_en: 'Venkatachariar', name_ta: 'வேங்கடாசாரியர்', name_hi: 'वेंकटाचार्य', era_or_star: '21st Acharya', sthalam: 'Kanchipuram' },
+  { gen: 22, eraGroup: 'era3', name_en: 'Varadachariar', name_ta: 'வரதாசாரியர்', name_hi: 'वरदाचार्य', era_or_star: '22nd Acharya', sthalam: 'Kanchipuram' },
+  { gen: 23, eraGroup: 'era3', name_en: 'Pranatharthiharachariar', name_ta: 'பிரணதார்த்தி ஹராசாரியர்', name_hi: 'प्रणतार्तिहराचार्य', era_or_star: '23rd Acharya', sthalam: 'Kanchipuram' },
+  { gen: 24, eraGroup: 'era3', name_en: 'Periyappan Venkatachariar', name_ta: 'பெரியப்பன் வேங்கடாசாரியர்', name_hi: 'पेरियप्पन वेंकटाचार्य', era_or_star: 'Chithirai Karthigai', sthalam: 'Kanchipuram' },
+  { gen: 25, eraGroup: 'era3', name_en: 'Periyappoorna Appangar Varadachariar', name_ta: 'பெரியப்பூர்ண அப்பங்கார் வரதாசாரியர்', name_hi: 'पेरियप्पूर्ण अप्पंगार वरदाचार्य', era_or_star: 'Aadi Visakam', sthalam: 'Kanchipuram' },
+  { gen: 26, eraGroup: 'era3', name_en: 'Venkatachariar', name_ta: 'வேங்கடாசாரியர்', name_hi: 'वेंकटाचार्य', era_or_star: '26th Acharya', sthalam: 'Kanchipuram' },
+  { gen: 27, eraGroup: 'era4', name_en: 'Pranatharthiharachariar', name_ta: 'பிரணதார்த்தி ஹராசாரியர்', name_hi: 'प्रणतार्तिहराचार्य', era_or_star: 'Panguni Magam', sthalam: 'Sriperumbudur' },
+  { gen: 28, eraGroup: 'era4', name_en: 'Periyaswami Venkatachariar', name_ta: 'பெரியஸ்வாமி வேங்கடாசாரியர்', name_hi: 'पेरियस्वामी वेंकटाचार्य', era_or_star: 'Aani Rohini', sthalam: 'Sriperumbudur' },
+  { gen: 29, eraGroup: 'era4', name_en: 'Pranatharthiharachariar', name_ta: 'பிரணதார்த்தி ஹராசாரியர்', name_hi: 'प्रणतार्तिहराचार्य', era_or_star: 'Avani Uthirattathi • Theertham: Margazhi Shukla Prathamai', sthalam: 'Sriperumbudur' },
+  { gen: 30, eraGroup: 'era4', name_en: 'Varadachariar', name_ta: 'வரதாசாரியர்', name_hi: 'वरदाचार्य', era_or_star: 'Maasi Moolam • Theertham: Purattasi Shukla Dashami', sthalam: 'Sriperumbudur', bio_en: 'Revered grandfather of the Varthamana Swami.', bio_ta: 'வர்த்தமான ஸ்வாமியின் பிதாமஹர்.', bio_hi: 'वर्तमान स्वामी के पूज्य पितामह।' },
+  { gen: 31, eraGroup: 'era4', name_en: 'Appan Ramanujachariar', name_ta: 'அப்பன் ராமானுஜாசாரியர்', name_hi: 'अप्पन रामानुजाचार्य', era_or_star: 'Margazhi Moolam • Avatharam: Thiruvallikeni', sthalam: 'Sriperumbudur', bio_en: 'Born at Kairavani (Thiruvallikeni) in Yuva Varusham; Ubhaya Vedanta scholar and father of the present Swami.', bio_ta: 'திருவல்லிக்கேணியில் அவதரித்த உபய வேதாந்த வித்வான்; வர்த்தமான ஸ்வாமியின் திருத்தகப்பனார்.', bio_hi: 'तिरुवल्लिकेणी में अवतरित उभय वेदांत विद्वान; वर्तमान स्वामी के पिता।' },
   { gen: 32, eraGroup: 'era4', name_en: 'Sri U.Ve. Sriperumbudur Kovil Kandhadai Appan Pranatharthiharacharya Swami', name_ta: 'ஸ்ரீ உ.வே. ஸ்ரீபெரும்பூதூர் கோயில் கந்தாடை அப்பன் ப்ரணதார்த்திஹராசார்ய ஸ்வாமி', name_hi: 'श्री उ.वे. श्रीपेरुम्बुदूर कोविल कंधाडै अप्पन प्रणतार्तिहराचार्य स्वामी', era_or_star: 'Margazhi Visakam • Varthamana Swami', sthalam: 'Lakshmi Bhavanam, Sriperumbudur', bio_en: '32nd & Varthamana Acharya presiding at Lakshmi Bhavanam, 18 North Mada Street, Sriperumbudur, guiding shishyas in Samashrayanam and Nithya Thiruvaradhanam.', bio_ta: 'லக்ஷ்மி பவனம், 18 வடக்குமாட வீதி, ஸ்ரீபெரும்பூதூரில் எழுந்தருளியுள்ள தற்போதைய வர்த்தமான ஆசார்யர்.', bio_hi: 'लक्ष्मी भवनम, 18 उत्तर माड वीथी, श्रीपेरुम्बुदूर में विराजमान वर्तमान आचार्य।' }
 ];
 
@@ -267,7 +307,7 @@ const SACRED_VERSES = [
   {
     sanskrit: 'पार्श्वतः पाणिपद्माभ्यां परिगृह्य भवत्प्रियौ । विन्यस्यन्तं शनैरङ्घ्री मृदुलौ मेदिनीतले ॥',
     tamil: 'பார்ச்வத: பாணிபத்மாப்யாம் பரிக்ருஹ்ய பவத்ப்ரியௌ | விந்யஸ்யந்தம் சநைர் அங்க்ரீ ம்ருதுலௌ மேதிநீதலே ||',
-    meaning_en: 'From Varavaramuni Dinacharyai — Kovil Kandhadai Appan guiding Sri Manavala Mamunigal’s lotus feet.',
+    meaning_en: 'From Varavaramuni Dinacharyai — Kovil Kandhadai Appan gently guiding Sri Manavala Mamunigal’s lotus feet.',
     meaning_ta: 'வரவரமுனி தினசர்யை — ஸ்ரீ மணவாள மாமுனிகளின் திருவடிகளை கோவில் கந்தாடை அப்பன் தாங்கி நடத்திச் செல்லும் வைபவம்.',
     meaning_hi: 'वरवरमुनि दिनचर्या — श्री मणवाळ मामुनिगल के चरणकमलों को संभालते हुए कोविल कंधाडै अप्पन।'
   }
@@ -311,11 +351,11 @@ const I18N = {
     fullThaniyanSub: 'Acharya invocations, Avathara Slokas & Vazhi Thirunamams for daily Anusandhanam',
     pillAll: 'All Verses',
     pillThaniyan: 'Acharya Thaniyans',
-    pillVazhi: 'Vazhi Thirunamam & Naal Paattu',
+    pillVazhi: 'Vazhi Thirunamam',
     pillPurva: 'Purvacharyas',
     lineageKicker: 'Sri Vadhula Gothra Acharya Parampara',
     fullLineageTitle: 'Thirumudi Vargam (32 Generations)',
-    fullLineageSub: 'The spiritual and hereditary Acharya succession descending from Bhagavad Ramanuja and Mudaliandan (Yatiraja Paduka), through Sri Manavala Mamunigal’s disciple Periya Kovil Kandhadai Appan, down to the Varthamana Acharya.',
+    fullLineageSub: 'The spiritual and hereditary Acharya succession descending from Bhagavad Ramanuja and Mudaliandan (Yatiraja Paduka), through Periya Kovil Kandhadai Appan, down to the Varthamana Acharya.',
     searchPlaceholder: 'Search Acharya or Nakshatram...',
     fullVaibhavamTitle: 'Kovil Kandhadai Appan & Thirumaligai Vaibhavam',
     fullVaibhavamSub: 'Historical Chronicles, Sacred Deities & Sampradaya Traditions',
@@ -360,14 +400,14 @@ const I18N = {
     fullEventsTitle: 'சஞ்சாரம், உற்சவங்கள் & அறிவிப்புகள்',
     fullEventsSub: 'புரட்டாசி மகம், மார்கழி விசாகம் மற்றும் சஞ்சார விவரங்கள்',
     fullThaniyanTitle: 'சமாச்ரயண ஸம்ப்ரதாய தனியன்கள் & வாழித் திருநாமங்கள்',
-    fullThaniyanSub: 'நித்ய அனுசந்தானத்திற்கான ஆசார்ய தனியன்கள் மற்றும் நாள் பாட்டு',
+    fullThaniyanSub: 'நித்ய அனுசந்தானத்திற்கான ஆசார்ய தனியன்கள் மற்றும் வாழித் திருநாமங்கள்',
     pillAll: 'அனைத்துப் பாடல்கள்',
     pillThaniyan: 'ஆசார்ய தனியன்கள்',
-    pillVazhi: 'வாழித் திருநாமம் & நாள் பாட்டு',
+    pillVazhi: 'வாழித் திருநாமம்',
     pillPurva: 'பூர்வாசார்யர்கள்',
     lineageKicker: 'ஸ்ரீ வாதூல கோத்ர ஆசார்ய பரம்பரை',
     fullLineageTitle: 'திருமுடிவர்க்கம் (32 தலைமுறைகள்)',
-    fullLineageSub: 'பகவத் ராமாநுஜர் மற்றும் முதலியாண்டான் தொடங்கி, ஸ்ரீ மணவாள மாமுனிகளின் சீடர் பெரிய கோவில் கந்தாடை அப்பன் வழியாக வர்த்தமான ஆசார்யர் வரை தொடரும் குரு பரம்பரை.',
+    fullLineageSub: 'பகவத் ராமாநுஜர் மற்றும் முதலியாண்டான் தொடங்கி, பெரிய கோவில் கந்தாடை அப்பன் வழியாக வர்த்தமான ஆசார்யர் வரை தொடரும் குரு பரம்பரை.',
     searchPlaceholder: 'ஆசார்யர் அல்லது நட்சத்திரம் தேடுக...',
     fullVaibhavamTitle: 'கோவில் கந்தாடை அப்பன் & திருமாளிகை வைபவம்',
     fullVaibhavamSub: 'வரலாற்றுச் சிறப்புகள், திருவாராதன மூர்த்திகள் & ஸம்ப்ரதாயம்',
@@ -419,7 +459,7 @@ const I18N = {
     pillPurva: 'पूर्वाचार्य',
     lineageKicker: 'श्री वाधूल गोत्र आचार्य परंपरा',
     fullLineageTitle: 'तिरुमुडिवर्गम (32 पीढ़ियां)',
-    fullLineageSub: 'भगवद् रामानुजाचार्य एवं मुदलियांडान (यतिराज पादुका) से आरंभ होकर श्री मणवाळ मामुनिगल के शिष्य पेरिय कोविल कंधाडै अप्पन से वर्तमान आचार्य तक की गुरु परंपरा।',
+    fullLineageSub: 'भगवद् रामानुजाचार्य एवं मुदलियांडान (यतिराज पादुका) से आरंभ होकर पेरिय कोविल कंधाडै अप्पन से वर्तमान आचार्य तक की गुरु परंपरा।',
     searchPlaceholder: 'आचार्य या नक्षत्र खोजें...',
     fullVaibhavamTitle: 'कोविल कंधाडै अप्पन एवं तिरुमालिगै वैभव',
     fullVaibhavamSub: 'ऐतिहासिक विवरण, तिरुवाराधन पेरुमाळ एवं संप्रदाय परंपरा',
@@ -438,9 +478,9 @@ function renderVerse() {
   box.style.opacity = '0.25';
   setTimeout(() => {
     const v = SACRED_VERSES[verseIdx];
-    document.getElementById('daily-sanskrit').textContent = v.sanskrit;
-    document.getElementById('daily-tamil').textContent = v.tamil;
-    document.getElementById('daily-meaning').textContent = v['meaning_' + lang] || v.meaning_en;
+    setText('daily-sanskrit', v.sanskrit);
+    setText('daily-tamil', v.tamil);
+    setText('daily-meaning', v['meaning_' + lang] || v.meaning_en);
     box.style.opacity = '1';
   }, 150);
 }
@@ -461,7 +501,7 @@ function setLang(newLang) {
   });
 
   const t = I18N[lang];
-  const map = {
+  Object.entries({
     'top-disclaimer': t.topDisclaimer,
     'nav-sub': t.navSub,
     'nav-title': t.navTitle,
@@ -510,12 +550,7 @@ function setLang(newLang) {
     'back-home-3': t.backHome,
     'back-home-4': t.backHome,
     'footer-disclaimer': t.footerDisclaimer
-  };
-
-  Object.entries(map).forEach(([id, val]) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = val;
-  });
+  }).forEach(([id, val]) => setText(id, val));
 
   const searchInput = document.getElementById('lineage-search');
   if (searchInput) searchInput.placeholder = t.searchPlaceholder;
@@ -525,64 +560,70 @@ function setLang(newLang) {
   renderAll();
 }
 
-function copyText(text, btn) {
-  navigator.clipboard.writeText(text);
+function copyThaniyan(index, btn) {
+  const item = cache.thaniyans[index];
+  if (!item) return;
+  const parts = [item.sanskrit_text || item.devanagari_text || '', item.tamil_text || '', item.english_iast || ''].filter(Boolean);
+  navigator.clipboard.writeText(parts.join('\n\n'));
   const t = I18N[lang];
   btn.textContent = t.copied;
-  setTimeout(() => btn.textContent = t.copy, 1400);
+  setTimeout(() => { btn.textContent = t.copy; }, 1400);
 }
 
-function shareWhatsApp(title, meta) {
-  const msg = `*${title}*\n${meta}\n\n${window.location.origin}`; window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+function shareEvent(index) {
+  const e = cache.events[index];
+  if (!e) return;
+  const title = (lang === 'ta' && e.title_ta) ? e.title_ta : e.title_en;
+  const meta = [e.event_date, e.location].filter(Boolean).join(' • ');
+  const msg = `*${title}*\n${meta}\n\n${window.location.origin}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
-function renderEventCard(e) {
+function renderEventCard(e, idx) {
   const t = I18N[lang];
   const title = (lang === 'ta' && e.title_ta) ? e.title_ta : e.title_en;
   const desc = (lang === 'ta' && e.description_ta) ? e.description_ta : (e.description_en || '');
   return `
-  <article class="p-5 hover:bg-[#FFFDF9] transition ${e.is_pinned ? 'bg-[#FFF7ED]/70 border-l-4 border-l-[#EA580C]' : ''}">
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-      <div class="flex items-center gap-2 text-xs">
-        ${e.event_date ? `<span class="bg-[#FFEDD5] text-[#9A3412] font-bold px-2.5 py-0.5 rounded-md">${e.event_date}</span>` : ''}
-        ${e.location ? `<span class="text-[#C2410C] font-semibold">• ${e.location}</span>` : ''}
+    <article class="p-5 hover:bg-[#FFFDF9] transition ${e.is_pinned ? 'bg-[#FFF7ED]/70 border-l-4 border-l-[#EA580C]' : ''}">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+        <div class="flex items-center gap-2 text-xs">
+          ${e.event_date ? `<span class="bg-[#FFEDD5] text-[#9A3412] font-bold px-2.5 py-0.5 rounded-md">${e.event_date}</span>` : ''}
+          ${e.location ? `<span class="text-[#C2410C] font-semibold">• ${e.location}</span>` : ''}
+        </div>
+        <button type="button" onclick="shareEvent(${idx})" class="cursor-pointer text-xs font-bold text-emerald-700 hover:underline">${t.share}</button>
       </div>
-      <button type="button" onclick="shareWhatsApp(\`${title.replace(/`/g, '')}\`, \`${(e.event_date || '') + ' ' + (e.location || '')}\`)"
-        class="cursor-pointer text-xs font-bold text-emerald-700 hover:underline">
-        ${t.share}
-      </button>
-    </div>
-    <h3 class="font-editorial text-lg font-semibold text-[#431407] leading-snug">${title}</h3>
-    ${e.poster_url ? `<img src="${e.poster_url}" alt="Patrika" loading="lazy" class="mt-3 rounded-xl border border-[#FED7AA] max-h-80 object-contain bg-stone-50" />` : ''}
-    ${desc ? `<p class="text-xs sm:text-sm text-stone-700 mt-2 whitespace-pre-line leading-relaxed">${desc}</p>` : ''}
-  </article>`;
+      <h3 class="font-editorial text-lg font-semibold text-[#431407] leading-snug">${title}</h3>
+      ${e.poster_url ? `<img src="${e.poster_url}" alt="Patrika" loading="lazy" class="mt-3 rounded-xl border border-[#FED7AA] max-h-80 object-contain bg-stone-50" />` : ''}
+      ${desc ? `<p class="text-xs sm:text-sm text-stone-700 mt-2 whitespace-pre-line leading-relaxed">${desc}</p>` : ''}
+    </article>`;
 }
 
-function renderThaniyanCard(item) {
+function renderThaniyanCard(item, idx) {
   const t = I18N[lang];
-  const title = item['title_' + lang] || item.title_en || item.title;
+  const title = item['title_' + lang] || item.title_en || item.title || '';
   const meaning = item['meaning_' + lang] || item.meaning_en || item.meaning || '';
   const skt = item.sanskrit_text || item.devanagari_text || '';
   return `
-  <div class="p-5 sm:p-6 hover:bg-[#FFFDF9] transition space-y-2.5">
-    <div class="flex items-center justify-between gap-2">
-      <h3 class="font-heritage text-sm sm:text-base font-bold text-[#881337]">${title}</h3>
-      <button type="button" onclick="copyText(\`${(item.tamil_text + (item.english_iast ? '\n' + item.english_iast : '')).replace(/`/g, '')}\`, this)"
-        class="cursor-pointer text-xs font-bold bg-[#FFE4E6] hover:bg-[#E11D48] hover:text-white text-[#9F1239] px-3 py-1 rounded-lg transition shrink-0">
-        ${t.copy}
-      </button>
-    </div>
-    ${skt ? `<p class="font-sanskrit text-xs sm:text-sm text-[#9F1239] font-medium whitespace-pre-line leading-relaxed bg-[#FFF1F2] px-3.5 py-2.5 rounded-xl border-l-2 border-[#F43F5E]">${skt}</p>` : ''}
-    <p class="font-tamil text-sm sm:text-base font-semibold text-stone-900 whitespace-pre-line leading-loose">${item.tamil_text}</p>${lang === 'en' && item.english_iast ? `<p class="text-xs italic text-stone-600 whitespace-pre-line">${item.english_iast}</p>` : ''}
-    ${meaning ? `<p class="text-xs text-stone-600 pt-1">${meaning}</p>` : ''}
-  </div>`;
+    <div class="p-5 sm:p-6 hover:bg-[#FFFDF9] transition space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-heritage text-sm sm:text-base font-bold text-[#881337]">${title}</h3>
+        <button type="button" onclick="copyThaniyan(${idx}, this)"
+          class="cursor-pointer text-xs font-bold bg-[#FFE4E6] hover:bg-[#E11D48] hover:text-white text-[#9F1239] px-3 py-1 rounded-lg transition shrink-0">
+          ${t.copy}
+        </button>
+      </div>
+      ${skt ? `<p class="font-sanskrit text-xs sm:text-sm text-[#9F1239] font-medium whitespace-pre-line leading-relaxed bg-[#FFF1F2] px-3.5 py-2.5 rounded-xl border-l-2 border-[#F43F5E]">${skt}</p>` : ''}
+      <p class="font-tamil text-sm sm:text-base font-semibold text-stone-900 whitespace-pre-line leading-loose">${item.tamil_text || ''}</p>
+      ${lang === 'en' && item.english_iast ? `<p class="text-xs italic text-stone-600 whitespace-pre-line">${item.english_iast}</p>` : ''}
+      ${meaning ? `<p class="text-xs text-stone-600 pt-1">${meaning}</p>` : ''}
+    </div>`;
 }
 
 function renderFullThaniyans() {
-  const filtered = currentThaniyanCat === 'all'
-    ? cache.thaniyans
-    : cache.thaniyans.filter(t => (t.category || 'thaniyan') === currentThaniyanCat);
-  document.getElementById('full-thaniyans-list').innerHTML = filtered.map(renderThaniyanCard).join('');
+  const items = cache.thaniyans
+    .map((item, idx) => ({ item, idx }))
+    .filter(({ item }) => currentThaniyanCat === 'all' || (item.category || 'thaniyan') === currentThaniyanCat);
+  setHTML('full-thaniyans-list', items.map(({ item, idx }) => renderThaniyanCard(item, idx)).join(''));
 }
 
 function renderFullLineageTree() {
@@ -596,17 +637,17 @@ function renderFullLineageTree() {
         ? 'பகவத் ராமாநுஜரின் திருவடி சம்பந்தம் பெற்ற முதலியாண்டான் (வாதூல கோத்ரம்) மற்றும் ஸ்ரீரங்கம் திருக்கோயில் நிர்வாகப் பொறுப்பேற்ற கந்தாடை ஆண்டான் பரம்பரை.'
         : lang === 'hi'
           ? 'भगवद् रामानुज से संबंधित मुदलियांडान (वाधूल गोत्र) एवं श्रीरंगम मंदिर प्रशासन संभालने वाले कंधाडै आंडान की परंपरा।'
-          : 'Foundational Vadhula Gothra lineage descending from Mudaliandan (Yatiraja Paduka) and Kandhadai Andan, entrusted with Srirangam ("Kovil") administration.'
+          : 'Foundational Vadhula Gothra lineage descending from Mudaliandan (Yatiraja Paduka) and Kandhadai Andan in Srirangam.'
     },
     {
       id: 'era2',
       badge: lang === 'ta' ? 'தலைமுறைகள் 09 – 14' : lang === 'hi' ? 'पीढ़ी 09 – 14' : 'Generations 09 – 14',
-      title: lang === 'ta' ? 'மணவாள மாமுனிகள் & பெரிய கோயில் கந்தாடையப்பன் காலம்' : lang === 'hi' ? 'श्री मणवाळ मामुनिगल एवं पेरिय कोविल कंधाडै अप्पन काल' : 'Sri Manavala Mamunigal & Ashtadiggaja Era (Kanchipuram)',
+      title: lang === 'ta' ? 'மணவாள மாமுனிகள் & பெரிய கோயில் கந்தாடையப்பன் காலம்' : lang === 'hi' ? 'श्री मणवाळ मामुनिगल एवं कोविल कंधाडै अप्पन काल' : 'Sri Manavala Mamunigal & Ashtadiggaja Era (Kanchipuram)',
       desc: lang === 'ta'
         ? 'ஸ்ரீ மணவாள மாமுனிகளின் அஷ்டதிக்கஜங்களான கோவில் கந்தாடை அண்ணன் மற்றும் பெரிய கோவில் கந்தாடை அப்பன் (புரட்டாசி மகம்) காஞ்சிபுரத்தில் திருமாளிகை நிறுவிய காலம்.'
         : lang === 'hi'
           ? 'श्री मणवाळ मामुनिगल के अष्टदिग्गज कोविल कंधाडै अण्णन एवं पेरिय कोविल कंधाडै अप्पन द्वारा कांचीपुरम तिरुमालिगै की स्थापना।'
-          : 'Era of brothers Kovil Kandhadai Annan and Periya Kovil Kandhadai Appan (Purattasi Magam), establishment of the Kanchipuram Thirumaligai, and Sareeraka Darpanam scholarship.'
+          : 'Era of Kovil Kandhadai Annan and Periya Kovil Kandhadai Appan (Purattasi Magam), establishment of the Kanchipuram Thirumaligai, and Sareeraka Darpanam scholarship.'
     },
     {
       id: 'era3',
@@ -616,7 +657,7 @@ function renderFullLineageTree() {
         ? 'காஞ்சிபுரம் அப்பன் ஸ்வாமி திருமாளிகையில் நித்ய திருவாராதனத்தையும் சமாச்ரயண ஸம்ப்ரதாயத்தையும் வளர்த்த ஆசார்யர்கள்.'
         : lang === 'hi'
           ? 'कांचीपुरम अप्पन स्वामी तिरुमालिगै में नित्य तिरुवाराधनम एवं समाश्रयण संप्रदाय को आगे बढ़ाने वाले आचार्य।'
-          : 'Successive preceptors who safeguarded the daily Thiruvaradhanam of Sri Kalyana Ramar and Samashrayana traditions in Kanchipuram.'
+          : 'Successive Acharyas who preserved daily Thiruvaradhanam of Sri Kalyana Ramar and Samashrayana traditions in Kanchipuram.'
     },
     {
       id: 'era4',
@@ -630,100 +671,175 @@ function renderFullLineageTree() {
     }
   ];
 
-  const container = document.getElementById('full-lineage-tree');
-  container.innerHTML = eras.map(era => {
+  const html = eras.map(era => {
     const nodes = cache.lineage.filter(n => {
-      const matchesEra = (n.eraGroup || 'era3') === era.id;
-      if (!matchesEra) return false;
+      if ((n.eraGroup || 'era3') !== era.id) return false;
       if (!query) return true;
-      return (n.name_en || '').toLowerCase().includes(query) ||
-             (n.name_ta || '').toLowerCase().includes(query) ||
-             (n.name_hi || '').toLowerCase().includes(query) ||
-             (n.era_or_star || '').toLowerCase().includes(query) ||
-             (n.bio_en || '').toLowerCase().includes(query);
+      return `${n.name_en || ''} ${n.name_ta || ''} ${n.name_hi || ''} ${n.era_or_star || ''} ${n.sthalam || ''}`.toLowerCase().includes(query);
     });
-
     if (!nodes.length) return '';
 
     return `
       <section class="glass-panel border border-[#99F6E4] overflow-hidden">
         <div class="bg-gradient-to-r from-[#F0FDFA] to-[#CCFBF1] px-6 py-4 border-b border-[#99F6E4]">
-          <span class="inline-block text-[10px] uppercase tracking-wider font-extrabold bg-[#0F766E] text-white px-2.5 py-0.5 rounded-full">
-            ${era.badge}
-          </span>
+          <span class="inline-block text-[10px] uppercase tracking-wider font-extrabold bg-[#0F766E] text-white px-2.5 py-0.5 rounded-full">${era.badge}</span>
           <h3 class="font-heritage text-base sm:text-lg font-extrabold text-[#115E59] mt-1.5">${era.title}</h3>
           <p class="text-xs text-stone-600 mt-1">${era.desc}</p>
         </div>
-
         <div class="p-5 sm:p-6">
-          <div class="relative border-l-2 border-[#14B8A6] ml-3.5 pl-6 space-y-5">
+          <div class="relative border-l-2 border-[#14B8A6] ml-3.5 pl-6 space-y-4">
             ${nodes.map((n, i) => {
               const num = n.gen || (i + 1);
-              const isHighlight = num === 1 || num === 2 || num === 10 || num === 31 || num === 32;
+              const isHl = [1, 2, 10, 31, 32].includes(num);
               const name = n['name_' + lang] || n.name_en;
               const bio = n['bio_' + lang] || n.bio_en || '';
               return `
-              <div class="relative rounded-2xl p-4 sm:p-5 border ${isHighlight ? 'bg-gradient-to-br from-[#F0FDFA] to-white border-[#5EEAD4] shadow-sm' : 'bg-white border-[#E2E8F0]'} transition hover:border-[#0D9488]">
-                <span class="w-4 h-4 rounded-full ${isHighlight ? 'bg-[#0F766E] ring-4 ring-[#CCFBF1]' : 'bg-[#5EEAD4] ring-4 ring-[#F0FDFA]'} absolute -left-[33px] top-5"></span>
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-2.5">
-                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#CCFBF1] text-[#0F766E] text-xs font-extrabold shrink-0">
-                      ${String(num).padStart(2, '0')}
-                    </span>
-                    <div>
-                      <h4 class="font-bold text-sm sm:text-base text-[#115E59]">${name}</h4>
-                      ${lang === 'en' && n.name_ta ? `<span class="font-tamil text-xs text-[#0F766E] font-medium block">${n.name_ta}</span>` : ''}
+                <div class="relative rounded-2xl p-4 sm:p-5 border ${isHl ? 'bg-gradient-to-br from-[#F0FDFA] to-white border-[#5EEAD4] shadow-sm' : 'bg-white border-stone-200'} transition hover:border-[#0D9488]">
+                  <span class="w-4 h-4 rounded-full ${isHl ? 'bg-[#0F766E] ring-4 ring-[#CCFBF1]' : 'bg-[#5EEAD4] ring-4 ring-[#F0FDFA]'} absolute -left-[33px] top-5"></span>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                      <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#CCFBF1] text-[#0F766E] text-xs font-extrabold shrink-0">${String(num).padStart(2, '0')}</span>
+                      <div>
+                        <h4 class="font-bold text-sm sm:text-base text-[#115E59]">${name}</h4>
+                        ${lang === 'en' && n.name_ta ? `<span class="font-tamil text-xs text-[#0F766E] block">${n.name_ta}</span>` : ''}
+                      </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${n.era_or_star ? `<span class="text-[11px] font-bold bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4] px-2.5 py-0.5 rounded-full">${n.era_or_star}</span>` : ''}
+                      ${n.sthalam ? `<span class="text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-0.5 rounded-full">${n.sthalam}</span>` : ''}
                     </div>
                   </div>
-                  <div class="flex flex-wrap gap-1.5">
-                    ${n.era_or_star ? `<span class="text-[11px] font-bold bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4] px-2.5 py-0.5 rounded-full">${n.era_or_star}</span>` : ''}
-                    ${n.sthalam ? `<span class="text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-0.5 rounded-full">${n.sthalam}</span>` : ''}
-                  </div>
-                </div>
-                ${bio ? `<p class="text-xs sm:text-sm text-stone-600 mt-2.5 leading-relaxed border-t border-stone-100 pt-2.5">${bio}</p>` : ''}
-              </div>`;
+                  ${bio ? `<p class="text-xs sm:text-sm text-stone-600 mt-2.5 leading-relaxed border-t border-stone-100 pt-2">${bio}</p>` : ''}
+                </div>`;
             }).join('')}
           </div>
         </div>
       </section>`;
   }).join('');
+
+  setHTML('full-lineage-tree', html);
+}
+
+function renderVaibhavam(customText) {
+  const vaibhavamData = {
+    en: {
+      home: `
+        <p><strong>Varthamana Acharya:</strong> Sri U.Ve. Sriperumbudur Kovil Kandhadai Appan Pranatharthiharacharya Swami (Margazhi Visakam).</p>
+        <p class="mt-2"><strong>Thirumaligai Seats:</strong> Lakshmi Bhavanam, 18 North Mada Street, Sriperumbudur &amp; Appan Swamy Thirumaligai, Kanchipuram.</p>`,
+      cards: [
+        { k: 'Foundational Acharya', h: 'Sri Kovil Kandhadai Appan (Srinivasa Guru)', bg: 'bg-[#EEF2FF]/70 border-[#C7D2FE]', kc: 'text-[#4338CA]', hc: 'text-[#312E81]', p: 'Born in Srirangam in the Vadhula Gothra lineage of Mudaliandan as the younger brother of Kovil Kandhadai Annan, Sri Kovil Kandhadai Appan (<strong>Purattasi Magam</strong>) was cherished by <strong>Sri Manavala Mamunigal</strong> for his exemplary <em>charama parva nishthai</em> and composed <em>Varavaramuni Vaibhava Vijayam</em>.' },
+        { k: 'Thiruvaradhana Perumal', h: 'Sri Kalyana Ramar & Nithya Thiruvaradhanam', bg: 'bg-[#FFFBEB]/80 border-[#FDE68A]', kc: 'text-[#B45309]', hc: 'text-[#78350F]', p: 'At the Kanchipuram Appan Swamy Thirumaligai, the <em>Thiruvaradhana</em> deities originally worshipped by Swami Erumbiyappa—<strong>Sri Kalyana Ramar</strong> with Thayar, Sri Lakshmanan, and Sri Thiruvadi—are worshipped daily, with <em>Thirukalyanam</em> celebrated every Purattasi Magam.' },
+        { k: 'Present Acharya & Seat', h: 'Sriperumbudur Thirumaligai (Lakshmi Bhavanam)', bg: 'bg-[#F0FDFA]/80 border-[#99F6E4]', kc: 'text-[#0F766E]', hc: 'text-[#115E59]', p: 'Presided over by the 32nd Acharya in the Thirumudi Vargam, <strong>Sri U.Ve. Sriperumbudur Kovil Kandhadai Appan Pranatharthiharacharya Swami</strong> (Margazhi Visakam), at <strong>Lakshmi Bhavanam, 18 North Mada Street, Sriperumbudur</strong>.' },
+        { k: 'Sampradaya Observances', h: 'Key Annual Thirunakshatrams', bg: 'bg-[#FFF1F2]/70 border-[#FECDD3]', kc: 'text-[#BE123C]', hc: 'text-[#881337]', p: '• <strong>Purattasi Magam:</strong> Periya Kovil Kandhadai Appan<br/>• <strong>Aippasi Moolam:</strong> Sri Manavala Mamunigal<br/>• <strong>Margazhi Moolam:</strong> Sri Appan Ramanujachariar Swami<br/>• <strong>Margazhi Visakam:</strong> Varthamana Swami<br/>• <strong>Chithirai Punarpoosam &amp; Thiruvadirai:</strong> Mudaliandan &amp; Emperumanar' }
+      ]
+    },
+    ta: {
+      home: `
+        <p><strong>வர்த்தமான ஸ்வாமி:</strong> ஸ்ரீ உ.வே. ஸ்ரீபெரும்பூதூர் கோயில் கந்தாடை அப்பன் ப்ரணதார்த்திஹராசார்ய ஸ்வாமி (திருநட்சத்திரம்: மார்கழி விசாகம்).</p>
+        <p class="mt-2"><strong>திருமாளிகை இருப்பிடம்:</strong> லக்ஷ்மி பவனம், 18 வடக்குமாட வீதி, ஸ்ரீபெரும்பூதூர் &amp; காஞ்சிபுரம் அப்பன் ஸ்வாமி திருமாளிகை.</p>`,
+      cards: [
+        { k: 'மூல ஆசார்யர்', h: 'ஸ்ரீ கோயில் கந்தாடை அப்பன் ஸ்வாமி', bg: 'bg-[#EEF2FF]/70 border-[#C7D2FE]', kc: 'text-[#4338CA]', hc: 'text-[#312E81]', p: 'முதலியாண்டான் திருவம்சத்தில் (வாதூல கோத்ரம்) ஸ்ரீரங்கத்தில் அவதரித்த <strong>கோயில் கந்தாடை அப்பன்</strong> (<strong>புரட்டாசி மகம்</strong>), ஸ்ரீ மணவாள மாமுனிகளின் அபிமான சிஷ்யராகவும், <em>வரவரமுனி வைபவ விஜயம்</em> அருளிய ஆசார்யராகவும் போற்றப்படுகிறார்.' },
+        { k: 'திருவாராதனப் பெருமாள்', h: 'ஸ்ரீ கல்யாண ராமர் & நித்ய திருவாராதனம்', bg: 'bg-[#FFFBEB]/80 border-[#FDE68A]', kc: 'text-[#B45309]', hc: 'text-[#78350F]', p: 'காஞ்சிபுரம் அப்பன் ஸ்வாமி திருமாளிகையில் எறும்பியப்பா ஆராதித்த <strong>ஸ்ரீ கல்யாண ராமர்</strong>, சீதா பிராட்டி, லக்ஷ்மணன் மற்றும் திருவடி ஆகிய திருவாராதன மூர்த்திகளுக்கு நித்ய ஆராதனையும், ஒவ்வொரு புரட்டாசி மகத்திலும் திருக்கல்யாண உற்சவமும் நடைபெறுகிறது.' },
+        { k: 'வர்த்தமான ஸ்வாமி & இருப்பிடம்', h: 'ஸ்ரீபெரும்பூதூர் திருமாளிகை (லக்ஷ்மி பவனம்)', bg: 'bg-[#F0FDFA]/80 border-[#99F6E4]', kc: 'text-[#0F766E]', hc: 'text-[#115E59]', p: 'திருமுடிவர்க்கத்தின் 32-வது ஆசார்யரான <strong>ஸ்ரீ உ.வே. ஸ்ரீபெரும்பூதூர் கோயில் கந்தாடை அப்பன் ப்ரணதார்த்திஹராசார்ய ஸ்வாமி</strong> (மார்கழி விசாகம்) <strong>லக்ஷ்மி பவனம், 18 வடக்குமாட வீதி, ஸ்ரீபெரும்பூதூரில்</strong> எழுந்தருளியுள்ளார்.' },
+        { k: 'முக்கிய திருநட்சத்திரங்கள்', h: 'வருடாந்திர திருநட்சத்திர உற்சவங்கள்', bg: 'bg-[#FFF1F2]/70 border-[#FECDD3]', kc: 'text-[#BE123C]', hc: 'text-[#881337]', p: '• <strong>புரட்டாசி மகம்:</strong> பெரிய கோயில் கந்தாடை அப்பன்<br/>• <strong>ஐப்பசி மூலம்:</strong> ஸ்ரீ மணவாள மாமுனிகள்<br/>• <strong>மார்கழி மூலம்:</strong> ஸ்ரீ அப்பன் ராமானுஜாசாரியர் ஸ்வாமி<br/>• <strong>மார்கழி விசாகம்:</strong> வர்த்தமான ஸ்வாமி<br/>• <strong>சித்திரை புனர்பூசம் &amp; திருவாதிரை:</strong> முதலியாண்டான் &amp; எம்பெருமானார்' }
+      ]
+    },
+    hi: {
+      home: `
+        <p><strong>वर्तमान स्वामी:</strong> श्री उ.वे. श्रीपेरुम्बुदूर कोविल कंधाडै अप्पन प्रणतार्तिहराचार्य स्वामी (मार्गशीर्ष विशाखा)।</p>
+        <p class="mt-2"><strong>तिरुमालिगै स्थान:</strong> लक्ष्मी भवनम, 18 उत्तर माड वीथी, श्रीपेरुम्बुदूर एवं कांचीपुरम।</p>`,
+      cards: [
+        { k: 'मूल आचार्य', h: 'श्री कोविल कंधाडै अप्पन स्वामी', bg: 'bg-[#EEF2FF]/70 border-[#C7D2FE]', kc: 'text-[#4338CA]', hc: 'text-[#312E81]', p: 'मुदलियांडान की वाधूल गोत्र परंपरा में श्रीरंगम में अवतरित <strong>कोविल कंधाडै अप्पन</strong> (<strong>पुरट्टासि मघम</strong>) श्री मणवाळ मामुनिगल के प्रिय शिष्य तथा <em>वरवरमुनि वैभव विजयम</em> के रचयिता हैं।' },
+        { k: 'तिरुवाराधन पेरुमाळ', h: 'श्री कल्याण रामर एवं नित्य तिरुवाराधनम', bg: 'bg-[#FFFBEB]/80 border-[#FDE68A]', kc: 'text-[#B45309]', hc: 'text-[#78350F]', p: 'कांचीपुरम अप्पन स्वामी तिरुमालिगै में स्वामी एरुम्बियप्पा द्वारा आराधित <strong>श्री कल्याण रामर</strong>, सीता देवी, लक्ष्मण एवं हनुमान जी की नित्य पूजा होती है तथा प्रतिवर्ष पुरट्टासि मघम में तिरुकल्याण उत्सव मनाया जाता है।' },
+        { k: 'वर्तमान आचार्य एवं स्थान', h: 'श्रीपेरुम्बुदूर तिरुमालिगै (लक्ष्मी भवनम)', bg: 'bg-[#F0FDFA]/80 border-[#99F6E4]', kc: 'text-[#0F766E]', hc: 'text-[#115E59]', p: 'तिरुमुडिवर्गम के 32वें एवं वर्तमान आचार्य <strong>श्री उ.वे. श्रीपेरुम्बुदूर कोविल कंधाडै अप्पन प्रणतार्तिहराचार्य स्वामी</strong> (मार्गशीर्ष विशाखा) <strong>लक्ष्मी भवनम, 18 उत्तर माड वीथी, श्रीपेरुम्बुदूर</strong> में विराजमान हैं।' },
+        { k: 'प्रमुख तिरुनक्षत्र', h: 'वार्षिक आचार्य उत्सव', bg: 'bg-[#FFF1F2]/70 border-[#FECDD3]', kc: 'text-[#BE123C]', hc: 'text-[#881337]', p: '• <strong>पुरट्टासि मघम:</strong> पेरिय कोविल कंधाडै अप्पन<br/>• <strong>ऐप्पसि मूलम:</strong> श्री मणवाळ मामुनिगल<br/>• <strong>मार्गशीर्ष मूलम:</strong> श्री अप्पन रामानुजाचार्य स्वामी<br/>• <strong>मार्गशीर्ष विशाखा:</strong> वर्तमान स्वामी<br/>• <strong>चित्तिरै पुनर्वसु एवं आर्द्रा:</strong> मुदलियांडान एवं एम्पेरुमानार' }
+      ]
+    }
+  };
+
+  const data = vaibhavamData[lang] || vaibhavamData.en;
+  setHTML('home-vaibhavam-body', data.home);
+  setHTML('full-vaibhavam-content', `
+    <div class="grid sm:grid-cols-2 gap-5">
+      ${data.cards.map(c => `
+        <div class="${c.bg} border rounded-2xl p-5 space-y-2">
+          <span class="text-[10px] uppercase tracking-wider font-extrabold ${c.kc}">${c.k}</span>
+          <h3 class="font-heritage text-base font-bold ${c.hc}">${c.h}</h3>
+          <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">${c.p}</p>
+        </div>`).join('')}
+    </div>
+    ${customText ? `<div class="pt-5 border-t border-[#E0E7FF] whitespace-pre-line font-editorial text-base text-stone-800">${customText}</div>` : ''}
+  `);
 }
 
 function renderAll() {
   const t = I18N[lang];
 
-  const eventsHtml = cache.events.length
-    ? cache.events.map(renderEventCard).join('')
+  const evHtml = cache.events.length
+    ? cache.events.map((e, i) => renderEventCard(e, i)).join('')
     : `<div class="p-7 text-center text-xs font-medium text-stone-500">${t.noEvents}</div>`;
-  document.getElementById('home-events-list').innerHTML = cache.events.length
-    ? cache.events.slice(0, 3).map(renderEventCard).join('')
-    : eventsHtml;
-  document.getElementById('full-events-list').innerHTML = eventsHtml;
 
-  document.getElementById('home-thaniyans-list').innerHTML = cache.thaniyans.slice(0, 3).map(renderThaniyanCard).join('');
+  setHTML('home-events-list', cache.events.length
+    ? cache.events.slice(0, 3).map((e, i) => renderEventCard(e, i)).join('')
+    : evHtml);
+  setHTML('full-events-list', evHtml);
+
+  setHTML('home-thaniyans-list', cache.thaniyans.slice(0, 3).map((item, i) => renderThaniyanCard(item, i)).join(''));
   renderFullThaniyans();
 
-  const keyGens = [1, 2, 10, 31, 32];
-  const highlights = cache.lineage.filter(n => keyGens.includes(n.gen));
-  document.getElementById('home-lineage-preview').innerHTML = highlights.map(n => `
+  const highlights = cache.lineage.filter(n => [1, 2, 10, 31, 32].includes(n.gen));
+  setHTML('home-lineage-preview', highlights.map(n => `
     <div onclick="switchView('lineage')" class="cursor-pointer p-4 hover:bg-[#F0FDFA]/70 transition">
       <div class="flex items-start justify-between gap-2">
         <div>
           <h3 class="font-bold text-xs sm:text-sm text-[#115E59]">
-            <span class="inline-block bg-[#CCFBF1] text-[#0F766E] px-1.5 py-0.5 rounded text-[10px] mr-1.5">${String(n.gen).padStart(2, '0')}</span>${n['name_' + lang] || n.name_en}
+            <span class="inline-block bg-[#CCFBF1] text-[#0F766E] px-1.5 py-0.5 rounded text-[10px] mr-1.5">${String(n.gen).padStart(2, '0')}</span>
+            ${n['name_' + lang] || n.name_en}
           </h3>
           <p class="text-[11px] text-stone-500 mt-0.5 pl-7">${n.era_or_star || ''}</p>
         </div>
         <span class="text-xs text-[#0D9488] font-bold">→</span>
       </div>
-    </div>
-  `).join('');
+    </div>`).join(''));
 
   renderFullLineageTree();
 
   const hist = cache.content.find(c => c.section_key === 'history');
   const customText = hist ? ((lang === 'ta' && hist.body_ta) ? hist.body_ta : hist.body_en) : '';
+  renderVaibhavam(customText);
+}
 
-  if (lang === 'ta') {
-    document.getElementById('home-vaibhavam-body').innerHTML = `
-      <p><strong>வர்த்தமான ஸ்வாமி:</strong> ஸ்ரீ உ.வே. ஸ்ரீபெரும்பூதூர் கோயில் கந்தாடை அப்பன் ப்ரணதார்த்திஹராசார்ய ஸ்வாமி (திருநட்சத்திரம்: மார்கழி விசாகம்).</p
+async function initApp() {
+  renderPanchangam();
+  renderVerse();
+  renderAll();
+
+  if (typeof sb === 'undefined' || !sb) return;
+  try {
+    const [ev, th, ln, ct] = await Promise.all([
+      sb.from('events').select('*').order('is_pinned', { ascending: false }).order('event_date', { ascending: false }),
+      sb.from('thaniyans').select('*').order('sort_order', { ascending: true }),
+      sb.from('parampara_nodes').select('*').order('sort_order', { ascending: true }),
+      sb.from('site_content').select('*')
+    ]);
+    if (ev.data) cache.events = ev.data;
+    if (th.data && th.data.length) cache.thaniyans = th.data;
+    if (ln.data && ln.data.length > 5) cache.lineage = ln.data;
+    if (ct.data) cache.content = ct.data;
+    renderAll();
+  } catch (err) {
+    console.warn('Supabase sync pending:', err);
+  }
+}
+
+// Safe aliases in case HTML calls alternate handler names
+window.computePanchangam = renderPanchangam;
+window.updatePanchangam = renderPanchangam;
+window.filterThaniyans = setThaniyanCat;
+window.toggleTranslate = toggleMoreLangs;
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
