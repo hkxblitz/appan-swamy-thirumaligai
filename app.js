@@ -1,4 +1,5 @@
 let lang = 'en';
+let externalLang = '';
 let verseIdx = 0;
 let currentView = 'home';
 let currentThaniyanCat = 'all';
@@ -32,6 +33,286 @@ const sanitizeUrl = (url) => {
 
 const mod = (n, m) => ((n % m) + m) % m;
 
+/* =========================================================
+   ALL LANGUAGES LIST (Indian Languages First + All World Languages)
+   ========================================================= */
+const ALL_LANGUAGES = [
+  // Indian & Classical Languages
+  { code: 'te', native: 'తెలుగు', name: 'Telugu' },
+  { code: 'kn', native: 'ಕನ್ನಡ', name: 'Kannada' },
+  { code: 'ml', native: 'മലയാളം', name: 'Malayalam' },
+  { code: 'mr', native: 'मराठी', name: 'Marathi' },
+  { code: 'gu', native: 'ગુજરાતી', name: 'Gujarati' },
+  { code: 'bn', native: 'বাংলা', name: 'Bengali' },
+  { code: 'or', native: 'ଓଡ଼ିଆ', name: 'Odia' },
+  { code: 'pa', native: 'ਪੰਜਾਬੀ', name: 'Punjabi' },
+  { code: 'sa', native: 'संस्कृतम्', name: 'Sanskrit' },
+  { code: 'as', native: 'অসমীয়া', name: 'Assamese' },
+  { code: 'ur', native: 'اردو', name: 'Urdu' },
+  { code: 'ne', native: 'नेपाली', name: 'Nepali' },
+  { code: 'si', native: 'සිංහල', name: 'Sinhala' },
+  { code: 'sd', native: 'سنڌي', name: 'Sindhi' },
+  { code: 'bho', native: 'भोजपुरी', name: 'Bhojpuri' },
+  { code: 'mai', native: 'मैथिली', name: 'Maithili' },
+  { code: 'doi', native: 'डोगरी', name: 'Dogri' },
+  { code: 'kok', native: 'कोंकणी', name: 'Konkani' },
+  { code: 'mni-Mtei', native: 'ꯃꯩꯇꯩꯂꯣꯟ', name: 'Manipuri (Meiteilon)' },
+  { code: 'lus', native: 'Mizo ṭawng', name: 'Mizo' },
+  // Global Languages
+  { code: 'af', native: 'Afrikaans', name: 'Afrikaans' },
+  { code: 'sq', native: 'Shqip', name: 'Albanian' },
+  { code: 'am', native: 'አማርኛ', name: 'Amharic' },
+  { code: 'ar', native: 'العربية', name: 'Arabic' },
+  { code: 'hy', native: 'Հայերեն', name: 'Armenian' },
+  { code: 'ay', native: 'Aymar aru', name: 'Aymara' },
+  { code: 'az', native: 'Azərbaycan', name: 'Azerbaijani' },
+  { code: 'bm', native: 'Bamanankan', name: 'Bambara' },
+  { code: 'eu', native: 'Euskara', name: 'Basque' },
+  { code: 'be', native: 'Беларуская', name: 'Belarusian' },
+  { code: 'bs', native: 'Bosanski', name: 'Bosnian' },
+  { code: 'bg', native: 'Български', name: 'Bulgarian' },
+  { code: 'ca', native: 'Català', name: 'Catalan' },
+  { code: 'ceb', native: 'Binisaya', name: 'Cebuano' },
+  { code: 'ny', native: 'Chichewa', name: 'Chichewa' },
+  { code: 'zh-CN', native: '简体中文', name: 'Chinese (Simplified)' },
+  { code: 'zh-TW', native: '繁體中文', name: 'Chinese (Traditional)' },
+  { code: 'co', native: 'Corsu', name: 'Corsican' },
+  { code: 'hr', native: 'Hrvatski', name: 'Croatian' },
+  { code: 'cs', native: 'Čeština', name: 'Czech' },
+  { code: 'da', native: 'Dansk', name: 'Danish' },
+  { code: 'dv', native: 'ދިވެހި', name: 'Dhivehi' },
+  { code: 'nl', native: 'Nederlands', name: 'Dutch' },
+  { code: 'eo', native: 'Esperanto', name: 'Esperanto' },
+  { code: 'et', native: 'Eesti', name: 'Estonian' },
+  { code: 'ee', native: 'Eʋegbe', name: 'Ewe' },
+  { code: 'tl', native: 'Filipino', name: 'Filipino' },
+  { code: 'fi', native: 'Suomi', name: 'Finnish' },
+  { code: 'fr', native: 'Français', name: 'French' },
+  { code: 'fy', native: 'Frysk', name: 'Frisian' },
+  { code: 'gl', native: 'Galego', name: 'Galician' },
+  { code: 'ka', native: 'ქართული', name: 'Georgian' },
+  { code: 'de', native: 'Deutsch', name: 'German' },
+  { code: 'el', native: 'Ελληνικά', name: 'Greek' },
+  { code: 'gn', native: 'Avañeʼẽ', name: 'Guarani' },
+  { code: 'ht', native: 'Kreyòl ayisyen', name: 'Haitian Creole' },
+  { code: 'ha', native: 'Hausa', name: 'Hausa' },
+  { code: 'haw', native: 'ʻŌlelo Hawaiʻi', name: 'Hawaiian' },
+  { code: 'iw', native: 'עברית', name: 'Hebrew' },
+  { code: 'hmn', native: 'Hmoob', name: 'Hmong' },
+  { code: 'hu', native: 'Magyar', name: 'Hungarian' },
+  { code: 'is', native: 'Íslenska', name: 'Icelandic' },
+  { code: 'ig', native: 'Igbo', name: 'Igbo' },
+  { code: 'ilo', native: 'Ilokano', name: 'Ilocano' },
+  { code: 'id', native: 'Bahasa Indonesia', name: 'Indonesian' },
+  { code: 'ga', native: 'Gaeilge', name: 'Irish' },
+  { code: 'it', native: 'Italiano', name: 'Italian' },
+  { code: 'ja', native: '日本語', name: 'Japanese' },
+  { code: 'jw', native: 'Basa Jawa', name: 'Javanese' },
+  { code: 'kk', native: 'Қазақ тілі', name: 'Kazakh' },
+  { code: 'km', native: 'ភាសាខ្មែរ', name: 'Khmer' },
+  { code: 'rw', native: 'Kinyarwanda', name: 'Kinyarwanda' },
+  { code: 'ko', native: '한국어', name: 'Korean' },
+  { code: 'kri', native: 'Krio', name: 'Krio' },
+  { code: 'ku', native: 'Kurdî (Kurmancî)', name: 'Kurdish (Kurmanji)' },
+  { code: 'ckb', native: 'کوردی (سۆرانی)', name: 'Kurdish (Sorani)' },
+  { code: 'ky', native: 'Кыргызча', name: 'Kyrgyz' },
+  { code: 'lo', native: 'ລາວ', name: 'Lao' },
+  { code: 'la', native: 'Latina', name: 'Latin' },
+  { code: 'lv', native: 'Latviešu', name: 'Latvian' },
+  { code: 'ln', native: 'Lingála', name: 'Lingala' },
+  { code: 'lt', native: 'Lietuvių', name: 'Lithuanian' },
+  { code: 'lg', native: 'Luganda', name: 'Luganda' },
+  { code: 'lb', native: 'Lëtzebuergesch', name: 'Luxembourgish' },
+  { code: 'mk', native: 'Македонски', name: 'Macedonian' },
+  { code: 'mg', native: 'Malagasy', name: 'Malagasy' },
+  { code: 'ms', native: 'Bahasa Melayu', name: 'Malay' },
+  { code: 'mt', native: 'Malti', name: 'Maltese' },
+  { code: 'mi', native: 'Māori', name: 'Maori' },
+  { code: 'mn', native: 'Монгол', name: 'Mongolian' },
+  { code: 'my', native: 'မြန်မာ', name: 'Myanmar (Burmese)' },
+  { code: 'no', native: 'Norsk', name: 'Norwegian' },
+  { code: 'om', native: 'Afaan Oromoo', name: 'Oromo' },
+  { code: 'ps', native: 'پښتو', name: 'Pashto' },
+  { code: 'fa', native: 'فارسی', name: 'Persian' },
+  { code: 'pl', native: 'Polski', name: 'Polish' },
+  { code: 'pt', native: 'Português', name: 'Portuguese' },
+  { code: 'qu', native: 'Runasimi', name: 'Quechua' },
+  { code: 'ro', native: 'Română', name: 'Romanian' },
+  { code: 'ru', native: 'Русский', name: 'Russian' },
+  { code: 'sm', native: 'Gagana Sāmoa', name: 'Samoan' },
+  { code: 'gd', native: 'Gàidhlig', name: 'Scots Gaelic' },
+  { code: 'nso', native: 'Sepedi', name: 'Sepedi' },
+  { code: 'sr', native: 'Српски', name: 'Serbian' },
+  { code: 'st', native: 'Sesotho', name: 'Sesotho' },
+  { code: 'sn', native: 'ChiShona', name: 'Shona' },
+  { code: 'sk', native: 'Slovenčina', name: 'Slovak' },
+  { code: 'sl', native: 'Slovenščina', name: 'Slovenian' },
+  { code: 'so', native: 'Soomaali', name: 'Somali' },
+  { code: 'es', native: 'Español', name: 'Spanish' },
+  { code: 'su', native: 'Basa Sunda', name: 'Sundanese' },
+  { code: 'sw', native: 'Kiswahili', name: 'Swahili' },
+  { code: 'sv', native: 'Svenska', name: 'Swedish' },
+  { code: 'tg', native: 'Тоҷикӣ', name: 'Tajik' },
+  { code: 'tt', native: 'Татар', name: 'Tatar' },
+  { code: 'th', native: 'ไทย', name: 'Thai' },
+  { code: 'ti', native: 'ትግርኛ', name: 'Tigrinya' },
+  { code: 'ts', native: 'Xitsonga', name: 'Tsonga' },
+  { code: 'tr', native: 'Türkçe', name: 'Turkish' },
+  { code: 'tk', native: 'Türkmençe', name: 'Turkmen' },
+  { code: 'ak', native: 'Twi', name: 'Twi' },
+  { code: 'uk', native: 'Українська', name: 'Ukrainian' },
+  { code: 'ug', native: 'ئۇيغۇرچە', name: 'Uyghur' },
+  { code: 'uz', native: 'Oʻzbek', name: 'Uzbek' },
+  { code: 'vi', native: 'Tiếng Việt', name: 'Vietnamese' },
+  { code: 'cy', native: 'Cymraeg', name: 'Welsh' },
+  { code: 'xh', native: 'isiXhosa', name: 'Xhosa' },
+  { code: 'yi', native: 'ייִדיש', name: 'Yiddish' },
+  { code: 'yo', native: 'Yorùbá', name: 'Yoruba' },
+  { code: 'zu', native: 'isiZulu', name: 'Zulu' }
+];
+
+function getGoogTransTarget() {
+  const match = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
+  if (!match) return '';
+  const parts = decodeURIComponent(match[1]).split('/');
+  const target = parts[2] || '';
+  return target && target !== 'en' ? target : '';
+}
+
+function setGoogTransCookie(targetCode) {
+  const host = window.location.hostname;
+  const parts = host.split('.');
+  const rootDomain = parts.length > 2 ? '.' + parts.slice(-2).join('.') : '';
+
+  if (!targetCode) {
+    const expired = 'expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+    document.cookie = `googtrans=; ${expired}`;
+    if (host) document.cookie = `googtrans=; domain=${host}; ${expired}`;
+    if (rootDomain) document.cookie = `googtrans=; domain=${rootDomain}; ${expired}`;
+    return;
+  }
+
+  const val = `/en/${targetCode}`;
+  document.cookie = `googtrans=${val}; path=/`;
+  if (host && host !== 'localhost') {
+    document.cookie = `googtrans=${val}; domain=${host}; path=/`;
+  }
+  if (rootDomain) {
+    document.cookie = `googtrans=${val}; domain=${rootDomain}; path=/`;
+  }
+}
+
+function updateOtherLangButtonUI() {
+  const t = I18N[lang] || I18N.en;
+  const labelEl = document.getElementById('btn-other-lang-label');
+  const btnEl = document.getElementById('btn-other-lang');
+  const resetBtn = document.getElementById('btn-reset-lang');
+  const found = ALL_LANGUAGES.find(l => l.code === externalLang);
+
+  if (found && btnEl && labelEl) {
+    labelEl.textContent = found.native;
+    btnEl.className = 'cursor-pointer inline-flex items-center gap-1.5 text-xs font-bold bg-[#9A3412] text-white border border-transparent px-3 py-2 rounded-xl shadow-sm transition';
+    if (resetBtn) resetBtn.classList.remove('hidden');
+  } else if (btnEl && labelEl) {
+    labelEl.textContent = t.otherLang;
+    btnEl.className = 'cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold bg-white hover:bg-[#FAF0DF] text-[#6E2614] border border-[#E5D5BC] px-3 py-2 rounded-xl transition';
+    if (resetBtn) resetBtn.classList.add('hidden');
+  }
+}
+
+function renderLangMenu() {
+  const q = (document.getElementById('lang-search')?.value || '').toLowerCase().trim();
+  const filtered = ALL_LANGUAGES.filter(l =>
+    !q || l.name.toLowerCase().includes(q) || l.native.toLowerCase().includes(q) || l.code.toLowerCase().includes(q)
+  );
+
+  const html = filtered.length
+    ? filtered.map(l => {
+        const isActive = externalLang === l.code;
+        return `
+          <button type="button" onclick="selectExternalLanguage('${l.code}')"
+            class="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 text-xs transition cursor-pointer ${isActive ? 'bg-[#FFEDD5] text-[#9A3412] font-bold' : 'hover:bg-[#FAF0DF]/70 text-[#261E1B]'}">
+            <span class="font-semibold">${escapeHTML(l.native)}</span>
+            <span class="text-[11px] ${isActive ? 'text-[#9A3412]' : 'text-[#7C4A2D]'}">${escapeHTML(l.name)}${isActive ? ' ✓' : ''}</span>
+          </button>`;
+      }).join('')
+    : `<div class="p-4 text-center text-xs text-stone-500">No matching language</div>`;
+
+  setHTML('lang-list', html);
+}
+
+function toggleMoreLangs(forceOpen) {
+  const menu = document.getElementById('lang-menu');
+  const btn = document.getElementById('btn-other-lang');
+  if (!menu) return;
+
+  const willOpen = typeof forceOpen === 'boolean' ? forceOpen : menu.classList.contains('hidden');
+  menu.classList.toggle('hidden', !willOpen);
+  if (btn) btn.setAttribute('aria-expanded', String(willOpen));
+
+  if (willOpen) {
+    renderLangMenu();
+    const search = document.getElementById('lang-search');
+    if (search) {
+      search.value = '';
+      renderLangMenu();
+      setTimeout(() => search.focus(), 40);
+    }
+  }
+}
+
+function selectExternalLanguage(code) {
+  toggleMoreLangs(false);
+  if (!code) return;
+
+  // Ensure base content is in English so Google Translate translates accurately
+  if (lang !== 'en') {
+    setLang('en', { skipReload: true });
+  }
+
+  externalLang = code;
+  setGoogTransCookie(code);
+  updateOtherLangButtonUI();
+  renderLangMenu();
+
+  // Visually un-highlight En/Ta/Hi pills while an external language is active
+  const fontClasses = { en: '', ta: 'font-tamil', hi: 'font-sanskrit' };
+  ['en', 'ta', 'hi'].forEach(c => {
+    const b = document.getElementById('btn-' + c);
+    if (b) {
+      b.className = `px-3 py-1.5 rounded-lg text-[#6E2614] hover:text-[#261E1B] transition cursor-pointer ${fontClasses[c]}`.trim();
+    }
+  });
+
+  const applyCombo = (attempts = 0) => {
+    const combo = document.querySelector('.goog-te-combo');
+    if (combo) {
+      combo.value = code;
+      combo.dispatchEvent(new Event('change'));
+    } else if (attempts < 25) {
+      setTimeout(() => applyCombo(attempts + 1), 200);
+    } else {
+      window.location.reload();
+    }
+  };
+  applyCombo();
+}
+
+function resetExternalTranslation(targetLang = 'en') {
+  externalLang = '';
+  setGoogTransCookie('');
+  try {
+    sessionStorage.setItem('preferredLang', targetLang);
+  } catch {}
+
+  const combo = document.querySelector('.goog-te-combo');
+  if (combo) {
+    combo.value = '';
+    combo.dispatchEvent(new Event('change'));
+  }
+  window.location.reload();
+}
+
 function resolveTimeZone(raw) {
   const map = {
     IST: 'Asia/Kolkata',
@@ -51,11 +332,6 @@ function resolveTimeZone(raw) {
   } catch {
     return 'Asia/Kolkata';
   }
-}
-
-function toggleMoreLangs() {
-  const box = document.getElementById('google_translate_element');
-  if (box) box.classList.toggle('hidden');
 }
 
 function switchView(viewName) {
@@ -341,7 +617,10 @@ const I18N = {
     topDisclaimer: 'Shishya Community Archive • Not an Official Thirumaligai Website',
     navSub: 'Sriperumbudur • Kanchipuram • Vadhula Gothram',
     navTitle: 'Kovil Kandhadai Appan Thirumaligai',
-    otherLang: 'Other Languages ▾',
+    otherLang: 'Other Languages',
+    langMenuTitle: 'Translate Page',
+    langSearchPlaceholder: 'Search any language...',
+    resetLang: '↺ Back to Original',
     navHome: 'Home',
     navEvents: 'Sancharam & Notices',
     navThaniyans: 'Thaniyans',
@@ -395,7 +674,10 @@ const I18N = {
     topDisclaimer: 'சிஷ்யர்களின் தகவல் தளம் • அதிகாரப்பூர்வ இணையதளம் அல்ல',
     navSub: 'ஸ்ரீபெரும்பூதூர் • காஞ்சிபுரம் • வாதூல கோத்ரம்',
     navTitle: 'கோவில் கந்தாடை அப்பன் திருமாளிகை',
-    otherLang: 'பிற மொழிகள் ▾',
+    otherLang: 'பிற மொழிகள்',
+    langMenuTitle: 'பக்கத்தை மொழிபெயர்க்க',
+    langSearchPlaceholder: 'மொழியைத் தேடுக...',
+    resetLang: '↺ மூல மொழிக்குத் திரும்பு',
     navHome: 'முகப்பு',
     navEvents: 'சஞ்சாரம் & அறிவிப்புகள்',
     navThaniyans: 'தனியன்கள்',
@@ -449,7 +731,10 @@ const I18N = {
     topDisclaimer: 'शिष्य समुदाय संग्रह • यह तिरुमालिगै की आधिकारिक वेबसाइट नहीं है',
     navSub: 'श्रीपेरुम्बुदूर • कांचीपुरम • वाधूल गोत्र',
     navTitle: 'कोविल कंधाडै अप्पन तिरुमालिगै',
-    otherLang: 'अन्य भाषाएं ▾',
+    otherLang: 'अन्य भाषाएं',
+    langMenuTitle: 'पृष्ठ का अनुवाद करें',
+    langSearchPlaceholder: 'भाषा खोजें...',
+    resetLang: '↺ मूल भाषा पर लौटें',
     navHome: 'मुख्य पृष्ठ',
     navEvents: 'संचारम एवं सूचनाएं',
     navThaniyans: 'तनियन',
@@ -520,8 +805,16 @@ function nextVerse() {
   renderVerse();
 }
 
-function setLang(newLang) {
-  lang = I18N[newLang] ? newLang : 'en';
+function setLang(newLang, opts = {}) {
+  const target = I18N[newLang] ? newLang : 'en';
+
+  // If Google Translate is active, clear its cookie & reload cleanly into the chosen hand-curated language
+  if (!opts.skipReload && (externalLang || getGoogTransTarget())) {
+    resetExternalTranslation(target);
+    return;
+  }
+
+  lang = target;
   document.documentElement.lang = lang;
 
   const fontClasses = { en: '', ta: 'font-tamil', hi: 'font-sanskrit' };
@@ -539,7 +832,8 @@ function setLang(newLang) {
     'top-disclaimer': t.topDisclaimer,
     'nav-sub': t.navSub,
     'nav-title': t.navTitle,
-    'btn-other-lang': t.otherLang,
+    'lang-menu-title': t.langMenuTitle,
+    'btn-reset-lang': t.resetLang,
     'nav-home': t.navHome,
     'nav-events': t.navEvents,
     'nav-thaniyans': t.navThaniyans,
@@ -589,6 +883,10 @@ function setLang(newLang) {
   const searchInput = document.getElementById('lineage-search');
   if (searchInput) searchInput.placeholder = t.searchPlaceholder;
 
+  const langSearchInput = document.getElementById('lang-search');
+  if (langSearchInput) langSearchInput.placeholder = t.langSearchPlaceholder;
+
+  updateOtherLangButtonUI();
   renderPanchangam();
   renderVerse();
   renderAll();
@@ -686,13 +984,13 @@ function renderThaniyanCard(item, idx) {
       <div class="flex items-center justify-between gap-2">
         <h3 class="font-heritage text-sm sm:text-base font-bold text-[#881337]">${title}</h3>
         <button type="button" onclick="copyThaniyan(${idx}, this)"
-          class="cursor-pointer text-xs font-bold bg-[#FFE4E6] hover:bg-[#E11D48] hover:text-white text-[#9F1239] px-3 py-1 rounded-lg transition shrink-0">
+          class="cursor-pointer text-xs font-bold bg-[#FFE4E6] hover:bg-[#E11D48] hover:text-white text-[#9F1239] px-3 py-1 rounded-lg transition shrink-0 notranslate">
           ${escapeHTML(t.copy)}
         </button>
       </div>
-      ${skt ? `<p class="font-sanskrit text-xs sm:text-sm text-[#9F1239] font-medium whitespace-pre-line leading-relaxed bg-[#FFF1F2] px-3.5 py-2.5 rounded-xl border-l-2 border-[#F43F5E]">${skt}</p>` : ''}
-      ${tamil ? `<p class="font-tamil text-sm sm:text-base font-semibold text-stone-900 whitespace-pre-line leading-loose">${tamil}</p>` : ''}
-      ${lang === 'en' && iast ? `<p class="text-xs italic text-stone-600 whitespace-pre-line">${iast}</p>` : ''}
+      ${skt ? `<p class="font-sanskrit text-xs sm:text-sm text-[#9F1239] font-medium whitespace-pre-line leading-relaxed bg-[#FFF1F2] px-3.5 py-2.5 rounded-xl border-l-2 border-[#F43F5E] notranslate">${skt}</p>` : ''}
+      ${tamil ? `<p class="font-tamil text-sm sm:text-base font-semibold text-stone-900 whitespace-pre-line leading-loose notranslate">${tamil}</p>` : ''}
+      ${lang === 'en' && iast ? `<p class="text-xs italic text-stone-600 whitespace-pre-line notranslate">${iast}</p>` : ''}
       ${meaning ? `<p class="text-xs text-stone-600 pt-1">${meaning}</p>` : ''}
     </div>`;
 }
@@ -789,7 +1087,7 @@ function renderFullLineageTree() {
                       <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#CCFBF1] text-[#0F766E] text-xs font-extrabold shrink-0">${String(num).padStart(2, '0')}</span>
                       <div>
                         <h4 class="font-bold text-sm sm:text-base text-[#115E59]">${name}</h4>
-                        ${lang === 'en' && nameTa ? `<span class="font-tamil text-xs text-[#0F766E] block">${nameTa}</span>` : ''}
+                        ${lang === 'en' && nameTa ? `<span class="font-tamil text-xs text-[#0F766E] block notranslate">${nameTa}</span>` : ''}
                       </div>
                     </div>
                     <div class="flex flex-wrap gap-1.5">
@@ -910,13 +1208,44 @@ function normalizeLineageRow(n, idx) {
 }
 
 async function initApp() {
-  renderPanchangam();
-  renderVerse();
-  renderAll();
+  // Detect active Google Translate cookie OR preferred curated language after reset
+  const activeGoog = getGoogTransTarget();
+  let preferred = 'en';
+  try {
+    preferred = sessionStorage.getItem('preferredLang') || 'en';
+    sessionStorage.removeItem('preferredLang');
+  } catch {}
+
+  if (activeGoog) {
+    externalLang = activeGoog;
+    setLang('en', { skipReload: true });
+    const fontClasses = { en: '', ta: 'font-tamil', hi: 'font-sanskrit' };
+    ['en', 'ta', 'hi'].forEach(c => {
+      const b = document.getElementById('btn-' + c);
+      if (b) {
+        b.className = `px-3 py-1.5 rounded-lg text-[#6E2614] hover:text-[#261E1B] transition cursor-pointer ${fontClasses[c]}`.trim();
+      }
+    });
+  } else {
+    setLang(preferred, { skipReload: true });
+  }
+
+  renderLangMenu();
 
   if (!panchangTimer) {
     panchangTimer = setInterval(renderPanchangam, 60000);
   }
+
+  // Close language dropdown when clicking outside or pressing Escape
+  document.addEventListener('click', (e) => {
+    const wrap = document.getElementById('lang-dropdown-wrap');
+    if (wrap && !wrap.contains(e.target)) {
+      toggleMoreLangs(false);
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') toggleMoreLangs(false);
+  });
 
   const client = (typeof sb !== 'undefined' && sb) ? sb : window.sb;
   if (!client) return;
@@ -957,6 +1286,9 @@ window.setLang = setLang;
 window.nextVerse = nextVerse;
 window.toggleMoreLangs = toggleMoreLangs;
 window.toggleTranslate = toggleMoreLangs;
+window.renderLangMenu = renderLangMenu;
+window.selectExternalLanguage = selectExternalLanguage;
+window.resetExternalTranslation = resetExternalTranslation;
 window.setThaniyanCat = setThaniyanCat;
 window.filterThaniyans = setThaniyanCat;
 window.renderPanchangam = renderPanchangam;
