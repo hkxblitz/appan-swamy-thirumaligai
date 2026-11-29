@@ -63,6 +63,18 @@
     }
     .view-animate { animation: viewEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
+    @keyframes popFade {
+      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .popover-animate { animation: popFade 0.18s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+    @keyframes cardPulse {
+      0% { opacity: 0.45; transform: translateY(3px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .panchang-refresh { animation: cardPulse 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
     /* Completely suppress Google Translate top bar, tooltips & floating branding */
     .goog-te-banner-frame,
     .goog-te-banner-frame.skiptranslate,
@@ -82,7 +94,6 @@
       background-color: transparent !important;
       box-shadow: none !important;
     }
-    /* Keep native Google widget mounted off-screen so custom dropdown controls it */
     #google_translate_element {
       position: fixed !important;
       left: -9999px !important;
@@ -151,13 +162,13 @@
             <button type="button" onclick="toggleMoreLangs()" id="btn-other-lang" aria-expanded="false" aria-haspopup="listbox"
               class="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold bg-white hover:bg-[#FAF0DF] text-[#6E2614] border border-[#E5D5BC] px-3 py-2 rounded-xl shadow-xs transition">
               <span id="btn-other-lang-label">Other Languages</span>
-              <svg class="w-3.5 h-3.5 opacity-75" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <svg id="lang-chevron" class="w-3.5 h-3.5 opacity-75 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
               </svg>
             </button>
 
             <div id="lang-menu" role="listbox"
-              class="hidden absolute right-0 mt-2 w-72 sm:w-80 bg-[#FFFDF9] border border-[#E5D5BC] rounded-2xl shadow-xl z-50 overflow-hidden">
+              class="hidden popover-animate absolute right-0 mt-2 w-72 sm:w-80 bg-[#FFFDF9] border border-[#E5D5BC] rounded-2xl shadow-xl z-50 overflow-hidden">
               <div class="p-2.5 bg-[#FAF0DF]/70 border-b border-[#E5D5BC] space-y-2">
                 <div class="flex items-center justify-between gap-2 px-1">
                   <span class="text-[11px] font-bold text-[#7C4A2D]" id="lang-menu-title">Translate Page</span>
@@ -214,9 +225,9 @@
     <!-- ========================================================= -->
     <div id="view-home" class="space-y-6 view-animate">
 
-      <!-- Dedicated Panchangam & Daily Timings Section with Time Zone Selector -->
-      <section class="glass-panel border border-[#FDE68A] overflow-hidden">
-        <div class="bg-gradient-to-r from-[#FFFBEB] via-[#FEF3C7] to-[#FFEDD5] px-5 py-3.5 border-b border-[#FDE68A] flex flex-wrap items-center justify-between gap-3">
+      <!-- Dedicated Panchangam & Daily Timings Section with Custom Smooth Time Zone Selector -->
+      <section class="glass-panel border border-[#FDE68A] relative z-20">
+        <div class="bg-gradient-to-r from-[#FFFBEB] via-[#FEF3C7] to-[#FFEDD5] px-5 py-3.5 border-b border-[#FDE68A] rounded-t-[18px] flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-[#D97706]"></span>
             <h2 class="font-heritage text-sm sm:text-base font-bold text-[#78350F]" id="panchang-section-title">
@@ -225,55 +236,64 @@
             <span class="text-xs font-semibold text-[#92400E]" id="panchang-gregorian"></span>
           </div>
 
-          <!-- Time Zone Selector (Defaults to IST) -->
+          <!-- Smooth Inbuilt Time Zone Selector (Defaults to IST) -->
           <div class="flex items-center gap-2">
-            <label for="tz-select" class="text-[11px] font-bold text-[#92400E]" id="lbl-tz">Time Zone:</label>
-            <select id="tz-select" onchange="renderPanchangam()"
-              class="text-xs font-bold bg-white/95 border border-[#FCD34D] text-[#78350F] rounded-xl px-3 py-1.5 shadow-sm focus:outline-none cursor-pointer">
-              <option value="Asia/Kolkata" selected>IST (India Standard Time)</option>
-              <option value="Asia/Singapore">SGT (Singapore / Malaysia)</option>
-              <option value="Asia/Dubai">GST (UAE / Gulf)</option>
-              <option value="Europe/London">GMT / BST (United Kingdom)</option>
-              <option value="America/New_York">EST / EDT (US East Coast)</option>
-              <option value="America/Los_Angeles">PST / PDT (US West Coast)</option>
-            </select>
+            <span class="text-[11px] font-bold text-[#92400E]" id="lbl-tz">Time Zone:</span>
+            <div class="relative notranslate" id="tz-dropdown-wrap">
+              <button type="button" onclick="toggleTzMenu()" id="btn-tz" aria-expanded="false" aria-haspopup="listbox"
+                class="cursor-pointer inline-flex items-center gap-2 text-xs font-bold bg-white/95 hover:bg-white border border-[#FCD34D] text-[#78350F] rounded-xl px-3 py-1.5 shadow-sm transition">
+                <span id="tz-current-label">IST • India (Chennai)</span>
+                <svg id="tz-chevron" class="w-3.5 h-3.5 text-[#B45309] transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
+              </button>
+
+              <div id="tz-menu" role="listbox"
+                class="hidden popover-animate absolute right-0 mt-2 w-72 sm:w-80 bg-[#FFFDF9] border border-[#FCD34D] rounded-2xl shadow-xl z-50 overflow-hidden">
+                <div class="p-2.5 bg-[#FFFBEB] border-b border-[#FDE68A]">
+                  <input type="text" id="tz-search" oninput="renderTzMenu()" placeholder="Search city or time zone..."
+                    class="w-full text-xs bg-white border border-[#FCD34D] text-[#431407] rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D97706]" />
+                </div>
+                <div id="tz-list" class="max-h-72 overflow-y-auto divide-y divide-[#FEF3C7]"></div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div class="bg-[#FFFBEB]/80 border border-[#FDE68A] p-3.5 rounded-xl">
+        <div id="panchang-cards-grid" class="p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div class="bg-[#FFFBEB]/80 border border-[#FDE68A] p-3.5 rounded-xl transition-colors">
             <span class="text-[10px] uppercase tracking-wider font-bold text-[#B45309] block" id="lbl-masa">Tamil Month</span>
             <span class="text-sm font-extrabold text-[#78350F] mt-1 block" id="val-masa">—</span>
             <span class="text-[11px] text-[#92400E]" id="val-paksha">—</span>
           </div>
 
-          <div class="bg-[#FFF7ED]/80 border border-[#FED7AA] p-3.5 rounded-xl">
+          <div class="bg-[#FFF7ED]/80 border border-[#FED7AA] p-3.5 rounded-xl transition-colors">
             <span class="text-[10px] uppercase tracking-wider font-bold text-[#C2410C] block" id="lbl-tithi">Tithi</span>
             <span class="text-sm font-extrabold text-[#7C2D12] mt-1 block" id="val-tithi">—</span>
-            <span class="text-[11px] text-[#9A3412]" id="val-local-time">—</span>
+            <span class="text-[11px] font-semibold text-[#9A3412] tabular-nums" id="val-local-time">—</span>
           </div>
 
-          <div class="bg-[#FFF1F2]/80 border border-[#FECDD3] p-3.5 rounded-xl">
+          <div class="bg-[#FFF1F2]/80 border border-[#FECDD3] p-3.5 rounded-xl transition-colors">
             <span class="text-[10px] uppercase tracking-wider font-bold text-[#BE123C] block" id="lbl-nakshatra">Nakshatram</span>
             <span class="text-sm font-extrabold text-[#881337] mt-1 block" id="val-nakshatra">—</span>
             <span class="text-[11px] text-[#9F1239]" id="val-weekday">—</span>
           </div>
 
-          <div class="bg-[#FEF2F2]/80 border border-[#FECACA] p-3.5 rounded-xl">
+          <div class="bg-[#FEF2F2]/80 border border-[#FECACA] p-3.5 rounded-xl transition-colors">
             <span class="text-[10px] uppercase tracking-wider font-bold text-[#B91C1C] block" id="lbl-rahu">Rahu Kalam</span>
-            <span class="text-xs sm:text-sm font-extrabold text-[#7F1D1D] mt-1 block" id="val-rahu">—</span>
+            <span class="text-xs sm:text-sm font-extrabold text-[#7F1D1D] mt-1 block tabular-nums" id="val-rahu">—</span>
             <span class="text-[11px] text-[#991B1B]" id="lbl-avoid">Avoid Auspicious Starts</span>
           </div>
 
-          <div class="bg-[#F0FDFA]/80 border border-[#99F6E4] p-3.5 rounded-xl">
+          <div class="bg-[#F0FDFA]/80 border border-[#99F6E4] p-3.5 rounded-xl transition-colors">
             <span class="text-[10px] uppercase tracking-wider font-bold text-[#0F766E] block" id="lbl-yama">Yamagandam</span>
-            <span class="text-xs sm:text-sm font-extrabold text-[#115E59] mt-1 block" id="val-yama">—</span>
+            <span class="text-xs sm:text-sm font-extrabold text-[#115E59] mt-1 block tabular-nums" id="val-yama">—</span>
             <span class="text-[11px] text-[#0F766E]" id="lbl-daily-slot">Daily Window</span>
           </div>
 
-          <div class="bg-[#EEF2FF]/80 border border-[#C7D2FE] p-3.5 rounded-xl">
+          <div class="bg-[#EEF2FF]/80 border border-[#C7D2FE] p-3.5 rounded-xl transition-colors">
             <span class="text-[10px] uppercase tracking-wider font-bold text-[#4338CA] block" id="lbl-kuligai">Kuligai Kalam</span>
-            <span class="text-xs sm:text-sm font-extrabold text-[#312E81] mt-1 block" id="val-kuligai">—</span>
+            <span class="text-xs sm:text-sm font-extrabold text-[#312E81] mt-1 block tabular-nums" id="val-kuligai">—</span>
             <span class="text-[11px] text-[#4338CA]" id="lbl-shubha">Shubha Window</span>
           </div>
         </div>
