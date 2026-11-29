@@ -219,4 +219,197 @@ const UI_TEXT = {
     lblNakshatra: 'நட்சத்திரம்',
     lblLineageKpi: 'திருமுடிவர்க்கம்',
     lblRahu: 'ராகு காலம்',
-    tabAll:
+    tabAll: 'அனைத்துப் பிரிவுகள்',
+    tabEvents: 'சஞ்சாரம் & அறிவிப்புகள்',
+    tabThaniyans: 'தனியன்கள்',
+    tabLineage: 'திருமுடிவர்க்கம் (32)',
+    tabVaibhavam: 'திருமாளிகை வைபவம்',
+    secEvents: 'சஞ்சாரம் & முக்கிய அறிவிப்புகள்',
+    secThaniyan: 'சமாச்ரயண ஸம்ப்ரதாய தனியன்கள்',
+    secLineage: 'திருமுடிவர்க்கம் (32 ஆசார்யர்கள்)',
+    secHistory: 'கோவில் கந்தாடை அப்பன் & திருமாளிகை வைபவம்',
+    noEvents: 'தற்போது புதிய சஞ்சார அறிவிப்புகள் எதுவும் பதிவிடப்படவில்லை.',
+    copy: 'நகலெடு',
+    copied: 'நகலெடுக்கப்பட்டது',
+    share: 'பகிர் ↗',
+    footerDisclaimer: 'குறிப்பு: இது திருமாளிகையின் சமாச்ரயண தனியன் புத்தகத்தின் அடிப்படையில் சிஷ்யர்களின் பயன்பாட்டிற்காக உருவாக்கப்பட்ட தகவல் தளமாகும். திருமாளிகையின் அதிகாரப்பூர்வ இணையதளம் அல்ல.'
+  }
+};
+
+function renderVerse() {
+  const box = document.getElementById('verse-box');
+  if (!box) return;
+  box.style.opacity = '0.25';
+  setTimeout(() => {
+    const v = SACRED_VERSES[verseIdx];
+    document.getElementById('daily-sanskrit').textContent = v.sanskrit;
+    document.getElementById('daily-tamil').textContent = v.tamil;
+    document.getElementById('daily-meaning').textContent = lang === 'ta' ? v.meaning_ta : v.meaning_en;
+    box.style.opacity = '1';
+  }, 150);
+}
+
+function nextVerse() {
+  verseIdx = (verseIdx + 1) % SACRED_VERSES.length;
+  renderVerse();
+}
+
+function setLang(newLang) {
+  lang = newLang;
+  document.getElementById('btn-en').className = lang === 'en'
+    ? 'px-3 py-1.5 rounded-lg bg-[#9A3412] text-white shadow-sm transition cursor-pointer'
+    : 'px-3 py-1.5 rounded-lg text-[#6E2614] hover:text-[#261E1B] transition cursor-pointer';
+  document.getElementById('btn-ta').className = lang === 'ta'
+    ? 'px-3 py-1.5 rounded-lg bg-[#9A3412] text-white shadow-sm transition font-tamil cursor-pointer'
+    : 'px-3 py-1.5 rounded-lg text-[#6E2614] hover:text-[#261E1B] transition font-tamil cursor-pointer';
+
+  const t = UI_TEXT[lang];
+  document.getElementById('top-disclaimer').textContent = t.topDisclaimer;
+  document.getElementById('nav-title').textContent = t.navTitle;
+  document.getElementById('lbl-masa').textContent = t.lblMasa;
+  document.getElementById('lbl-tithi').textContent = t.lblTithi;
+  document.getElementById('lbl-nakshatra').textContent = t.lblNakshatra;
+  document.getElementById('lbl-lineage-kpi').textContent = t.lblLineageKpi;
+  document.getElementById('lbl-rahu').textContent = t.lblRahu;
+  document.getElementById('tab-all').textContent = t.tabAll;
+  document.getElementById('tab-events').textContent = t.tabEvents;
+  document.getElementById('tab-thaniyans').textContent = t.tabThaniyans;
+  document.getElementById('tab-lineage').textContent = t.tabLineage;
+  document.getElementById('tab-vaibhavam').textContent = t.tabVaibhavam;
+  document.getElementById('sec-events-title').textContent = t.secEvents;
+  document.getElementById('sec-thaniyan-title').textContent = t.secThaniyan;
+  document.getElementById('sec-lineage-title').textContent = t.secLineage;
+  document.getElementById('sec-vaibhavam-title').textContent = t.secHistory;
+  document.getElementById('footer-disclaimer').textContent = t.footerDisclaimer;
+
+  renderPanchangam();
+  renderVerse();
+  renderAll();
+}
+
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text);
+  const t = UI_TEXT[lang];
+  btn.textContent = t.copied;
+  setTimeout(() => btn.textContent = t.copy, 1400);
+}
+
+function shareWhatsApp(title, meta) {
+  const msg = `*${title}*\n${meta}\n\n${window.location.origin}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+function toggleNode(idx) {
+  const el = document.getElementById('bio-' + idx);
+  if (el) el.classList.toggle('hidden');
+}
+
+function renderAll() {
+  const t = UI_TEXT[lang];
+
+  const evBox = document.getElementById('events-list');
+  document.getElementById('event-count').textContent = `${cache.events.length} Updates`;
+  if (!cache.events.length) {
+    evBox.innerHTML = `<div class="p-7 text-center text-xs font-medium text-stone-500">${t.noEvents}</div>`;
+  } else {
+    evBox.innerHTML = cache.events.map(e => {
+      const title = (lang === 'ta' && e.title_ta) ? e.title_ta : e.title_en;
+      const desc = (lang === 'ta' && e.description_ta) ? e.description_ta : (e.description_en || '');
+      return `
+      <article class="p-5 hover:bg-[#FFFDF9] transition ${e.is_pinned ? 'bg-[#FFF7ED]/70 border-l-4 border-l-[#EA580C]' : ''}">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <div class="flex items-center gap-2 text-xs">
+            ${e.event_date ? `<span class="bg-[#FFEDD5] text-[#9A3412] font-bold px-2.5 py-0.5 rounded-md">${e.event_date}</span>` : ''}
+            ${e.location ? `<span class="text-[#C2410C] font-semibold">• ${e.location}</span>` : ''}
+            ${e.is_pinned ? `<span class="bg-[#EA580C] text-white text-[10px] px-2 py-0.5 rounded-full font-bold">Featured</span>` : ''}
+          </div>
+          <button type="button" onclick="shareWhatsApp(\`${title.replace(/`/g, '')}\`, \`${(e.event_date || '') + ' ' + (e.location || '')}\`)"
+            class="cursor-pointer text-xs font-bold text-emerald-700 hover:underline">
+            ${t.share}
+          </button>
+        </div>
+        <h3 class="font-editorial text-lg font-semibold text-[#431407] leading-snug">${title}</h3>
+        ${e.poster_url ? `<img src="${e.poster_url}" alt="Patrika" loading="lazy" class="mt-3 rounded-xl border border-[#FED7AA] max-h-80 object-contain bg-stone-50" />` : ''}
+        ${desc ? `<p class="text-xs sm:text-sm text-stone-700 mt-2 whitespace-pre-line leading-relaxed">${desc}</p>` : ''}
+      </article>`;
+    }).join('');
+  }
+
+  document.getElementById('thaniyan-count').textContent = `${cache.thaniyans.length} Thaniyans`;
+  document.getElementById('thaniyans-list').innerHTML = cache.thaniyans.map(item => {
+    const skt = item.sanskrit_text || item.devanagari_text || '';
+    return `
+    <div class="p-5 hover:bg-[#FFFDF9] transition space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-heritage text-sm font-bold text-[#881337]">${item.title}</h3>
+        <button type="button" onclick="copyText(\`${(item.tamil_text + (item.english_iast ? '\n' + item.english_iast : '')).replace(/`/g, '')}\`, this)"
+          class="cursor-pointer text-xs font-bold bg-[#FFE4E6] hover:bg-[#E11D48] hover:text-white text-[#9F1239] px-3 py-1 rounded-lg transition">
+          ${t.copy}
+        </button>
+      </div>
+      ${skt ? `<p class="font-sanskrit text-xs sm:text-sm text-[#9F1239] font-medium whitespace-pre-line leading-relaxed bg-[#FFF1F2] px-3.5 py-2.5 rounded-xl border-l-2 border-[#F43F5E]">${skt}</p>` : ''}
+      <p class="font-tamil text-sm font-semibold text-stone-900 whitespace-pre-line leading-loose">${item.tamil_text}</p>
+      ${lang === 'en' && item.english_iast ? `<p class="text-xs italic text-stone-600 whitespace-pre-line">${item.english_iast}</p>` : ''}
+      ${item.meaning ? `<p class="text-xs text-stone-600 pt-1">${item.meaning}</p>` : ''}
+    </div>`;
+  }).join('');
+
+  document.getElementById('lineage-count').textContent = `${cache.lineage.length} Acharyas`;
+  document.getElementById('kpi-acharyas').textContent = `${cache.lineage.length} Acharyas`;
+  document.getElementById('lineage-list').innerHTML = cache.lineage.map((n, idx) => `
+    <div onclick="toggleNode(${idx})" class="cursor-pointer p-3.5 hover:bg-[#F0FDFA]/60 transition">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="font-bold text-xs text-[#115E59]">
+            <span class="inline-block bg-[#CCFBF1] text-[#0F766E] px-1.5 py-0.5 rounded text-[10px] mr-1.5">${idx + 1}</span>
+            ${(lang === 'ta' && n.name_ta) ? n.name_ta : n.name_en}
+          </h3>
+          ${n.era_or_star ? `<p class="text-[11px] text-stone-500 mt-0.5 pl-6">${n.era_or_star}</p>` : ''}
+        </div>
+        <span class="text-xs text-[#0D9488] font-bold">▾</span>
+      </div>
+      <p id="bio-${idx}" class="${idx >= 30 || idx === 9 || idx === 1 || idx === 0 ? '' : 'hidden'} text-xs text-stone-600 mt-2 pl-6 leading-relaxed border-t border-[#CCFBF1] pt-2">
+        ${(lang === 'ta' && n.bio_ta) ? n.bio_ta : (n.bio_en || '')}
+      </p>
+    </div>
+  `).join('');
+
+  const hist = cache.content.find(c => c.section_key === 'history');
+  const customText = hist ? ((lang === 'ta' && hist.body_ta) ? hist.body_ta : hist.body_en) : '';
+  const defaultVaibhavam = lang === 'ta'
+    ? `• வர்த்தமான ஸ்வாமி: ஸ்ரீ உ.வே. ஸ்ரீபெரும்பூதூர் கோயில் கந்தாடை அப்பன் ப்ரணதார்த்திஹராசார்ய ஸ்வாமி (திருநட்சத்திரம்: மார்கழி விசாகம்).\n• திருமாளிகை இருப்பிடம்: லக்ஷ்மி பவனம், 18, வடக்குமாட வீதி, ஸ்ரீபெரும்பூதூர் & காஞ்சிபுரம் அப்பன் ஸ்வாமி திருமாளிகை.\n• திருமுடிவர்க்கம்: எம்பெருமானார் (ஸ்ரீ ராமாநுஜர்) மற்றும் முதலியாண்டான் (வாதூல கோத்ரம்) தொடங்கி, ஸ்ரீ மணவாள மாமுனிகளின் அஷ்டதிக்கஜரான பெரிய கோயில் கந்தாடையப்பன் (புரட்டாசி மகம்) வழியாக 32 ஆசார்யர்களின் அவிச்சின்ன பரம்பரை.`
+    : `• Varthamana Swami (Present Acharya): Sri U.Ve. Sriperumbudur Kovil Kandhadai Appan Pranatharthiharacharya Swami (Thirunakshatram: Margazhi Visakam).\n• Thirumaligai Seat: Lakshmi Bhavanam, 18 North Mada Street, Sriperumbudur & Kanchipuram Appan Swamy Thirumaligai.\n• Unbroken 32-Acharya Thirumudi Vargam: Descending from Bhagavad Ramanuja and Mudaliandan (Vadhula Gothram) through Sri Manavala Mamunigal’s Ashtadiggaja Periya Kovil Kandhadai Appan (Purattasi Magam) down to the present Acharya.`;
+
+  document.getElementById('vaibhavam-body').innerHTML = `
+    <p class="whitespace-pre-line">${defaultVaibhavam}</p>
+    ${customText ? `<div class="pt-3 border-t border-[#E0E7FF] whitespace-pre-line font-editorial text-base text-stone-800">${customText}</div>` : ''}
+  `;
+}
+
+async function loadData() {
+  renderPanchangam();
+  renderVerse();
+  renderAll();
+
+  if (typeof sb === 'undefined' || !sb) return;
+
+  try {
+    const [ev, th, ln, ct] = await Promise.all([
+      sb.from('events').select('*').order('is_pinned', { ascending: false }).order('event_date', { ascending: false }),
+      sb.from('thaniyans').select('*').order('sort_order', { ascending: true }),
+      sb.from('parampara_nodes').select('*').order('sort_order', { ascending: true }),
+      sb.from('site_content').select('*')
+    ]);
+
+    if (ev.data) cache.events = ev.data;
+    if (th.data && th.data.length) cache.thaniyans = th.data;
+    if (ln.data && ln.data.length > 5) cache.lineage = ln.data;
+    if (ct.data) cache.content = ct.data;
+
+    renderAll();
+  } catch (err) {
+    console.warn('Supabase sync pending:', err);
+  }
+}
+
+loadData();
