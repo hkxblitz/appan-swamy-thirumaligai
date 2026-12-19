@@ -59,7 +59,6 @@ const TIMEZONES = [
    ALL LANGUAGES LIST (Indian Languages First + All World Languages)
    ========================================================= */
 const ALL_LANGUAGES = [
-  // Indian & Classical Languages
   { code: 'te', native: 'తెలుగు', name: 'Telugu' },
   { code: 'kn', native: 'ಕನ್ನಡ', name: 'Kannada' },
   { code: 'ml', native: 'മലയാളം', name: 'Malayalam' },
@@ -80,7 +79,6 @@ const ALL_LANGUAGES = [
   { code: 'kok', native: 'कोंकणी', name: 'Konkani' },
   { code: 'mni-Mtei', native: 'ꯃꯩꯇꯩꯂꯣꯟ', name: 'Manipuri (Meiteilon)' },
   { code: 'lus', native: 'Mizo ṭawng', name: 'Mizo' },
-  // Global Languages
   { code: 'af', native: 'Afrikaans', name: 'Afrikaans' },
   { code: 'sq', native: 'Shqip', name: 'Albanian' },
   { code: 'am', native: 'አማርኛ', name: 'Amharic' },
@@ -242,12 +240,12 @@ function renderTzMenu() {
         const isActive = selectedTz === t.id;
         return `
           <button type="button" onclick="selectTimeZone('${escapeHTML(t.id)}')"
-            class="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 text-xs transition cursor-pointer ${isActive ? 'bg-[#FEF3C7] text-[#78350F] font-bold' : 'hover:bg-[#FFFBEB] text-[#431407]'}">
+            class="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 text-xs transition cursor-pointer ${isActive ? 'bg-[#FAF0DF] text-[#431407] font-bold' : 'hover:bg-[#FFFBEB] text-[#431407]'}">
             <div>
               <span class="font-bold block">${escapeHTML(t.label)}</span>
-              <span class="text-[11px] ${isActive ? 'text-[#92400E]' : 'text-[#B45309]/80'}">${escapeHTML(t.region)}</span>
+              <span class="text-[11px] ${isActive ? 'text-[#9A3412]' : 'text-[#7C4A2D]'}">${escapeHTML(t.region)}</span>
             </div>
-            ${isActive ? '<span class="text-[#B45309] font-extrabold shrink-0">✓</span>' : ''}
+            ${isActive ? '<span class="text-[#9A3412] font-extrabold shrink-0">✓</span>' : ''}
           </button>`;
       }).join('')
     : `<div class="p-4 text-center text-xs text-stone-500">No matching time zone</div>`;
@@ -347,7 +345,7 @@ function renderLangMenu() {
         const isActive = externalLang === l.code;
         return `
           <button type="button" onclick="selectExternalLanguage('${l.code}')"
-            class="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 text-xs transition cursor-pointer ${isActive ? 'bg-[#FFEDD5] text-[#9A3412] font-bold' : 'hover:bg-[#FAF0DF]/70 text-[#261E1B]'}">
+            class="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 text-xs transition cursor-pointer ${isActive ? 'bg-[#FAF0DF] text-[#9A3412] font-bold' : 'hover:bg-[#FAF0DF]/70 text-[#261E1B]'}">
             <span class="font-semibold">${escapeHTML(l.native)}</span>
             <span class="text-[11px] ${isActive ? 'text-[#9A3412]' : 'text-[#7C4A2D]'}">${escapeHTML(l.name)}${isActive ? ' ✓' : ''}</span>
           </button>`;
@@ -435,12 +433,12 @@ function switchView(viewName) {
 
   document.querySelectorAll('.nav-pill').forEach(btn => {
     btn.classList.remove('bg-[#9A3412]', 'text-white', 'shadow-md', 'border-transparent');
-    btn.classList.add('bg-white/85', 'hover:bg-white', 'text-stone-800', 'border-[#E5D5BC]', 'shadow-sm');
+    btn.classList.add('bg-white/85', 'hover:bg-white', 'text-[#431407]', 'border-[#E5D5BC]', 'shadow-sm');
   });
 
   const activePill = document.getElementById('nav-' + viewName);
   if (activePill) {
-    activePill.classList.remove('bg-white/85', 'hover:bg-white', 'text-stone-800', 'border-[#E5D5BC]', 'shadow-sm');
+    activePill.classList.remove('bg-white/85', 'hover:bg-white', 'text-[#431407]', 'border-[#E5D5BC]', 'shadow-sm');
     activePill.classList.add('bg-[#9A3412]', 'text-white', 'border-transparent', 'shadow-md');
   }
 
@@ -450,14 +448,14 @@ function switchView(viewName) {
 function setThaniyanCat(cat) {
   currentThaniyanCat = cat;
   document.querySelectorAll('.th-pill').forEach(btn => {
-    btn.classList.remove('bg-[#9F1239]', 'text-white', 'shadow-sm', 'border-[#9F1239]');
-    btn.classList.add('bg-white', 'hover:bg-[#FFF1F2]', 'text-[#9F1239]', 'border-[#FECDD3]');
+    btn.classList.remove('bg-[#9A3412]', 'text-white', 'shadow-sm', 'border-[#9A3412]');
+    btn.classList.add('bg-white', 'hover:bg-[#FAF0DF]', 'text-[#6E2614]', 'border-[#E5D5BC]');
   });
 
   const active = document.getElementById('th-pill-' + cat);
   if (active) {
-    active.classList.remove('bg-white', 'hover:bg-[#FFF1F2]', 'text-[#9F1239]', 'border-[#FECDD3]');
-    active.classList.add('bg-[#9F1239]', 'text-white', 'shadow-sm', 'border-[#9F1239]');
+    active.classList.remove('bg-white', 'hover:bg-[#FAF0DF]', 'text-[#6E2614]', 'border-[#E5D5BC]');
+    active.classList.add('bg-[#9A3412]', 'text-white', 'shadow-sm', 'border-[#9A3412]');
   }
 
   renderFullThaniyans();
@@ -717,6 +715,9 @@ const I18N = {
     topDisclaimer: 'Shishya Community Archive • Not an Official Thirumaligai Website',
     navSub: 'Sriperumbudur • Kanchipuram • Vadhula Gothram',
     navTitle: 'Kovil Kandadai Appan Thirumaligai',
+    heroKicker: 'Sriperumbudur • Kanchipuram • Vadhula Gothram',
+    heroTitle: 'Kovil Kandadai Appan Thirumaligai',
+    heroSub: 'A quiet digital archive preserving Sancharam schedules, Samashrayana Thaniyans, and the 32-generation Vadhula Gothra Thirumudi Vargam.',
     otherLang: 'Other Languages',
     langMenuTitle: 'Translate Page',
     langSearchPlaceholder: 'Search any language...',
@@ -774,6 +775,9 @@ const I18N = {
     topDisclaimer: 'சிஷ்யர்களின் தகவல் தளம் • அதிகாரப்பூர்வ இணையதளம் அல்ல',
     navSub: 'ஸ்ரீபெரும்பூதூர் • காஞ்சிபுரம் • வாதூல கோத்ரம்',
     navTitle: 'கோவில் கந்தாடை அப்பன் திருமாளிகை',
+    heroKicker: 'ஸ்ரீபெரும்பூதூர் • காஞ்சிபுரம் • வாதூல கோத்ரம்',
+    heroTitle: 'கோவில் கந்தாடை அப்பன் திருமாளிகை',
+    heroSub: 'சஞ்சார அறிவிப்புகள், சமாச்ரயண தனியன்கள் மற்றும் 32 தலைமுறை வாதூல கோத்ர திருமுடிவர்க்கம் ஆகியவற்றைப் பாதுகாக்கும் தகவல் தளம்.',
     otherLang: 'பிற மொழிகள்',
     langMenuTitle: 'பக்கத்தை மொழிபெயர்க்க',
     langSearchPlaceholder: 'மொழியைத் தேடுக...',
@@ -831,6 +835,9 @@ const I18N = {
     topDisclaimer: 'शिष्य समुदाय संग्रह • यह तिरुमालिगै की आधिकारिक वेबसाइट नहीं है',
     navSub: 'श्रीपेरुम्बुदूर • कांचीपुरम • वाधूल गोत्र',
     navTitle: 'कोविल कंधाडै अप्पन तिरुमालिगै',
+    heroKicker: 'श्रीपेरुम्बुदूर • कांचीपुरम • वाधूल गोत्र',
+    heroTitle: 'कोविल कंधाडै अप्पन तिरुमालिगै',
+    heroSub: 'संचारम कार्यक्रम, समाश्रयण तनियन और 32 पीढ़ियों की वाधूल गोत्र तिरुमुडिवर्गम परंपरा को संरक्षित करने वाला डिजिटल संग्रह।',
     otherLang: 'अन्य भाषाएं',
     langMenuTitle: 'पृष्ठ का अनुवाद करें',
     langSearchPlaceholder: 'भाषा खोजें...',
@@ -931,6 +938,9 @@ function setLang(newLang, opts = {}) {
     'top-disclaimer': t.topDisclaimer,
     'nav-sub': t.navSub,
     'nav-title': t.navTitle,
+    'hero-kicker': t.heroKicker,
+    'hero-title': t.heroTitle,
+    'hero-sub': t.heroSub,
     'lang-menu-title': t.langMenuTitle,
     'btn-reset-lang': t.resetLang,
     'nav-home': t.navHome,
@@ -1056,16 +1066,16 @@ function renderEventCard(e, idx) {
   const posterUrl = sanitizeUrl(e.poster_url);
 
   return `
-    <article class="p-5 hover:bg-[#FFFDF9] transition ${e.is_pinned ? 'bg-[#FFF7ED]/70 border-l-4 border-l-[#EA580C]' : ''}">
+    <article class="p-5 hover:bg-[#FFFDF9] transition ${e.is_pinned ? 'bg-[#FAF0DF]/60 border-l-4 border-l-[#9A3412]' : ''}">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
         <div class="flex items-center gap-2 text-xs">
-          ${eventDate ? `<span class="bg-[#FFEDD5] text-[#9A3412] font-bold px-2.5 py-0.5 rounded-md">${eventDate}</span>` : ''}
-          ${location ? `<span class="text-[#C2410C] font-semibold">• ${location}</span>` : ''}
+          ${eventDate ? `<span class="bg-[#F4E8D4] text-[#6E2614] font-bold px-2.5 py-0.5 rounded-md">${eventDate}</span>` : ''}
+          ${location ? `<span class="text-[#9A3412] font-semibold">• ${location}</span>` : ''}
         </div>
-        <button type="button" onclick="shareEvent(${idx})" class="cursor-pointer text-xs font-bold text-emerald-700 hover:underline">${escapeHTML(t.share)}</button>
+        <button type="button" onclick="shareEvent(${idx})" class="cursor-pointer text-xs font-bold text-[#14532D] hover:underline">${escapeHTML(t.share)}</button>
       </div>
       <h3 class="font-editorial text-lg font-semibold text-[#431407] leading-snug">${title}</h3>
-      ${posterUrl ? `<img src="${posterUrl}" alt="Patrika" loading="lazy" class="mt-3 rounded-xl border border-[#FED7AA] max-h-80 object-contain bg-stone-50" />` : ''}
+      ${posterUrl ? `<img src="${posterUrl}" alt="Patrika" loading="lazy" class="mt-3 rounded-xl border border-[#E5D5BC] max-h-80 object-contain bg-stone-50" />` : ''}
       ${desc ? `<p class="text-xs sm:text-sm text-stone-700 mt-2 whitespace-pre-line leading-relaxed">${desc}</p>` : ''}
     </article>`;
 }
@@ -1081,13 +1091,13 @@ function renderThaniyanCard(item, idx) {
   return `
     <div class="p-5 sm:p-6 hover:bg-[#FFFDF9] transition space-y-2.5">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="font-heritage text-sm sm:text-base font-bold text-[#881337]">${title}</h3>
+        <h3 class="font-heritage text-sm sm:text-base font-bold text-[#431407]">${title}</h3>
         <button type="button" onclick="copyThaniyan(${idx}, this)"
-          class="cursor-pointer text-xs font-bold bg-[#FFE4E6] hover:bg-[#E11D48] hover:text-white text-[#9F1239] px-3 py-1 rounded-lg transition shrink-0 notranslate">
+          class="cursor-pointer text-xs font-bold bg-[#F4E8D4] hover:bg-[#9A3412] hover:text-white text-[#6E2614] px-3 py-1 rounded-lg transition shrink-0 notranslate">
           ${escapeHTML(t.copy)}
         </button>
       </div>
-      ${skt ? `<p class="font-sanskrit text-xs sm:text-sm text-[#9F1239] font-medium whitespace-pre-line leading-relaxed bg-[#FFF1F2] px-3.5 py-2.5 rounded-xl border-l-2 border-[#F43F5E] notranslate">${skt}</p>` : ''}
+      ${skt ? `<p class="font-sanskrit text-xs sm:text-sm text-[#5C2A1D] font-medium whitespace-pre-line leading-relaxed bg-[#FAF0DF]/70 px-3.5 py-2.5 rounded-xl border-l-2 border-[#B45309] notranslate">${skt}</p>` : ''}
       ${tamil ? `<p class="font-tamil text-sm sm:text-base font-semibold text-stone-900 whitespace-pre-line leading-loose notranslate">${tamil}</p>` : ''}
       ${lang === 'en' && iast ? `<p class="text-xs italic text-stone-600 whitespace-pre-line notranslate">${iast}</p>` : ''}
       ${meaning ? `<p class="text-xs text-stone-600 pt-1">${meaning}</p>` : ''}
@@ -1162,14 +1172,14 @@ function renderFullLineageTree() {
     if (!nodes.length) return '';
 
     return `
-      <section class="glass-panel border border-[#99F6E4] overflow-hidden">
-        <div class="bg-gradient-to-r from-[#F0FDFA] to-[#CCFBF1] px-6 py-4 border-b border-[#99F6E4]">
-          <span class="inline-block text-[10px] uppercase tracking-wider font-extrabold bg-[#0F766E] text-white px-2.5 py-0.5 rounded-full">${escapeHTML(era.badge)}</span>
-          <h3 class="font-heritage text-base sm:text-lg font-extrabold text-[#115E59] mt-1.5">${escapeHTML(era.title)}</h3>
-          <p class="text-xs text-stone-600 mt-1">${escapeHTML(era.desc)}</p>
+      <section class="glass-panel overflow-hidden">
+        <div class="heritage-header px-6 py-4">
+          <span class="inline-block text-[10px] uppercase tracking-wider font-extrabold bg-[#9A3412] text-white px-2.5 py-0.5 rounded-full">${escapeHTML(era.badge)}</span>
+          <h3 class="font-heritage text-base sm:text-lg font-extrabold text-[#431407] mt-1.5">${escapeHTML(era.title)}</h3>
+          <p class="text-xs text-[#5C2A1D] mt-1">${escapeHTML(era.desc)}</p>
         </div>
         <div class="p-5 sm:p-6">
-          <div class="relative border-l-2 border-[#14B8A6] ml-3.5 pl-6 space-y-4">
+          <div class="relative border-l-2 border-[#D97706] ml-3.5 pl-6 space-y-4">
             ${nodes.map((n, i) => {
               const num = Number(n.gen) || (i + 1);
               const isHl = [1, 2, 10, 31, 32].includes(num);
@@ -1180,23 +1190,23 @@ function renderFullLineageTree() {
               const sthalam = escapeHTML(n.sthalam || '');
               const bio = escapeHTML(n['bio_' + lang] || n.bio_en || '');
               return `
-                <div class="relative rounded-2xl p-4 sm:p-5 border ${isHl ? 'bg-gradient-to-br from-[#F0FDFA] to-white border-[#5EEAD4] shadow-sm' : 'bg-white border-stone-200'} transition hover:border-[#0D9488]">
-                  <span class="w-4 h-4 rounded-full ${isHl ? 'bg-[#0F766E] ring-4 ring-[#CCFBF1]' : 'bg-[#5EEAD4] ring-4 ring-[#F0FDFA]'} absolute -left-[33px] top-5"></span>
+                <div class="relative rounded-2xl p-4 sm:p-5 border ${isHl ? 'bg-gradient-to-br from-[#FAF0DF]/70 to-white border-[#D97706]/60 shadow-sm' : 'bg-white border-[#E5D5BC]'} transition hover:border-[#B45309]">
+                  <span class="w-4 h-4 rounded-full ${isHl ? 'bg-[#9A3412] ring-4 ring-[#F4E8D4]' : 'bg-[#D97706] ring-4 ring-[#FAF0DF]'} absolute -left-[33px] top-5"></span>
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
-                      <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#CCFBF1] text-[#0F766E] text-xs font-extrabold shrink-0">${String(num).padStart(2, '0')}</span>
+                      <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#F4E8D4] text-[#6E2614] text-xs font-extrabold shrink-0">${String(num).padStart(2, '0')}</span>
                       <div>
-                        <h4 class="font-bold text-sm sm:text-base text-[#115E59]">${name}</h4>
+                        <h4 class="font-bold text-sm sm:text-base text-[#431407]">${name}</h4>
                         ${lang === 'en' && nameIast ? `<span class="text-xs italic text-stone-500 block notranslate">${nameIast}</span>` : ''}
-                        ${lang === 'en' && nameTa ? `<span class="font-tamil text-xs text-[#0F766E] block notranslate">${nameTa}</span>` : ''}
+                        ${lang === 'en' && nameTa ? `<span class="font-tamil text-xs text-[#9A3412] block notranslate">${nameTa}</span>` : ''}
                       </div>
                     </div>
                     <div class="flex flex-wrap gap-1.5">
-                      ${eraOrStar ? `<span class="text-[11px] font-bold bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4] px-2.5 py-0.5 rounded-full">${eraOrStar}</span>` : ''}
+                      ${eraOrStar ? `<span class="text-[11px] font-bold bg-[#FAF0DF] text-[#6E2614] border border-[#E5D5BC] px-2.5 py-0.5 rounded-full">${eraOrStar}</span>` : ''}
                       ${sthalam ? `<span class="text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-0.5 rounded-full">${sthalam}</span>` : ''}
                     </div>
                   </div>
-                  ${bio ? `<p class="text-xs sm:text-sm text-stone-600 mt-2.5 leading-relaxed border-t border-stone-100 pt-2">${bio}</p>` : ''}
+                  ${bio ? `<p class="text-xs sm:text-sm text-stone-600 mt-2.5 leading-relaxed border-t border-[#F4E8D4] pt-2">${bio}</p>` : ''}
                 </div>`;
             }).join('')}
           </div>
@@ -1206,7 +1216,7 @@ function renderFullLineageTree() {
 
   setHTML(
     'full-lineage-tree',
-    html || `<div class="glass-panel border border-[#99F6E4] p-8 text-center text-xs sm:text-sm font-medium text-stone-500">${escapeHTML(t.noLineageMatch)}</div>`
+    html || `<div class="glass-panel p-8 text-center text-xs sm:text-sm font-medium text-stone-500">${escapeHTML(t.noLineageMatch)}</div>`
   );
 }
 
@@ -1217,10 +1227,10 @@ function renderVaibhavam(customText) {
         <p><strong>Varthamana Acharya:</strong> Sri U.Ve. Sriperumbudur Kovil Kandadai Appan Pranatharthiharacharya Swami (Margazhi Visakam).</p>
         <p class="mt-2"><strong>Thirumaligai Seats:</strong> Lakshmi Bhavanam, 18 North Mada Street, Sriperumbudur &amp; Appan Swami Thirumaligai, Kanchipuram.</p>`,
       cards: [
-        { k: 'Foundational Acharya', h: 'Sri Kovil Kandadai Appan Swami (Sri Srinivasa Desikan)', bg: 'bg-[#EEF2FF]/70 border-[#C7D2FE]', kc: 'text-[#4338CA]', hc: 'text-[#312E81]', p: 'Born in Srirangam in the Vadhula Gothra lineage of Sri Mudaliyaandan as the younger brother of Sri Kovil Kandadai Annan Swami, <strong>Sri Kovil Kandadai Appan Swami</strong> (<strong>Purattasi Magam</strong>) was cherished by <strong>Sri Manavala Mamunigal</strong> for his exemplary <em>charama parva nishthai</em> and composed <em>Varavaramuni Vaibhava Vijayam</em>.' },
-        { k: 'Thiruvaradhana Perumal', h: 'Sri Kalyana Ramar & Nithya Thiruvaradhanam', bg: 'bg-[#FFFBEB]/80 border-[#FDE68A]', kc: 'text-[#B45309]', hc: 'text-[#78350F]', p: 'At the Kanchipuram Appan Swami Thirumaligai, the <em>Thiruvaradhana</em> deities originally worshipped by Sri Erumbiyappa Swami—<strong>Sri Kalyana Ramar</strong> with Thayar, Sri Lakshmanan, and Sri Thiruvadi—are worshipped daily, with <em>Thirukalyanam</em> celebrated every Purattasi Magam.' },
-        { k: 'Present Acharya & Seat', h: 'Sriperumbudur Thirumaligai (Lakshmi Bhavanam)', bg: 'bg-[#F0FDFA]/80 border-[#99F6E4]', kc: 'text-[#0F766E]', hc: 'text-[#115E59]', p: 'Presided over by the 32nd Acharya in the Thirumudi Vargam, <strong>Sri U.Ve. Sriperumbudur Kovil Kandadai Appan Pranatharthiharacharya Swami</strong> (Margazhi Visakam), at <strong>Lakshmi Bhavanam, 18 North Mada Street, Sriperumbudur</strong>.' },
-        { k: 'Sampradaya Observances', h: 'Key Annual Thirunakshatrams', bg: 'bg-[#FFF1F2]/70 border-[#FECDD3]', kc: 'text-[#BE123C]', hc: 'text-[#881337]', p: '• <strong>Purattasi Magam:</strong> Sri Periya Kovil Kandadai Appan Swami<br/>• <strong>Aippasi Moolam:</strong> Sri Manavala Mamunigal<br/>• <strong>Margazhi Moolam:</strong> Sri U.Ve. Appan Ramanujacharya Swami<br/>• <strong>Margazhi Visakam:</strong> Varthamana Acharya<br/>• <strong>Chithirai Punarpoosam &amp; Thiruvadirai:</strong> Sri Mudaliyaandan &amp; Emperumanar' }
+        { k: 'Foundational Acharya', h: 'Sri Kovil Kandadai Appan Swami (Sri Srinivasa Desikan)', bg: 'bg-[#FFFDF9] border-[#E5D5BC]', kc: 'text-[#9A3412]', hc: 'text-[#431407]', p: 'Born in Srirangam in the Vadhula Gothra lineage of Sri Mudaliyaandan as the younger brother of Sri Kovil Kandadai Annan Swami, <strong>Sri Kovil Kandadai Appan Swami</strong> (<strong>Purattasi Magam</strong>) was cherished by <strong>Sri Manavala Mamunigal</strong> for his exemplary <em>charama parva nishthai</em> and composed <em>Varavaramuni Vaibhava Vijayam</em>.' },
+        { k: 'Thiruvaradhana Perumal', h: 'Sri Kalyana Ramar & Nithya Thiruvaradhanam', bg: 'bg-[#FFFDF9] border-[#E5D5BC]', kc: 'text-[#B45309]', hc: 'text-[#431407]', p: 'At the Kanchipuram Appan Swami Thirumaligai, the <em>Thiruvaradhana</em> deities originally worshipped by Sri Erumbiyappa Swami—<strong>Sri Kalyana Ramar</strong> with Thayar, Sri Lakshmanan, and Sri Thiruvadi—are worshipped daily, with <em>Thirukalyanam</em> celebrated every Purattasi Magam.' },
+        { k: 'Present Acharya & Seat', h: 'Sriperumbudur Thirumaligai (Lakshmi Bhavanam)', bg: 'bg-[#FAF0DF]/60 border-[#E5D5BC]', kc: 'text-[#14532D]', hc: 'text-[#431407]', p: 'Presided over by the 32nd Acharya in the Thirumudi Vargam, <strong>Sri U.Ve. Sriperumbudur Kovil Kandadai Appan Pranatharthiharacharya Swami</strong> (Margazhi Visakam), at <strong>Lakshmi Bhavanam, 18 North Mada Street, Sriperumbudur</strong>.' },
+        { k: 'Sampradaya Observances', h: 'Key Annual Thirunakshatrams', bg: 'bg-[#FFFDF9] border-[#E5D5BC]', kc: 'text-[#7F1D1D]', hc: 'text-[#431407]', p: '• <strong>Purattasi Magam:</strong> Sri Periya Kovil Kandadai Appan Swami<br/>• <strong>Aippasi Moolam:</strong> Sri Manavala Mamunigal<br/>• <strong>Margazhi Moolam:</strong> Sri U.Ve. Appan Ramanujacharya Swami<br/>• <strong>Margazhi Visakam:</strong> Varthamana Acharya<br/>• <strong>Chithirai Punarpoosam &amp; Thiruvadirai:</strong> Sri Mudaliyaandan &amp; Emperumanar' }
       ]
     },
     ta: {
@@ -1228,10 +1238,10 @@ function renderVaibhavam(customText) {
         <p><strong>வர்த்தமான ஸ்வாமி:</strong> ஸ்ரீ உ.வே. ஸ்ரீபெரும்பூதூர் கோயில் கந்தாடை அப்பன் ப்ரணதார்த்திஹராசார்ய ஸ்வாமி (திருநட்சத்திரம்: மார்கழி விசாகம்).</p>
         <p class="mt-2"><strong>திருமாளிகை இருப்பிடம்:</strong> லக்ஷ்மி பவனம், 18 வடக்குமாட வீதி, ஸ்ரீபெரும்பூதூர் &amp; காஞ்சிபுரம் அப்பன் ஸ்வாமி திருமாளிகை.</p>`,
       cards: [
-        { k: 'மூல ஆசார்யர்', h: 'ஸ்ரீ கோயில் கந்தாடை அப்பன் ஸ்வாமி', bg: 'bg-[#EEF2FF]/70 border-[#C7D2FE]', kc: 'text-[#4338CA]', hc: 'text-[#312E81]', p: 'ஸ்ரீ முதலியாண்டான் திருவம்சத்தில் (வாதூல கோத்ரம்) ஸ்ரீரங்கத்தில் அவதரித்த <strong>ஸ்ரீ கோயில் கந்தாடை அப்பன் ஸ்வாமி</strong> (<strong>புரட்டாசி மகம்</strong>), ஸ்ரீ மணவாள மாமுனிகளின் அபிமான சிஷ்யராகவும், <em>வரவரமுனி வைபவ விஜயம்</em> அருளிய ஆசார்யராகவும் போற்றப்படுகிறார்.' },
-        { k: 'திருவாராதனப் பெருமாள்', h: 'ஸ்ரீ கல்யாண ராமர் & நித்ய திருவாராதனம்', bg: 'bg-[#FFFBEB]/80 border-[#FDE68A]', kc: 'text-[#B45309]', hc: 'text-[#78350F]', p: 'காஞ்சிபுரம் அப்பன் ஸ்வாமி திருமாளிகையில் ஸ்ரீ எறும்பியப்பா ஸ்வாமி ஆராதித்த <strong>ஸ்ரீ கல்யாண ராமர்</strong>, சீதா பிராட்டி, லக்ஷ்மணன் மற்றும் திருவடி ஆகிய திருவாராதன மூர்த்திகளுக்கு நித்ய ஆராதனையும், ஒவ்வொரு புரட்டாசி மகத்திலும் திருக்கல்யாண உற்சவமும் நடைபெறுகிறது.' },
-        { k: 'வர்த்தமான ஸ்வாமி & இருப்பிடம்', h: 'ஸ்ரீபெரும்பூதூர் திருமாளிகை (லக்ஷ்மி பவனம்)', bg: 'bg-[#F0FDFA]/80 border-[#99F6E4]', kc: 'text-[#0F766E]', hc: 'text-[#115E59]', p: 'திருமுடிவர்க்கத்தின் 32-வது ஆசார்யரான <strong>ஸ்ரீ உ.வே. ஸ்ரீபெரும்பூதூர் கோயில் கந்தாடை அப்பன் ப்ரணதார்த்திஹராசார்ய ஸ்வாமி</strong> (மார்கழி விசாகம்) <strong>லக்ஷ்மி பவனம், 18 வடக்குமாட வீதி, ஸ்ரீபெரும்பூதூரில்</strong> எழுந்தருளியுள்ளார்.' },
-        { k: 'முக்கிய திருநட்சத்திரங்கள்', h: 'வருடாந்திர திருநட்சத்திர உற்சவங்கள்', bg: 'bg-[#FFF1F2]/70 border-[#FECDD3]', kc: 'text-[#BE123C]', hc: 'text-[#881337]', p: '• <strong>புரட்டாசி மகம்:</strong> ஸ்ரீ பெரிய கோயில் கந்தாடை அப்பன் ஸ்வாமி<br/>• <strong>ஐப்பசி மூலம்:</strong> ஸ்ரீ மணவாள மாமுனிகள்<br/>• <strong>மார்கழி மூலம்:</strong> ஸ்ரீ உ.வே. அப்பன் ராமானுஜாசாரியர் ஸ்வாமி<br/>• <strong>மார்கழி விசாகம்:</strong> வர்த்தமான ஸ்வாமி<br/>• <strong>சித்திரை புனர்பூசம் &amp; திருவாதிரை:</strong> ஸ்ரீ முதலியாண்டான் &amp; எம்பெருமானார்' }
+        { k: 'மூல ஆசார்யர்', h: 'ஸ்ரீ கோயில் கந்தாடை அப்பன் ஸ்வாமி', bg: 'bg-[#FFFDF9] border-[#E5D5BC]', kc: 'text-[#9A3412]', hc: 'text-[#431407]', p: 'ஸ்ரீ முதலியாண்டான் திருவம்சத்தில் (வாதூல கோத்ரம்) ஸ்ரீரங்கத்தில் அவதரித்த <strong>ஸ்ரீ கோயில் கந்தாடை அப்பன் ஸ்வாமி</strong> (<strong>புரட்டாசி மகம்</strong>), ஸ்ரீ மணவாள மாமுனிகளின் அபிமான சிஷ்யராகவும், <em>வரவரமுனி வைபவ விஜயம்</em> அருளிய ஆசார்யராகவும் போற்றப்படுகிறார்.' },
+        { k: 'திருவாராதனப் பெருமாள்', h: 'ஸ்ரீ கல்யாண ராமர் & நித்ய திருவாராதனம்', bg: 'bg-[#FFFDF9] border-[#E5D5BC]', kc: 'text-[#B45309]', hc: 'text-[#431407]', p: 'காஞ்சிபுரம் அப்பன் ஸ்வாமி திருமாளிகையில் ஸ்ரீ எறும்பியப்பா ஸ்வாமி ஆராதித்த <strong>ஸ்ரீ கல்யாண ராமர்</strong>, சீதா பிராட்டி, லக்ஷ்மணன் மற்றும் திருவடி ஆகிய திருவாராதன மூர்த்திகளுக்கு நித்ய ஆராதனையும், ஒவ்வொரு புரட்டாசி மகத்திலும் திருக்கல்யாண உற்சவமும் நடைபெறுகிறது.' },
+        { k: 'வர்த்தமான ஸ்வாமி & இருப்பிடம்', h: 'ஸ்ரீபெரும்பூதூர் திருமாளிகை (லக்ஷ்மி பவனம்)', bg: 'bg-[#FAF0DF]/60 border-[#E5D5BC]', kc: 'text-[#14532D]', hc: 'text-[#431407]', p: 'திருமுடிவர்க்கத்தின் 32-வது ஆசார்யரான <strong>ஸ்ரீ உ.வே. ஸ்ரீபெரும்பூதூர் கோயில் கந்தாடை அப்பன் ப்ரணதார்த்திஹராசார்ய ஸ்வாமி</strong> (மார்கழி விசாகம்) <strong>லக்ஷ்மி பவனம், 18 வடக்குமாட வீதி, ஸ்ரீபெரும்பூதூரில்</strong> எழுந்தருளியுள்ளார்.' },
+        { k: 'முக்கிய திருநட்சத்திரங்கள்', h: 'வருடாந்திர திருநட்சத்திர உற்சவங்கள்', bg: 'bg-[#FFFDF9] border-[#E5D5BC]', kc: 'text-[#7F1D1D]', hc: 'text-[#431407]', p: '• <strong>புரட்டாசி மகம்:</strong> ஸ்ரீ பெரிய கோயில் கந்தாடை அப்பன் ஸ்வாமி<br/>• <strong>ஐப்பசி மூலம்:</strong> ஸ்ரீ மணவாள மாமுனிகள்<br/>• <strong>மார்கழி மூலம்:</strong> ஸ்ரீ உ.வே. அப்பன் ராமானுஜாசாரியர் ஸ்வாமி<br/>• <strong>மார்கழி விசாகம்:</strong> வர்த்தமான ஸ்வாமி<br/>• <strong>சித்திரை புனர்பூசம் &amp; திருவாதிரை:</strong> ஸ்ரீ முதலியாண்டான் &amp; எம்பெருமானார்' }
       ]
     },
     hi: {
@@ -1239,10 +1249,10 @@ function renderVaibhavam(customText) {
         <p><strong>वर्तमान स्वामी:</strong> श्री उ.वे. श्रीपेरुम्बुदूर कोविल कंधाडै अप्पन प्रणतार्तिहराचार्य स्वामी (मार्गशीर्ष विशाखा)।</p>
         <p class="mt-2"><strong>तिरुमालिगै स्थान:</strong> लक्ष्मी भवनम, 18 उत्तर माड वीथी, श्रीपेरुम्बुदूर एवं कांचीपुरम।</p>`,
       cards: [
-        { k: 'मूल आचार्य', h: 'श्री कोविल कंधाडै अप्पन स्वामी', bg: 'bg-[#EEF2FF]/70 border-[#C7D2FE]', kc: 'text-[#4338CA]', hc: 'text-[#312E81]', p: 'श्री मुदलियांडान की वाधूल गोत्र परंपरा में श्रीरंगम में अवतरित <strong>श्री कोविल कंधाडै अप्पन स्वामी</strong> (<strong>पुरट्टासि मघम</strong>) श्री मणवाळ मामुनिगल के प्रिय शिष्य तथा <em>वरवरमुनि वैभव विजयम</em> के रचयिता हैं।' },
-        { k: 'तिरुवाराधन पेरुमाळ', h: 'श्री कल्याण रामर एवं नित्य तिरुवाराधनम', bg: 'bg-[#FFFBEB]/80 border-[#FDE68A]', kc: 'text-[#B45309]', hc: 'text-[#78350F]', p: 'कांचीपुरम अप्पन स्वामी तिरुमालिगै में श्री एरुम्बियप्पा स्वामी द्वारा आराधित <strong>श्री कल्याण रामर</strong>, सीता देवी, लक्ष्मण एवं हनुमान जी की नित्य पूजा होती है तथा प्रतिवर्ष पुरट्टासि मघम में तिरुकल्याण उत्सव मनाया जाता है।' },
-        { k: 'वर्तमान आचार्य एवं स्थान', h: 'श्रीपेरुम्बुदूर तिरुमालिगै (लक्ष्मी भवनम)', bg: 'bg-[#F0FDFA]/80 border-[#99F6E4]', kc: 'text-[#0F766E]', hc: 'text-[#115E59]', p: 'तिरुमुडिवर्गम के 32वें एवं वर्तमान आचार्य <strong>श्री उ.वे. श्रीपेरुम्बुदूर कोविल कंधाडै अप्पन प्रणतार्तिहराचार्य स्वामी</strong> (मार्गशीर्ष विशाखा) <strong>लक्ष्मी भवनम, 18 उत्तर माड वीथी, श्रीपेरुम्बुदूर</strong> में विराजमान हैं।' },
-        { k: 'प्रमुख तिरुनक्षत्र', h: 'वार्षिक आचार्य उत्सव', bg: 'bg-[#FFF1F2]/70 border-[#FECDD3]', kc: 'text-[#BE123C]', hc: 'text-[#881337]', p: '• <strong>पुरट्टासि मघम:</strong> श्री पेरिय कोविल कंधाडै अप्पन स्वामी<br/>• <strong>ऐप्पसि मूलम:</strong> श्री मणवाळ मामुनिगल<br/>• <strong>मार्गशीर्ष मूलम:</strong> श्री उ.वे. अप्पन रामानुजाचार्य स्वामी<br/>• <strong>मार्गशीर्ष विशाखा:</strong> वर्तमान स्वामी<br/>• <strong>चित्तिरै पुनर्वसु एवं आर्द्रा:</strong> श्री मुदलियांडान एवं एम्पेरुमानार' }
+        { k: 'मूल आचार्य', h: 'श्री कोविल कंधाडै अप्पन स्वामी', bg: 'bg-[#FFFDF9] border-[#E5D5BC]', kc: 'text-[#9A3412]', hc: 'text-[#431407]', p: 'श्री मुदलियांडान की वाधूल गोत्र परंपरा में श्रीरंगम में अवतरित <strong>श्री कोविल कंधाडै अप्पन स्वामी</strong> (<strong>पुरट्टासि मघम</strong>) श्री मणवाळ मामुनिगल के प्रिय शिष्य तथा <em>वरवरमुनि वैभव विजयम</em> के रचयिता हैं।' },
+        { k: 'तिरुवाराधन पेरुमाळ', h: 'श्री कल्याण रामर एवं नित्य तिरुवाराधनम', bg: 'bg-[#FFFDF9] border-[#E5D5BC]', kc: 'text-[#B45309]', hc: 'text-[#431407]', p: 'कांचीपुरम अप्पन स्वामी तिरुमालिगै में श्री एरुम्बियप्पा स्वामी द्वारा आराधित <strong>श्री कल्याण रामर</strong>, सीता देवी, लक्ष्मण एवं हनुमान जी की नित्य पूजा होती है तथा प्रतिवर्ष पुरट्टासि मघम में तिरुकल्याण उत्सव मनाया जाता है।' },
+        { k: 'वर्तमान आचार्य एवं स्थान', h: 'श्रीपेरुम्बुदूर तिरुमालिगै (लक्ष्मी भवनम)', bg: 'bg-[#FAF0DF]/60 border-[#E5D5BC]', kc: 'text-[#14532D]', hc: 'text-[#431407]', p: 'तिरुमुडिवर्गम के 32वें एवं वर्तमान आचार्य <strong>श्री उ.वे. श्रीपेरुम्बुदूर कोविल कंधाडै अप्पन प्रणतार्तिहराचार्य स्वामी</strong> (मार्गशीर्ष विशाखा) <strong>लक्ष्मी भवनम, 18 उत्तर माड वीथी, श्रीपेरुम्बुदूर</strong> में विराजमान हैं।' },
+        { k: 'प्रमुख तिरुनक्षत्र', h: 'वार्षिक आचार्य उत्सव', bg: 'bg-[#FFFDF9] border-[#E5D5BC]', kc: 'text-[#7F1D1D]', hc: 'text-[#431407]', p: '• <strong>पुरट्टासि मघम:</strong> श्री पेरिय कोविल कंधाडै अप्पन स्वामी<br/>• <strong>ऐप्पसि मूलम:</strong> श्री मणवाळ मामुनिगल<br/>• <strong>मार्गशीर्ष मूलम:</strong> श्री उ.वे. अप्पन रामानुजाचार्य स्वामी<br/>• <strong>मार्गशीर्ष विशाखा:</strong> वर्तमान स्वामी<br/>• <strong>चित्तिरै पुनर्वसु एवं आर्द्रा:</strong> श्री मुदलियांडान एवं एम्पेरुमानार' }
       ]
     }
   };
@@ -1259,7 +1269,7 @@ function renderVaibhavam(customText) {
           <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">${c.p}</p>
         </div>`).join('')}
     </div>
-    ${safeCustom ? `<div class="pt-5 border-t border-[#E0E7FF] whitespace-pre-line font-editorial text-base text-stone-800">${safeCustom}</div>` : ''}
+    ${safeCustom ? `<div class="pt-5 border-t border-[#E5D5BC] whitespace-pre-line font-editorial text-base text-stone-800">${safeCustom}</div>` : ''}
   `);
 }
 
@@ -1280,17 +1290,17 @@ function renderAll() {
 
   const highlights = cache.lineage.filter(n => [1, 2, 10, 31, 32].includes(Number(n.gen)));
   setHTML('home-lineage-preview', highlights.map(n => `
-    <div onclick="switchView('lineage')" class="cursor-pointer p-4 hover:bg-[#F0FDFA]/70 transition">
+    <div onclick="switchView('lineage')" class="cursor-pointer p-4 hover:bg-[#FAF0DF]/60 transition">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <h3 class="font-bold text-xs sm:text-sm text-[#115E59]">
-            <span class="inline-block bg-[#CCFBF1] text-[#0F766E] px-1.5 py-0.5 rounded text-[10px] mr-1.5">${String(n.gen).padStart(2, '0')}</span>
+          <h3 class="font-bold text-xs sm:text-sm text-[#431407]">
+            <span class="inline-block bg-[#F4E8D4] text-[#6E2614] px-1.5 py-0.5 rounded text-[10px] mr-1.5">${String(n.gen).padStart(2, '0')}</span>
             ${escapeHTML(n['name_' + lang] || n.name_en || '')}
           </h3>
           ${lang === 'en' && n.name_iast ? `<p class="text-[11px] italic text-stone-500 mt-0.5 pl-7 notranslate">${escapeHTML(n.name_iast)}</p>` : ''}
           <p class="text-[11px] text-stone-500 mt-0.5 pl-7">${escapeHTML(n.era_or_star || '')}</p>
         </div>
-        <span class="text-xs text-[#0D9488] font-bold">→</span>
+        <span class="text-xs text-[#9A3412] font-bold">→</span>
       </div>
     </div>`).join(''));
 
