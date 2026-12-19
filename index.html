@@ -11,6 +11,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --thaniyan-scale: 1;
+    }
+
     body {
       font-family: 'Plus Jakarta Sans', 'Noto Serif Tamil', 'Noto Sans Devanagari', sans-serif;
       background-color: #FDF8F0;
@@ -27,12 +31,21 @@
     .font-editorial { font-family: 'Newsreader', 'Noto Serif Tamil', 'Noto Sans Devanagari', serif; }
     .font-heritage { font-family: 'Cinzel', 'Noto Serif Tamil', 'Noto Sans Devanagari', serif; letter-spacing: 0.02em; }
     .font-tamil { font-family: 'Noto Serif Tamil', serif; line-height: 1.85; }
-    .font-sanskrit { font-family: 'Noto Sans Devanagari', serif; line-height: 1.8; }
+    .font-sanskrit { font-family: 'Noto Sans Devanagari', serif; line-height: 1.78; }
+
+    .thaniyan-scalable {
+      font-size: calc(1rem * var(--thaniyan-scale));
+      line-height: 1.85;
+    }
+    .thaniyan-scalable-sm {
+      font-size: calc(0.92rem * var(--thaniyan-scale));
+      line-height: 1.8;
+    }
 
     .glossy-om {
       background: linear-gradient(135deg, #FBBF24 0%, #D97706 48%, #9A3412 100%);
       box-shadow:
-        0 8px 20px -4px rgba(154, 52, 18, 0.42),
+        0 8px 20px -4px rgba(154, 52, 18, 0.4),
         inset 0 2px 3px rgba(255, 255, 255, 0.65),
         inset 0 -3px 6px rgba(67, 20, 7, 0.45);
       position: relative;
@@ -56,13 +69,14 @@
       -webkit-backdrop-filter: blur(14px);
       border-radius: 18px;
       border: 1px solid #E5D5BC;
-      box-shadow: 0 6px 24px -8px rgba(67, 20, 7, 0.09);
+      box-shadow: 0 8px 28px -10px rgba(67, 20, 7, 0.09);
       transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
+
     .card-lift:hover {
       transform: translateY(-2px);
-      box-shadow: 0 12px 30px -10px rgba(120, 53, 15, 0.16);
-      border-color: #D9B98A;
+      box-shadow: 0 12px 30px -10px rgba(154, 52, 18, 0.14);
+      border-color: #D9B98B;
     }
 
     .heritage-header {
@@ -70,32 +84,24 @@
       border-bottom: 1px solid #E5D5BC;
     }
 
-    /* Warm saffron/gold ornamental divider */
-    .gold-divider {
+    .ornamental-divider {
       display: flex;
       align-items: center;
       gap: 0.75rem;
       color: #B45309;
-      opacity: 0.7;
+      opacity: 0.75;
     }
-    .gold-divider::before,
-    .gold-divider::after {
+    .ornamental-divider::before,
+    .ornamental-divider::after {
       content: "";
       flex: 1;
       height: 1px;
-      background: linear-gradient(90deg, transparent, #D9B98A, transparent);
+      background: linear-gradient(90deg, transparent, #D9B98B, transparent);
     }
-
-    /* Gentle breathing diya glow */
-    @keyframes diyaGlow {
-      0%, 100% { transform: scale(1); opacity: 0.55; }
-      50% { transform: scale(1.12); opacity: 0.85; }
-    }
-    .diya-glow { animation: diyaGlow 5s ease-in-out infinite; }
 
     @keyframes floatGentle {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.03); }
     }
     .float-gentle { animation: floatGentle 6s ease-in-out infinite; }
 
@@ -117,15 +123,7 @@
     }
     .panchang-refresh { animation: cardPulse 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
-    /* Dynamic font-size classes for Thaniyans */
-    .th-scale-sm .th-skt { font-size: 0.78rem; }
-    .th-scale-sm .th-ta  { font-size: 0.9rem; }
-    .th-scale-md .th-skt { font-size: 0.92rem; }
-    .th-scale-md .th-ta  { font-size: 1.05rem; }
-    .th-scale-lg .th-skt { font-size: 1.12rem; }
-    .th-scale-lg .th-ta  { font-size: 1.25rem; }
-
-    /* Suppress Google Translate top bar & tooltips */
+    /* Completely suppress Google Translate top bar, tooltips & floating branding */
     .goog-te-banner-frame,
     .goog-te-banner-frame.skiptranslate,
     iframe.skiptranslate,
@@ -162,20 +160,20 @@
   <div id="google_translate_element" aria-hidden="true"></div>
 
   <!-- Top Invocation & Unofficial Archive Strip -->
-  <div class="bg-[#431407] text-amber-100 border-b border-[#7C2D12] text-[11px] py-2 px-4">
+  <div class="bg-[#F4E8D4] text-[#6E2614] border-b border-[#E5D5BC] text-[11px] py-2 px-4">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3 font-medium notranslate">
-        <span class="font-sanskrit text-amber-200">श्रीमते रामानुजाय नमः</span>
-        <span class="text-amber-400/50">•</span>
-        <span class="font-tamil text-amber-100">ஸ்ரீமதே வரவரமுநயே நம:</span>
+        <span class="font-sanskrit">श्रीमते रामानुजाय नमः</span>
+        <span class="text-amber-700/50">•</span>
+        <span class="font-tamil">ஸ்ரீமதே வரவரமுநயே நம:</span>
       </div>
-      <span class="text-[11px] font-medium text-amber-200/85" id="top-disclaimer">
+      <span class="text-[11px] font-medium text-[#7C4A2D]" id="top-disclaimer">
         Shishya Community Archive • Not an Official Thirumaligai Website
       </span>
     </div>
   </div>
 
-  <!-- Header (z-50 keeps dropdown crisp above nav blur) -->
+  <!-- Header (Fixed Stacking Context: top bar z-50 above nav banner z-10) -->
   <header class="sticky top-0 z-50 border-b border-[#E5D5BC] shadow-sm">
     <div class="relative z-50 bg-[#FFFDF9]/95 backdrop-blur-md">
       <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
@@ -193,7 +191,7 @@
           </div>
         </button>
 
-        <!-- Languages & Natural Popover -->
+        <!-- Primary Hand-Curated Languages + Natural All-Languages Dropdown -->
         <div class="flex flex-wrap items-center gap-2">
           <div class="flex items-center bg-[#F4E8D4] p-1 rounded-xl border border-[#E5D5BC] text-xs font-bold notranslate">
             <button type="button" onclick="setLang('en')" id="btn-en" class="px-3 py-1.5 rounded-lg bg-[#9A3412] text-white shadow-sm transition cursor-pointer">
@@ -236,7 +234,7 @@
       </div>
     </div>
 
-    <!-- z-10 keeps the blurred nav bar strictly BELOW the language dropdown -->
+    <!-- Temple Heritage Image Banner Behind Navigation (strictly z-10) -->
     <div class="relative z-10 overflow-hidden border-t border-[#E5D5BC]">
       <img
         src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Varadharaja_Perumal_Temple_Kanchipuram_%2822%29.jpg/1280px-Varadharaja_Perumal_Temple_Kanchipuram_%2822%29.jpg"
@@ -274,58 +272,58 @@
     <!-- ========================================================= -->
     <div id="view-home" class="space-y-6 view-animate">
 
-      <!-- Vibrant Heritage Hero Banner with Live Countdown -->
-      <section class="relative overflow-hidden rounded-[24px] border border-[#D97706]/40 bg-gradient-to-br from-[#5C1D0C] via-[#9A3412] to-[#B45309] text-amber-50 p-6 sm:p-9 shadow-lg">
-        <!-- Warm breathing diya glow -->
-        <div class="diya-glow pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-amber-300/30 blur-3xl"></div>
-        <div class="pointer-events-none absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-orange-400/20 blur-3xl"></div>
+      <!-- Vibrant Living Heritage Hero + Next Utsavam Countdown -->
+      <section class="relative overflow-hidden rounded-[24px] border border-[#D97706]/40 bg-gradient-to-br from-[#5C1A0B] via-[#9A3412] to-[#B45309] text-amber-50 p-6 sm:p-9 shadow-lg">
+        <!-- Warm ambient lamp glow -->
+        <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#FBBF24]/25 blur-3xl float-gentle"></div>
+        <div class="pointer-events-none absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-[#FDE68A]/15 blur-3xl"></div>
 
-        <!-- Optional transparent PNG temple/acharya cutout (hidden automatically if file not yet added) -->
+        <!-- Optional transparent PNG sticker/cutout -->
         <img
           src="images/temple-motif.png"
           alt=""
           onerror="this.style.display='none'"
-          class="float-gentle pointer-events-none select-none absolute -right-4 -bottom-6 w-52 sm:w-72 opacity-20"
+          class="pointer-events-none select-none absolute -right-4 -bottom-6 w-52 sm:w-64 opacity-25 drop-shadow-2xl"
         />
 
-        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div class="lg:col-span-8 space-y-3">
-            <span class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] bg-white/15 border border-amber-200/30 text-amber-100 px-3 py-1 rounded-full" id="hero-kicker">
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div class="max-w-2xl space-y-2.5">
+            <span class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-amber-200" id="hero-kicker">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse"></span>
               Sriperumbudur • Kanchipuram • Vadhula Gothram
             </span>
             <h2 class="font-heritage text-2xl sm:text-4xl font-extrabold text-white leading-tight drop-shadow-sm" id="hero-title">
               Kovil Kandadai Appan Thirumaligai
             </h2>
-            <p class="font-editorial text-sm sm:text-base text-amber-100/95 leading-relaxed max-w-2xl" id="hero-sub">
-              A living community archive preserving Sancharam schedules, Samashrayana Thaniyans, and the 32-generation Vadhula Gothra Thirumudi Vargam.
+            <p class="font-editorial text-sm sm:text-base text-amber-100/95 leading-relaxed" id="hero-sub">
+              A living shishya archive celebrating Sancharam schedules, daily Samashrayana Thaniyans, and the 32-generation Vadhula Gothra Thirumudi Vargam.
             </p>
-            <div class="flex flex-wrap items-center gap-2.5 pt-2">
-              <button type="button" onclick="switchView('thaniyans')" class="cursor-pointer bg-amber-100 hover:bg-white text-[#5C1D0C] text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-md transition" id="hero-cta-1">
-                Read Thaniyans →
+            <div class="flex flex-wrap gap-2.5 pt-2">
+              <button type="button" onclick="switchView('thaniyans')" class="cursor-pointer text-xs font-bold bg-amber-100 hover:bg-white text-[#7C2D12] px-4 py-2 rounded-xl shadow transition" id="hero-cta-thaniyan">
+                Recite Thaniyans
               </button>
-              <button type="button" onclick="switchView('lineage')" class="cursor-pointer bg-white/15 hover:bg-white/25 text-white border border-amber-200/40 text-xs font-bold px-4 py-2.5 rounded-xl transition" id="hero-cta-2">
-                Explore Guru Parampara
+              <button type="button" onclick="switchView('lineage')" class="cursor-pointer text-xs font-bold bg-white/15 hover:bg-white/25 border border-amber-200/40 text-white px-4 py-2 rounded-xl backdrop-blur-sm transition" id="hero-cta-lineage">
+                Explore 32 Acharyas
               </button>
             </div>
           </div>
 
-          <!-- Next Utsavam / Thirunakshatram Live Countdown -->
-          <div class="lg:col-span-4 bg-black/25 backdrop-blur-md border border-amber-200/25 rounded-2xl p-4 sm:p-5 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-bold uppercase tracking-widest text-amber-200" id="countdown-kicker">Next Key Observance</span>
-              <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
-            </div>
-            <p class="font-heritage text-sm sm:text-base font-bold text-white leading-snug" id="countdown-name">—</p>
-            <p class="text-[11px] text-amber-100/85" id="countdown-date">—</p>
-            <div class="pt-1 flex items-baseline gap-2 border-t border-amber-200/20">
-              <span class="font-heritage text-3xl font-extrabold text-amber-300 tabular-nums" id="countdown-days">—</span>
-              <span class="text-xs font-semibold text-amber-100" id="countdown-label">days away</span>
+          <!-- Live Next Utsavam Countdown Card -->
+          <div class="shrink-0 bg-black/25 backdrop-blur-md border border-amber-200/25 rounded-2xl p-4 sm:p-5 min-w-[240px] space-y-1.5">
+            <span class="text-[10px] uppercase tracking-[0.16em] font-bold text-amber-200 block" id="countdown-kicker">
+              Upcoming Thirunakshatram
+            </span>
+            <h3 class="font-heritage text-base font-bold text-white" id="countdown-name">—</h3>
+            <p class="text-[11px] text-amber-100/80" id="countdown-date">—</p>
+            <div class="pt-2 flex items-baseline gap-2 border-t border-amber-200/20">
+              <span class="text-2xl font-extrabold text-amber-300 tabular-nums" id="countdown-days">—</span>
+              <span class="text-xs font-semibold text-amber-100" id="countdown-label">days to go</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Dedicated Panchangam & Daily Timings Section (with LIVE status highlights) -->
+      <!-- Dedicated Panchangam & Daily Timings Section with LIVE Status Highlight -->
       <section class="glass-panel relative z-20">
         <div class="heritage-header px-5 py-3.5 rounded-t-[18px] flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2.5">
@@ -348,7 +346,7 @@
               </button>
 
               <div id="tz-menu" role="listbox"
-                class="hidden popover-animate absolute right-0 mt-2 w-72 sm:w-80 bg-[#FFFDF9] border border-[#E5D5BC] rounded-2xl shadow-2xl z-50 overflow-hidden">
+                class="hidden popover-animate absolute right-0 mt-2 w-72 sm:w-80 bg-[#FFFDF9] border border-[#E5D5BC] rounded-2xl shadow-xl z-50 overflow-hidden">
                 <div class="p-2.5 bg-[#FAF0DF] border-b border-[#E5D5BC]">
                   <input type="text" id="tz-search" oninput="renderTzMenu()" placeholder="Search city or time zone..."
                     class="w-full text-xs bg-white border border-[#E5D5BC] text-[#431407] rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D97706]" />
@@ -360,46 +358,46 @@
         </div>
 
         <div id="panchang-cards-grid" class="p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div class="bg-[#FFFDF9] border border-[#E5D5BC] p-3.5 rounded-xl transition-all">
+          <div class="bg-[#FFFDF9] border border-[#E5D5BC] p-3.5 rounded-xl transition">
             <span class="text-[10px] uppercase tracking-wider font-bold text-[#9A3412] block" id="lbl-masa">Tamil Month</span>
             <span class="text-sm font-extrabold text-[#431407] mt-1 block" id="val-masa">—</span>
             <span class="text-[11px] text-[#7C4A2D]" id="val-paksha">—</span>
           </div>
 
-          <div class="bg-[#FFFDF9] border border-[#E5D5BC] p-3.5 rounded-xl transition-all">
+          <div class="bg-[#FFFDF9] border border-[#E5D5BC] p-3.5 rounded-xl transition">
             <span class="text-[10px] uppercase tracking-wider font-bold text-[#9A3412] block" id="lbl-tithi">Tithi</span>
             <span class="text-sm font-extrabold text-[#431407] mt-1 block" id="val-tithi">—</span>
             <span class="text-[11px] font-semibold text-[#7C4A2D] tabular-nums" id="val-local-time">—</span>
           </div>
 
-          <div class="bg-[#FFFDF9] border border-[#E5D5BC] p-3.5 rounded-xl transition-all">
+          <div class="bg-[#FFFDF9] border border-[#E5D5BC] p-3.5 rounded-xl transition">
             <span class="text-[10px] uppercase tracking-wider font-bold text-[#9A3412] block" id="lbl-nakshatra">Nakshatram</span>
             <span class="text-sm font-extrabold text-[#431407] mt-1 block" id="val-nakshatra">—</span>
             <span class="text-[11px] text-[#7C4A2D]" id="val-weekday">—</span>
           </div>
 
-          <div id="card-rahu" class="bg-[#FEF2F2]/70 border border-[#FECACA] p-3.5 rounded-xl transition-all">
+          <div id="card-rahu" class="bg-[#FEF2F2]/70 border border-[#FECACA] p-3.5 rounded-xl transition relative">
             <div class="flex items-center justify-between gap-1">
               <span class="text-[10px] uppercase tracking-wider font-bold text-[#991B1B]" id="lbl-rahu">Rahu Kalam</span>
-              <span id="badge-rahu" class="hidden text-[9px] font-extrabold bg-[#991B1B] text-white px-1.5 py-0.5 rounded-full animate-pulse">LIVE</span>
+              <span id="live-rahu" class="hidden text-[9px] font-extrabold bg-[#B91C1C] text-white px-1.5 py-0.5 rounded-full animate-pulse">NOW</span>
             </div>
             <span class="text-xs sm:text-sm font-extrabold text-[#7F1D1D] mt-1 block tabular-nums" id="val-rahu">—</span>
             <span class="text-[11px] text-[#991B1B]" id="lbl-avoid">Avoid Auspicious Starts</span>
           </div>
 
-          <div id="card-yama" class="bg-[#FFFDF9] border border-[#E5D5BC] p-3.5 rounded-xl transition-all">
+          <div id="card-yama" class="bg-[#FFFDF9] border border-[#E5D5BC] p-3.5 rounded-xl transition relative">
             <div class="flex items-center justify-between gap-1">
               <span class="text-[10px] uppercase tracking-wider font-bold text-[#9A3412]" id="lbl-yama">Yamagandam</span>
-              <span id="badge-yama" class="hidden text-[9px] font-extrabold bg-[#9A3412] text-white px-1.5 py-0.5 rounded-full animate-pulse">LIVE</span>
+              <span id="live-yama" class="hidden text-[9px] font-extrabold bg-[#9A3412] text-white px-1.5 py-0.5 rounded-full animate-pulse">NOW</span>
             </div>
             <span class="text-xs sm:text-sm font-extrabold text-[#431407] mt-1 block tabular-nums" id="val-yama">—</span>
             <span class="text-[11px] text-[#7C4A2D]" id="lbl-daily-slot">Daily Window</span>
           </div>
 
-          <div id="card-kuligai" class="bg-[#FFFDF9] border border-[#E5D5BC] p-3.5 rounded-xl transition-all">
+          <div id="card-kuligai" class="bg-[#FFFDF9] border border-[#E5D5BC] p-3.5 rounded-xl transition relative">
             <div class="flex items-center justify-between gap-1">
               <span class="text-[10px] uppercase tracking-wider font-bold text-[#14532D]" id="lbl-kuligai">Kuligai Kalam</span>
-              <span id="badge-kuligai" class="hidden text-[9px] font-extrabold bg-[#14532D] text-white px-1.5 py-0.5 rounded-full animate-pulse">LIVE</span>
+              <span id="live-kuligai" class="hidden text-[9px] font-extrabold bg-[#15803D] text-white px-1.5 py-0.5 rounded-full animate-pulse">NOW</span>
             </div>
             <span class="text-xs sm:text-sm font-extrabold text-[#14532D] mt-1 block tabular-nums" id="val-kuligai">—</span>
             <span class="text-[11px] text-[#166534]" id="lbl-shubha">Shubha Window</span>
@@ -407,7 +405,7 @@
         </div>
       </section>
 
-      <div class="gold-divider text-xs select-none" aria-hidden="true">❖</div>
+      <div class="ornamental-divider text-xs select-none" aria-hidden="true">❖</div>
 
       <!-- Home Two-Column Summary Layout -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -444,7 +442,7 @@
                 All Thaniyans →
               </button>
             </div>
-            <div id="home-thaniyans-list" class="divide-y divide-[#F4E8D4] th-scale-md"></div>
+            <div id="home-thaniyans-list" class="divide-y divide-[#F4E8D4]"></div>
           </section>
 
           <!-- Home Vaibhavam Summary -->
@@ -469,7 +467,7 @@
         <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-32">
 
           <!-- Nithya Anusandhanam Sloka Reader -->
-          <div class="rounded-[18px] bg-gradient-to-br from-[#5C1D0C] via-[#9A3412] to-[#B45309] text-amber-50 border border-[#D97706]/50 overflow-hidden shadow-md">
+          <div class="rounded-[18px] bg-gradient-to-br from-[#7C2D12] via-[#9A3412] to-[#92400E] text-amber-50 border border-[#D97706]/50 overflow-hidden shadow-md">
             <div class="bg-black/20 px-4 py-3 border-b border-amber-200/20 flex items-center justify-between">
               <span class="text-xs font-bold tracking-wide text-amber-100" id="verse-tag">
                 Nithya Anusandhanam
@@ -501,26 +499,27 @@
             <div id="home-lineage-preview" class="divide-y divide-[#F4E8D4]"></div>
           </section>
 
-          <!-- Visit / Location Card -->
-          <section class="glass-panel card-lift p-5 space-y-3 bg-gradient-to-br from-[#FFFDF9] to-[#FAF0DF]/70">
+          <!-- Visit / Directions Card -->
+          <section class="glass-panel card-lift p-5 space-y-3">
             <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#14532D]"></span>
-              <h3 class="font-heritage text-sm font-bold text-[#431407]" id="visit-title">Visit the Thirumaligai</h3>
+              <span class="w-2 h-2 rounded-full bg-[#15803D]"></span>
+              <h2 class="font-heritage text-sm font-bold text-[#431407]" id="visit-title">Visit Thirumaligai</h2>
             </div>
-            <p class="text-xs text-stone-700 leading-relaxed" id="visit-address">
+            <p class="text-xs text-[#5C2A1D] leading-relaxed" id="visit-address">
               <strong>Lakshmi Bhavanam</strong><br/>
-              18, North Mada Street, Sriperumbudur,<br/>
-              Kanchipuram District, Tamil Nadu
+              18, North Mada Street,<br/>
+              Sriperumbudur, Tamil Nadu 602105
             </p>
-            <a
-              href="https://www.google.com/maps/search/?api=1&query=18+North+Mada+Street+Sriperumbudur+Tamil+Nadu"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 text-xs font-bold bg-[#9A3412] hover:bg-[#7C2D12] text-white px-3.5 py-2 rounded-xl shadow-sm transition"
-              id="visit-btn"
-            >
-              Open in Google Maps ↗
-            </a>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <a href="https://maps.google.com/?q=18+North+Mada+Street+Sriperumbudur+Tamil+Nadu" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 text-xs font-bold bg-[#9A3412] hover:bg-[#7C2D12] text-white px-3.5 py-2 rounded-xl transition" id="btn-maps">
+                Open in Maps ↗
+              </a>
+              <button type="button" onclick="copyAddress(this)"
+                class="cursor-pointer text-xs font-bold bg-[#F4E8D4] hover:bg-[#E5D5BC] text-[#6E2614] px-3.5 py-2 rounded-xl transition" id="btn-copy-addr">
+                Copy Address
+              </button>
+            </div>
           </section>
 
         </aside>
@@ -561,39 +560,39 @@
               </h2>
               <p class="text-xs text-[#7C4A2D] mt-0.5" id="full-thaniyan-sub">Acharya invocations, Avathara Slokas &amp; Vazhi Thirunamams for daily Anusandhanam</p>
             </div>
-            <button type="button" onclick="switchView('home')" class="cursor-pointer text-xs font-bold bg-white text-[#9A3412] border border-[#E5D5BC] px-3.5 py-1.5 rounded-xl hover:bg-[#FAF0DF] transition" id="back-home-2">
-              ← Back to Home
+            <div class="flex items-center gap-2">
+              <!-- Font size control for comfortable reading -->
+              <div class="inline-flex items-center bg-white border border-[#E5D5BC] rounded-xl p-0.5 text-xs font-bold notranslate" title="Adjust reading size">
+                <button type="button" onclick="changeThaniyanScale(-0.1)" class="cursor-pointer px-2.5 py-1 rounded-lg hover:bg-[#FAF0DF] text-[#6E2614]">A−</button>
+                <button type="button" onclick="resetThaniyanScale()" class="cursor-pointer px-2 py-1 rounded-lg hover:bg-[#FAF0DF] text-[#9A3412]">A</button>
+                <button type="button" onclick="changeThaniyanScale(0.1)" class="cursor-pointer px-2.5 py-1 rounded-lg hover:bg-[#FAF0DF] text-[#6E2614]">A+</button>
+              </div>
+              <button type="button" onclick="switchView('home')" class="cursor-pointer text-xs font-bold bg-white text-[#9A3412] border border-[#E5D5BC] px-3.5 py-1.5 rounded-xl hover:bg-[#FAF0DF] transition" id="back-home-2">
+                ← Back to Home
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Pills (including Saved Favorites) -->
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" onclick="setThaniyanCat('all')" id="th-pill-all" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full border border-[#9A3412] bg-[#9A3412] text-white shadow-sm transition">
+              All Verses
+            </button>
+            <button type="button" onclick="setThaniyanCat('saved')" id="th-pill-saved" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full border border-[#E5D5BC] bg-white hover:bg-[#FAF0DF] text-[#6E2614] transition">
+              ★ Saved (<span id="saved-count">0</span>)
+            </button>
+            <button type="button" onclick="setThaniyanCat('thaniyan')" id="th-pill-thaniyan" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full border border-[#E5D5BC] bg-white hover:bg-[#FAF0DF] text-[#6E2614] transition">
+              Acharya Thaniyans
+            </button>
+            <button type="button" onclick="setThaniyanCat('vazhi')" id="th-pill-vazhi" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full border border-[#E5D5BC] bg-white hover:bg-[#FAF0DF] text-[#6E2614] transition">
+              Vazhi Thirunamam
+            </button>
+            <button type="button" onclick="setThaniyanCat('purvacharya')" id="th-pill-purvacharya" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full border border-[#E5D5BC] bg-white hover:bg-[#FAF0DF] text-[#6E2614] transition">
+              Purvacharyas
             </button>
           </div>
-
-          <!-- Filter Pills + Elder-Friendly Font Size Switcher -->
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="setThaniyanCat('all')" id="th-pill-all" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full border border-[#9A3412] bg-[#9A3412] text-white shadow-sm transition">
-                All Verses
-              </button>
-              <button type="button" onclick="setThaniyanCat('saved')" id="th-pill-saved" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full border border-[#E5D5BC] bg-white hover:bg-[#FAF0DF] text-[#6E2614] transition">
-                ★ Saved
-              </button>
-              <button type="button" onclick="setThaniyanCat('thaniyan')" id="th-pill-thaniyan" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full border border-[#E5D5BC] bg-white hover:bg-[#FAF0DF] text-[#6E2614] transition">
-                Acharya Thaniyans
-              </button>
-              <button type="button" onclick="setThaniyanCat('vazhi')" id="th-pill-vazhi" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full border border-[#E5D5BC] bg-white hover:bg-[#FAF0DF] text-[#6E2614] transition">
-                Vazhi Thirunamam
-              </button>
-              <button type="button" onclick="setThaniyanCat('purvacharya')" id="th-pill-purvacharya" class="th-pill cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-full border border-[#E5D5BC] bg-white hover:bg-[#FAF0DF] text-[#6E2614] transition">
-                Purvacharyas
-              </button>
-            </div>
-
-            <div class="flex items-center gap-1 bg-white border border-[#E5D5BC] rounded-xl p-1 text-xs font-bold notranslate" title="Adjust reading size">
-              <button type="button" onclick="setThaniyanScale('sm')" id="scale-sm" class="cursor-pointer px-2 py-1 rounded-lg text-[#6E2614] hover:bg-[#FAF0DF] transition">A-</button>
-              <button type="button" onclick="setThaniyanScale('md')" id="scale-md" class="cursor-pointer px-2 py-1 rounded-lg bg-[#9A3412] text-white transition">A</button>
-              <button type="button" onclick="setThaniyanScale('lg')" id="scale-lg" class="cursor-pointer px-2 py-1 rounded-lg text-[#6E2614] hover:bg-[#FAF0DF] transition">A+</button>
-            </div>
-          </div>
         </div>
-        <div id="full-thaniyans-list" class="divide-y divide-[#F4E8D4] th-scale-md"></div>
+        <div id="full-thaniyans-list" class="divide-y divide-[#F4E8D4]"></div>
       </div>
     </div>
 
@@ -672,7 +671,7 @@
     </div>
   </footer>
 
-  <!-- Google Translate Engine -->
+  <!-- Google Translate Engine (All Languages Enabled, Banner Suppressed) -->
   <script>
     function googleTranslateElementInit() {
       if (window.google && google.translate && google.translate.TranslateElement) {
