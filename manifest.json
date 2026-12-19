@@ -3,11 +3,11 @@
   "short_name": "Appan Admin",
   "start_url": "/admin.html",
   "display": "standalone",
-  "background_color": "#fffbeb",
+  "background_color": "#fdf8f0",
   "theme_color": "#9a3412",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/2904/2904973.png",
+      "src": "icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }
